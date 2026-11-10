@@ -84,7 +84,7 @@ class CalendarApplicationFragment : Fragment(), FabAddHandler, SubtabRefreshable
 			picker.onSelected = { year, month0 ->
 				currentYear = year
 				currentMonth0 = month0
-				loadCalendarGrid()
+				selectFirstDayOfMonth()
 			}
 			picker.show(parentFragmentManager, "month_year_picker")
 		}
@@ -118,7 +118,7 @@ class CalendarApplicationFragment : Fragment(), FabAddHandler, SubtabRefreshable
 		if (currentMonth0 < 0) {
 			currentMonth0 = 11; currentYear -= 1
 		}
-		loadCalendarGrid()
+		selectFirstDayOfMonth()
 	}
 
 	private fun goToNextMonth() {
@@ -126,7 +126,19 @@ class CalendarApplicationFragment : Fragment(), FabAddHandler, SubtabRefreshable
 		if (currentMonth0 > 11) {
 			currentMonth0 = 0; currentYear += 1
 		}
+		selectFirstDayOfMonth()
+	}
+
+	/**
+	 * 달을 넘기면(◀ ▶ · 좌우로 밀기 · 년월 고르기) 그 달 1일을 골라서 아래 목록도 같이 바꾼다.
+	 */
+	private fun selectFirstDayOfMonth() {
+		val cal = Calendar.getInstance()
+		cal.set(currentYear, currentMonth0, 1, 0, 0, 0)
+		cal.set(Calendar.MILLISECOND, 0)
+		selectedDate = DateUtils.normalizeToDayStart(cal.timeInMillis)
 		loadCalendarGrid()
+		loadApplicationsForSelectedDate()
 	}
 
 	override fun onFabAddClicked() {
