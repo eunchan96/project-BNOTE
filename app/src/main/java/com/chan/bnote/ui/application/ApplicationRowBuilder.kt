@@ -23,9 +23,10 @@ object ApplicationRowBuilder {
 			val displayTitle =
 				app.title.ifBlank { "${DateUtils.formatDateShort(app.applicationDate)} 적용" }
 
-			// 추가한 본문이 있으면 그걸, 없으면 연결한 설교 제목들을 보여준다(둘 다 없으면 빈 채로 둔다).
+			// 추가한 본문이 있으면 그걸(설교노트 목록처럼 "창 1:1~10" · "창 1~3장" 짧은 표시로),
+			// 없으면 연결한 설교 제목들을 보여준다(둘 다 없으면 빈 채로 둔다).
 			val bottomLabel = if (refs.isNotEmpty()) {
-				refs.joinToString(", ") { it.toDisplayLabel() }
+				refs.joinToString(", ") { it.toShortLabel() }
 			} else {
 				val links = db.applicationSermonLinkDao().getByApplication(app.id)
 				val sermonTitles = links.mapNotNull { db.sermonDao().getById(it.sermonId)?.title }
