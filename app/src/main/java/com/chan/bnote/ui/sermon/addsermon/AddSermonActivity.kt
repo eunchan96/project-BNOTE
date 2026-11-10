@@ -54,7 +54,6 @@ class AddSermonActivity : AppCompatActivity() {
 		private const val EXTRA_SERMON_ID = "extra_sermon_id"
 		private const val EXTRA_INITIAL_DATE_MILLIS = "extra_initial_date_millis"
 		private const val MAX_PHOTOS = 5
-		private const val AUTO_SAVE_DELAY_MS = 3000L
 
 		// 메모에서 텍스트를 길게 눌러 선택하면 뜨는 메뉴에 추가하는 항목들(적용 작성 화면의 "굵게"와 같은 방식).
 		private const val ID_MENU_BOLD = 2001
@@ -101,14 +100,10 @@ class AddSermonActivity : AppCompatActivity() {
 	private var originalPhotoPaths: List<String> = emptyList()
 	private var pendingCaptureFile: File? = null
 
-	// 타이핑하다가(또는 앱이 갑자기 죽는 등으로) 내용이 날아가는 걸 막기 위한 자동 저장.
-	// 입력이 멈추고 AUTO_SAVE_DELAY_MS만큼 지나면 조용히(화면 이동 없이) 저장한다.
-	private var autoSaveJob: kotlinx.coroutines.Job? = null
-
 	// persistSermon()은 "기존 설교가 없으면 새로 만들고, 있으면 수정한다"를 코루틴 시작 시점에 판단한다.
-	// 저장이 걸리는 경로가 셋(타이핑 후 디바운스 / 사진 추가 직후 / onPause 즉시 저장)이라,
+	// 저장이 걸리는 경로가 여럿(저장 버튼 · Ctrl+S · onPause 즉시 저장)이라,
 	// 겹치는 타이밍에 두 저장이 동시에 시작되면 둘 다 "기존 설교 없음"으로 보고 각자 새 설교를 하나씩 만들어버릴 수 있었다
-	// (사진 추가 버튼을 눌러 갤러리/카메라가 뜨는 순간 onPause가 불리는데, 그때 마침 디바운스 타이머도 끝나면 두 저장이 동시에 시작됨 — 설교와 사진이 두 벌 생기던 원인).
+	// (예전에 입력 후 3초 자동 저장이 있을 때, 사진 추가로 onPause가 불린 순간 그 타이머도 끝나 설교와 사진이 두 벌 생기던 원인).
 	// 이 Mutex로 persistSermon() 전체를 감싸서, 실제 DB 판단·쓰기는 항상 한 번에 하나씩만 실행되게 한다.
 	private val persistMutex = kotlinx.coroutines.sync.Mutex()
 
@@ -139,7 +134,6 @@ class AddSermonActivity : AppCompatActivity() {
 			}
 		}
 		renderPhotoThumbnails()
-		scheduleAutoSave()
 	}
 
 	private val takePictureLauncher = registerForActivityResult(
@@ -150,7 +144,6 @@ class AddSermonActivity : AppCompatActivity() {
 		if (success && file != null) {
 			photoPaths.add(file.absolutePath)
 			renderPhotoThumbnails()
-			scheduleAutoSave()
 		}
 	}
 
@@ -164,13 +157,13 @@ class AddSermonActivity : AppCompatActivity() {
 
 	override fun onPause() {
 		super.onPause()
-		// 화면이 백그라운드로 가는 순간(다른 앱으로 전환, 홈 버튼 등) 바로 한 번 저장을 시도한다 —
-		// 그 사이에 시스템이 프로세스를 종료해버려도 최소한 이 시점까지 쓴 내용은 남아있게 하기
-		// 위함이다. 디바운스(3초 대기)까지 기다리지 않고 즉시 실행한다.
+		// 화면이 백그라운드로 가는 순간(다른 앱으로 전환, 홈 버튼, 사진 고르러 갤러리 · 카메라 등) 바로 한 번
+		// 저장한다 — 그 사이에 시스템이 앱을 종료해버려도 이 시점까지 쓴 내용은 남아있게 하기 위함이다.
+		// (입력 중 3초마다 저장하던 자동 저장은 없앴다. 입력 도중 몰래 저장이 돌면 키보드가 기억하던 단어와
+		// 실제 글이 어긋나 글자가 엉키는 일이 있었고, 저장 버튼 · Ctrl+S · 이 저장으로 충분하다.)
 		val title = editTitle.text.toString().trim()
 		val preacherId = selectedPreacherId
 		if (title.isNotEmpty() && preacherId != null && hasUnsavedContent()) {
-			autoSaveJob?.cancel()
 			lifecycleScope.launch {
 				persistSermon(title, editMemo.text, linkValue(), preacherId)
 			}
@@ -292,15 +285,6 @@ class AddSermonActivity : AppCompatActivity() {
 		btnAddLink.setOnClickListener { showLinksDialog() }
 		updateLinkButton()
 
-		val autoSaveWatcher = object : android.text.TextWatcher {
-			override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
-			override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
-			override fun afterTextChanged(s: android.text.Editable?) {
-				scheduleAutoSave()
-			}
-		}
-		editTitle.addTextChangedListener(autoSaveWatcher)
-		editMemo.addTextChangedListener(autoSaveWatcher)
 		btnDate = findViewById(R.id.btn_pick_date)
 		btnPickPreacher = findViewById(R.id.btn_pick_preacher)
 		btnPickCategory = findViewById(R.id.btn_pick_category)
@@ -322,7 +306,6 @@ class AddSermonActivity : AppCompatActivity() {
 					picked.set(year, month, day, 0, 0, 0)
 					selectedDateMillis = DateUtils.normalizeToDayStart(picked.timeInMillis)
 					updateDateText()
-					scheduleAutoSave()
 				},
 				cal.get(Calendar.YEAR), cal.get(Calendar.MONTH), cal.get(Calendar.DAY_OF_MONTH)
 			).show()
@@ -333,7 +316,6 @@ class AddSermonActivity : AppCompatActivity() {
 			picker.onPreacherSelected = { preacher ->
 				selectedPreacherId = preacher.id
 				btnPickPreacher.text = preacher.name
-				scheduleAutoSave()
 			}
 			picker.show(supportFragmentManager, "preacher_picker")
 		}
@@ -343,7 +325,6 @@ class AddSermonActivity : AppCompatActivity() {
 			picker.onCategorySelected = { category ->
 				selectedCategoryId = category?.id
 				btnPickCategory.text = category?.name ?: "카테고리 선택"
-				scheduleAutoSave()
 			}
 			picker.show(supportFragmentManager, "category_picker")
 		}
@@ -509,7 +490,6 @@ class AddSermonActivity : AppCompatActivity() {
 
 	private fun onLinksChanged() {
 		updateLinkButton()
-		scheduleAutoSave()
 	}
 
 	private fun updateLinkButton() {
@@ -566,7 +546,7 @@ class AddSermonActivity : AppCompatActivity() {
 			val thumb = LayoutInflater.from(this)
 				.inflate(R.layout.item_sermon_photo_thumbnail, photoContainer, false)
 			thumb.findViewById<ImageView>(R.id.image_photo_thumbnail).load(File(path))
-			// 빼는 즉시 자동 저장으로 반영되니, 잘못 눌러서 사진이 사라지지 않게 한 번 확인한다.
+			// 잘못 눌러서 사진이 빠지지 않게 한 번 확인한다.
 			thumb.findViewById<ImageView>(R.id.btn_remove_photo).setOnClickListener {
 				MaterialAlertDialogBuilder(this, R.style.ThemeOverlay_BNOTE_Dialog)
 					.setTitle("사진 삭제")
@@ -574,7 +554,6 @@ class AddSermonActivity : AppCompatActivity() {
 					.setPositiveButton("삭제") { _, _ ->
 						photoPaths.remove(path)
 						renderPhotoThumbnails()
-						scheduleAutoSave()
 					}
 					.setNegativeButton("취소", null)
 					.show()
@@ -753,12 +732,10 @@ class AddSermonActivity : AppCompatActivity() {
 				bibleRefs.add(ref)
 			}
 			renderBibleRefBoxes()
-			scheduleAutoSave()
 		}
 		rangePicker.onDeleteRequested = {
 			bibleRefs.remove(existing)
 			renderBibleRefBoxes()
-			scheduleAutoSave()
 		}
 		rangePicker.show(supportFragmentManager, "bible_range_picker")
 	}
@@ -828,15 +805,12 @@ class AddSermonActivity : AppCompatActivity() {
 	private fun applyFormatting(bold: Boolean) {
 		val range = requireSelection() ?: return
 		RichTextUtils.toggleStyle(editMemo.text, range.first, range.second, bold)
-		// setSpan()은 TextWatcher를 안 부르므로(글자 내용 자체는 안 바뀌니까), 여기서 직접 예약한다.
-		scheduleAutoSave()
 	}
 
 	private fun showColorPicker() {
 		val range = requireSelection() ?: return
 		RichTextColorPicker.show(this) { color ->
 			RichTextUtils.applyColor(editMemo.text, range.first, range.second, color)
-			scheduleAutoSave()
 		}
 	}
 
@@ -915,9 +889,6 @@ class AddSermonActivity : AppCompatActivity() {
 			Toast.makeText(this, "설교자를 선택해주세요", Toast.LENGTH_SHORT).show()
 			return
 		}
-		// 수동으로(저장 버튼이든 Ctrl+S든) 바로 저장을 실행하는 경우, 뒤이어 자동으로 또 한 번
-		// 저장이 실행되지 않도록 예약해둔 자동 저장은 취소한다.
-		autoSaveJob?.cancel()
 
 		lifecycleScope.launch {
 			val sermonId = persistSermon(title, memo, link, preacherId)
@@ -1009,21 +980,6 @@ class AddSermonActivity : AppCompatActivity() {
 		originalPhotoPaths = photoPaths.toList()
 
 		return sermonId
-	}
-
-	/** 입력이 멈추고 AUTO_SAVE_DELAY_MS만큼 지나면 조용히(화면 이동·안내 없이) 저장한다.
-	 * 제목·설교자처럼 저장에 꼭 필요한 값이 아직 없으면(작성 극초반) 건너뛰고, 저장할 내용이
-	 * 실제로 없으면(원본과 차이 없음) 굳이 다시 안 쓴다. */
-	private fun scheduleAutoSave() {
-		autoSaveJob?.cancel()
-		autoSaveJob = lifecycleScope.launch {
-			kotlinx.coroutines.delay(AUTO_SAVE_DELAY_MS)
-			val title = editTitle.text.toString().trim()
-			val preacherId = selectedPreacherId
-			if (title.isEmpty() || preacherId == null) return@launch
-			if (!hasUnsavedContent()) return@launch
-			persistSermon(title, editMemo.text, linkValue(), preacherId)
-		}
 	}
 
 	override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean {
