@@ -56,6 +56,14 @@
             android:focusable="true" />
     </LinearLayout>
 
+    <!-- 저장하지 않고 나간 감사 노트(초안)가 있으면 알려 준다 -->
+    <LinearLayout
+        android:id="@+id/container_draft_notice"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:visibility="gone" />
+
     <include
         layout="@layout/fragment_gratitude_calendar_body"
         android:layout_width="match_parent"

@@ -11,7 +11,8 @@ import android.widget.TextView
 import androidx.fragment.app.Fragment
 import androidx.viewpager2.widget.ViewPager2
 import com.chan.bnote.R
-import com.chan.bnote.data.draft.DraftStore
+import com.chan.bnote.ui.application.addapplication.AddApplicationActivity
+import com.chan.bnote.ui.common.DraftNotice
 import com.chan.bnote.ui.FabAddHandler
 import com.chan.bnote.ui.SubtabRefreshable
 import com.chan.bnote.ui.TopBarActionHandler
@@ -93,68 +94,26 @@ class SermonFragment : Fragment(), TopBarActionHandler {
 		refreshCurrentSubtab()
 	}
 
-	/** 저장하지 않고 나간 설교 노트(초안)를 "이어 쓰기 · 지우기" 줄로 알려 준다. 설교노트 서브탭에서만 보인다. */
+	/** 저장하지 않고 나간 글(초안)을 "이어 쓰기 · 지우기" 줄로 알려 준다. 보고 있는 서브탭(설교노트 · 적용노트)의 초안만 보인다. */
 	private fun refreshDraftNotice() {
 		val container = view?.findViewById<LinearLayout>(R.id.container_draft_notice) ?: return
-		container.removeAllViews()
-		val onSermonTab = ::viewPager.isInitialized && viewPager.currentItem == SUBTAB_SERMON
-		val drafts = if (onSermonTab) DraftStore.list(requireContext(), "sermon:") else emptyList()
-		container.visibility = if (drafts.isEmpty()) View.GONE else View.VISIBLE
-		val density = resources.displayMetrics.density
-		for (draft in drafts) {
-			val sermonId = draft.key.removePrefix("sermon:").toLongOrNull()
-			val row = LinearLayout(requireContext()).apply {
-				orientation = LinearLayout.HORIZONTAL
-				gravity = android.view.Gravity.CENTER_VERTICAL
-				setBackgroundResource(R.drawable.bg_guide_tips)
-				layoutParams = LinearLayout.LayoutParams(
-					LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
-				).apply {
-					setMargins((12 * density).toInt(), (8 * density).toInt(), (12 * density).toInt(), 0)
-				}
-			}
-			val label = TextView(requireContext()).apply {
-				val kind = if (sermonId == null) "저장하지 않은 설교 노트가 있어요 · " else "저장하지 않은 설교 노트 수정이 있어요 · "
-				text = android.text.SpannableStringBuilder(kind).apply {
-					val start = length
-					append("이어 쓰기")
-					setSpan(android.text.style.StyleSpan(android.graphics.Typeface.BOLD), start, length, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-				}
-				textSize = 13f
-				setTextColor(resources.getColor(R.color.chip_soft_text, null))
-				setPadding((14 * density).toInt(), (10 * density).toInt(), (8 * density).toInt(), (10 * density).toInt())
-				isClickable = true
-				isFocusable = true
-				setOnClickListener {
-					startActivity(
-						if (sermonId == null) AddSermonActivity.createIntent(requireContext())
-						else AddSermonActivity.editIntent(requireContext(), sermonId)
-					)
-				}
-				layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
-			}
-			val clear = TextView(requireContext()).apply {
-				text = "지우기"
-				textSize = 13f
-				setTextColor(resources.getColor(R.color.text_hint, null))
-				setPadding((14 * density).toInt(), (10 * density).toInt(), (14 * density).toInt(), (10 * density).toInt())
-				isClickable = true
-				isFocusable = true
-				setOnClickListener {
-					com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext(), R.style.ThemeOverlay_BNOTE_Dialog)
-						.setTitle("쓰던 내용 지우기")
-						.setMessage("저장하지 않은 내용을 지울까요?")
-						.setPositiveButton("지우기") { _, _ ->
-							DraftStore.delete(requireContext(), draft.key)
-							refreshDraftNotice()
-						}
-						.setNegativeButton("취소", null)
-						.show()
-				}
-			}
-			row.addView(label)
-			row.addView(clear)
-			container.addView(row)
+		if (!::viewPager.isInitialized) return
+		val context = requireContext()
+		if (viewPager.currentItem == SUBTAB_SERMON) {
+			DraftNotice.render(
+				context, container, "sermon:", "설교 노트",
+				intentFor = { key ->
+					val id = key.removePrefix("sermon:").toLongOrNull()
+					if (id == null) AddSermonActivity.createIntent(context) else AddSermonActivity.editIntent(context, id)
+				},
+				onChanged = { refreshDraftNotice() }
+			)
+		} else {
+			DraftNotice.render(
+				context, container, "application:", "적용",
+				intentFor = { key -> AddApplicationActivity.intentForDraft(context, key) },
+				onChanged = { refreshDraftNotice() }
+			)
 		}
 	}
 

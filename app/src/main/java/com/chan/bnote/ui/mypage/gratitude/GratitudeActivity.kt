@@ -18,6 +18,7 @@ import com.chan.bnote.R
 import com.chan.bnote.data.BibleDatabase
 import com.chan.bnote.data.DateUtils
 import com.chan.bnote.data.mypage.gratitude.GratitudeNote
+import com.chan.bnote.ui.common.DraftNotice
 import com.chan.bnote.ui.common.HorizontalSwipeInterceptLayout
 import com.chan.bnote.ui.common.SkeletonGate
 import com.chan.bnote.ui.sermon.bycalendar.CalendarDayCell
@@ -88,6 +89,20 @@ class GratitudeActivity : AppCompatActivity() {
 		currentYear = cal.get(Calendar.YEAR)
 		currentMonth0 = cal.get(Calendar.MONTH)
 		selectedDate = DateUtils.normalizeToDayStart(cal.timeInMillis)
+	}
+
+	override fun onResume() {
+		super.onResume()
+		refreshDraftNotice()
+	}
+
+	/** 저장하지 않고 나간 감사 노트(초안)를 "이어 쓰기 · 지우기" 줄로 알려 준다. */
+	private fun refreshDraftNotice() {
+		DraftNotice.render(
+			this, findViewById(R.id.container_draft_notice), "gratitude:", "감사 노트",
+			intentFor = { key -> AddGratitudeActivity.intentForDraft(this, key) },
+			onChanged = { refreshDraftNotice() }
+		)
 	}
 
 	override fun onCreate(savedInstanceState: Bundle?) {
