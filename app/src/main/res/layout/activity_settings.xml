@@ -501,15 +501,15 @@
                         android:id="@+id/btn_daily_verse_time"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:paddingStart="8dp"
-                        android:paddingEnd="8dp"
-                        android:paddingTop="4dp"
-                        android:paddingBottom="4dp"
-                        android:textSize="14sp"
-                        android:textColor="@color/brown_text"
+                        android:paddingStart="12dp"
+                        android:paddingEnd="12dp"
+                        android:paddingTop="6dp"
+                        android:paddingBottom="6dp"
+                        android:textSize="13sp"
+                        android:textColor="@color/text_primary"
                         android:clickable="true"
                         android:focusable="true"
-                        android:background="?attr/selectableItemBackground"
+                        android:background="@drawable/bg_value_pill"
                         tools:text="오전 8:00" />
 
                     <Switch
@@ -517,7 +517,7 @@
                         android:id="@+id/switch_daily_verse_noti"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="4dp" />
+                        android:layout_marginStart="12dp" />
                 </LinearLayout>
 
                 <LinearLayout
@@ -545,15 +545,15 @@
                         android:id="@+id/btn_reading_reminder_time"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:paddingStart="8dp"
-                        android:paddingEnd="8dp"
-                        android:paddingTop="4dp"
-                        android:paddingBottom="4dp"
-                        android:textSize="14sp"
-                        android:textColor="@color/brown_text"
+                        android:paddingStart="12dp"
+                        android:paddingEnd="12dp"
+                        android:paddingTop="6dp"
+                        android:paddingBottom="6dp"
+                        android:textSize="13sp"
+                        android:textColor="@color/text_primary"
                         android:clickable="true"
                         android:focusable="true"
-                        android:background="?attr/selectableItemBackground"
+                        android:background="@drawable/bg_value_pill"
                         tools:text="오후 9:00" />
 
                     <Switch
@@ -561,7 +561,7 @@
                         android:id="@+id/switch_reading_reminder"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="4dp" />
+                        android:layout_marginStart="12dp" />
                 </LinearLayout>
             </LinearLayout>
 
@@ -584,10 +584,13 @@
                     android:id="@+id/btn_export_data"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:minHeight="54dp"
+                    android:gravity="center_vertical"
                     android:paddingStart="16dp"
                     android:paddingEnd="16dp"
-                    android:paddingTop="13dp"
-                    android:paddingBottom="13dp"
+                    android:drawableEnd="@drawable/ic_data_export"
+                    android:drawableTint="@color/text_hint"
+                    android:drawablePadding="8dp"
                     android:text="데이터 내보내기"
                     android:textSize="16sp"
                     android:textColor="@color/text_primary"
@@ -599,10 +602,13 @@
                     android:id="@+id/btn_import_data"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:minHeight="54dp"
+                    android:gravity="center_vertical"
                     android:paddingStart="16dp"
                     android:paddingEnd="16dp"
-                    android:paddingTop="13dp"
-                    android:paddingBottom="13dp"
+                    android:drawableEnd="@drawable/ic_data_import"
+                    android:drawableTint="@color/text_hint"
+                    android:drawablePadding="8dp"
                     android:text="데이터 불러오기"
                     android:textSize="16sp"
                     android:textColor="@color/text_primary"
@@ -645,15 +651,15 @@
                         android:id="@+id/btn_auto_backup_interval"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:paddingStart="8dp"
-                        android:paddingEnd="8dp"
-                        android:paddingTop="4dp"
-                        android:paddingBottom="4dp"
-                        android:textSize="14sp"
-                        android:textColor="@color/brown_text"
+                        android:paddingStart="12dp"
+                        android:paddingEnd="12dp"
+                        android:paddingTop="6dp"
+                        android:paddingBottom="6dp"
+                        android:textSize="13sp"
+                        android:textColor="@color/text_primary"
                         android:clickable="true"
                         android:focusable="true"
-                        android:background="?attr/selectableItemBackground"
+                        android:background="@drawable/bg_value_pill"
                         tools:text="1개월▾" />
 
                     <Switch
@@ -661,7 +667,7 @@
                         android:id="@+id/switch_auto_backup"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="4dp" />
+                        android:layout_marginStart="12dp" />
                 </LinearLayout>
 
                 <LinearLayout

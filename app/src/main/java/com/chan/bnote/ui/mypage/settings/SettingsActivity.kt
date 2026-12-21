@@ -286,8 +286,7 @@ class SettingsActivity : AppCompatActivity() {
 		fun updateIntervalLabel() {
 			val days = AppSettings.getAutoBackupIntervalDays(this)
 			val label = autoBackupIntervalOptions.firstOrNull { it.first == days }?.second ?: "1개월"
-			// 매일 말씀 알림·통독 리마인더의 시간 버튼("오전 8:00 ▾")과 같은 형식으로 통일.
-			btnInterval.text = "$label ▾"
+			btnInterval.text = label
 		}
 
 		fun refreshFolderRowVisibility(enabled: Boolean) {
@@ -503,12 +502,12 @@ class SettingsActivity : AppCompatActivity() {
 
 	private fun updateDailyVerseTimeLabel() {
 		val (h, m) = AppSettings.getDailyVerseNotiTime(this)
-		btnDailyVerseTime.text = "${formatTime(h, m)} ▾"
+		btnDailyVerseTime.text = formatTime(h, m)
 	}
 
 	private fun updateReadingReminderTimeLabel() {
 		val (h, m) = AppSettings.getReadingReminderTime(this)
-		btnReadingReminderTime.text = "${formatTime(h, m)} ▾"
+		btnReadingReminderTime.text = formatTime(h, m)
 	}
 
 	private fun formatTime(hour: Int, minute: Int): String {

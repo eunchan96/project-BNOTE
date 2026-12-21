@@ -99,5 +99,9 @@
     <style name="BnoteSwitch">
         <item name="android:thumb">@drawable/switch_thumb</item>
         <item name="android:track">@drawable/switch_track</item>
+        <item name="android:thumbTint">@null</item>
+        <item name="android:trackTint">@null</item>
+        <item name="android:showText">false</item>
+        <item name="android:splitTrack">false</item>
     </style>
 </resources>
