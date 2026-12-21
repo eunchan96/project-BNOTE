@@ -15,6 +15,7 @@ import android.widget.TextView
 import androidx.lifecycle.LifecycleCoroutineScope
 import com.chan.bnote.data.BibleDatabase
 import com.chan.bnote.data.bible.BibleBooks
+import com.chan.bnote.data.bible.BibleVerse
 import com.chan.bnote.data.sermon.CitationMatch
 import com.chan.bnote.data.sermon.CitationParser
 import kotlinx.coroutines.Job
@@ -124,10 +125,13 @@ object CitationBubbleHelper {
 			val sortedVerses = allVerses.filter { it.verse in matchedVerses }.sortedBy { it.verse }
 			// 절이 하나뿐이면 굳이 번호를 안 붙이고, 여러 절이면 줄바꿈만으로는 구분이 잘 안 되니
 			// 각 줄 앞에 [절번호]를 붙여서 어느 절인지 바로 알 수 있게 한다.
+			// 절 중간에 소제목이 끼는 절(창 35:22 등)은 소제목 뒤 본문(text2)까지 이어서 보여준다.
+			fun BibleVerse.fullText(): String =
+				if (!text2.isNullOrBlank()) "$text $text2" else text
 			val bodyText = if (sortedVerses.size > 1) {
-				sortedVerses.joinToString("\n") { "[${it.verse}] ${it.text}" }
+				sortedVerses.joinToString("\n") { "[${it.verse}] ${it.fullText()}" }
 			} else {
-				sortedVerses.joinToString("\n") { it.text }
+				sortedVerses.joinToString("\n") { it.fullText() }
 			}
 
 			"$bookName ${group.chapter}${BibleBooks.chapterUnit(citation.bookId)} ${versesLabel}절\n$bodyText"
