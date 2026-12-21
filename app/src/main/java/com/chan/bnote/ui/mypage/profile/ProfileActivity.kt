@@ -294,12 +294,15 @@ class ProfileActivity : AppCompatActivity() {
 
 		val valueView = TextView(this).apply {
 			text = item.value
+			// 세로 LinearLayout에 그냥 넣으면 가로를 꽉 채워서 글자가 왼쪽에 붙으므로 가운데 정렬을 준다.
+			gravity = Gravity.CENTER
 			textSize = 20f
 			setTypeface(typeface, Typeface.BOLD)
 			setTextColor(ContextCompat.getColor(this@ProfileActivity, R.color.brown_text))
 		}
 		val labelView = TextView(this).apply {
 			text = item.label
+			gravity = Gravity.CENTER
 			textSize = 13f
 			setTextColor(ContextCompat.getColor(this@ProfileActivity, R.color.text_secondary))
 			setPadding(0, dp(4), 0, 0)
