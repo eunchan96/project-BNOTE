@@ -49,8 +49,26 @@ class MyPageFragment : Fragment(), TopBarActionHandler {
 		return inflater.inflate(R.layout.fragment_mypage, container, false)
 	}
 
+	/**
+	 * 넓은 화면(폭 520dp 이상)에서는 메뉴 카드를 3칸 + 2칸 두 줄이 아니라 5칸 한 줄로 놓는다.
+	 * 카드는 정사각형이라 폭이 넓을수록 높이도 커지는데, 한 줄에 5칸이면 카드가 작아진다.
+	 * 둘째 줄의 카드를 첫 줄로 옮기고, 비게 된 둘째 줄(빈 칸 포함)은 숨긴다. 카드는 모두 weight 1이라 칸 폭이 같다.
+	 */
+	private fun mergeMenuRows(view: View) {
+		val first = view.findViewById<LinearLayout>(R.id.row_menu_first)
+		val second = view.findViewById<LinearLayout>(R.id.row_menu_second)
+		for (id in listOf(R.id.menu_memorization, R.id.menu_gratitude)) {
+			val card = view.findViewById<View>(id)
+			second.removeView(card)
+			first.addView(card)
+		}
+		second.visibility = View.GONE
+	}
+
 	override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
 		super.onViewCreated(view, savedInstanceState)
+
+		if (resources.getBoolean(R.bool.mypage_menu_single_row)) mergeMenuRows(view)
 
 		view.findViewById<View>(R.id.container_profile_thumbnail).setOnClickListener {
 			startActivity(Intent(requireContext(), ProfileActivity::class.java))

@@ -117,8 +117,10 @@
                     android:background="@color/divider_light" />
             </LinearLayout>
 
-            <!-- 성경읽기표 · 약속의 말씀 · 기도제목 · 암송 구절 · 감사 노트: 한 줄에 3칸씩, 아이콘 + 이름 카드. 칸 폭을 항상 같게 하려고 마지막 줄의 빈 칸은 빈 View로 채운다. -->
+            <!-- 성경읽기표 · 약속의 말씀 · 기도제목 · 암송 구절 · 감사 노트: 한 줄에 3칸씩, 아이콘 + 이름 카드. 칸 폭을 항상 같게 하려고 마지막 줄의 빈 칸은 빈 View로 채운다.
+                 폭 520dp 이상(values-w520dp의 mypage_menu_single_row)에서는 둘째 줄 카드를 첫 줄로 옮겨 5칸을 한 줄로 보여준다(MyPageFragment). -->
             <LinearLayout
+                android:id="@+id/row_menu_first"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
@@ -234,6 +236,7 @@
             </LinearLayout>
 
             <LinearLayout
+                android:id="@+id/row_menu_second"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="8dp"
