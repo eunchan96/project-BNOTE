@@ -240,6 +240,16 @@ val MIGRATIONS: Array<Migration> = arrayOf(
 			// 예수님 말씀(붉은 글씨) 구간. 값은 BibleSeeder의 SEED_VERSION이 올라가 본문을 다시 심을 때 채워진다.
 			db.execSQL("ALTER TABLE bible_verses ADD COLUMN redLetter TEXT")
 		}
+	},
+	object : Migration(33, 34) {
+		override fun migrate(db: SupportSQLiteDatabase) {
+			// 암송 구절 · 그룹을 지워도 연습 기록(verse_memorization_progress)이 남던 것을 정리한다.
+			// 이미 남은, 지워진 구절을 가리키는 기록(verseRefId는 암송 구절 id)을 지운다.
+			db.execSQL(
+				"DELETE FROM verse_memorization_progress " +
+					"WHERE verseRefId NOT IN (SELECT id FROM memorization_verses)"
+			)
+		}
 	}
 )
 
