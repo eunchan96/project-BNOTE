@@ -5,10 +5,11 @@ import android.text.Editable
 import android.text.Spannable
 import android.text.SpannableStringBuilder
 import android.text.Spanned
+import android.text.style.CharacterStyle
 import android.text.style.ForegroundColorSpan
+import android.text.style.ParagraphStyle
 import android.text.style.StyleSpan
 import android.text.style.UnderlineSpan
-import android.view.inputmethod.BaseInputConnection
 import androidx.core.text.HtmlCompat
 
 /**
@@ -62,15 +63,26 @@ object RichTextUtils {
 	}
 
 	/**
-	 * 키보드가 "지금 입력 중인 단어"에 임시로 긋는 밑줄(조합 중 표시)을 뺀 사본.
-	 * 단어를 치는 도중에 저장을 누르면 이 임시 밑줄도 진짜 밑줄 서식처럼 같이 저장돼서, 마지막 단어에
-	 * 밑줄이 남던 문제가 있었다. 키보드가 붙인 표시는 SPAN_COMPOSING 플래그가 있어서 그걸로 골라낸다.
+	 * 저장용 사본: 글자와 서식(굵게 · 밑줄 · 색 같은 글자 모양 · 문단 모양)만 옮기고, 키보드가 "지금 입력 중인
+	 * 단어"에 임시로 긋는 밑줄(조합 중 표시, SPAN_COMPOSING)은 뺀다 — 단어를 치는 도중에 저장하면 그 임시
+	 * 밑줄이 진짜 밑줄처럼 저장되던 문제 때문.
+	 *
+	 * 주의: SpannableStringBuilder(editText.text)처럼 입력 칸의 글을 통째로 복사하면, 입력 칸이 몰래 붙여
+	 * 두는 "변화 감시자"(TextView · 화면 배치 · 키보드 연결용)까지 같이 복사된다. 그 사본에서 조합 중 표시를
+	 * 지우거나 글자를 붙이면 그 감시자가 원래 입력 칸에 "글이 바뀌었다 · 조합이 끝났다"고 잘못 알려서,
+	 * 키보드가 기억하던 단어와 실제 글이 어긋났다(자동 저장 뒤 글자를 고치면 "30"이 "33절"로 바뀌는 식).
+	 * 그래서 글자만 새로 만들고 필요한 서식만 골라 옮긴다.
 	 */
 	private fun withoutComposingSpans(input: Spanned): SpannableStringBuilder {
-		val copy = SpannableStringBuilder(input)
-		BaseInputConnection.removeComposingSpans(copy)
-		for (span in copy.getSpans(0, copy.length, Any::class.java)) {
-			if (copy.getSpanFlags(span) and Spanned.SPAN_COMPOSING != 0) copy.removeSpan(span)
+		val copy = SpannableStringBuilder(input.toString())
+		for (span in input.getSpans(0, input.length, Any::class.java)) {
+			if (span !is CharacterStyle && span !is ParagraphStyle) continue
+			val flags = input.getSpanFlags(span)
+			if (flags and Spanned.SPAN_COMPOSING != 0) continue
+			val start = input.getSpanStart(span)
+			val end = input.getSpanEnd(span)
+			if (start < 0 || end < start) continue
+			copy.setSpan(span, start, end, flags)
 		}
 		return copy
 	}

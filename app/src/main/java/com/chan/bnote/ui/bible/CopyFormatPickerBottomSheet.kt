@@ -13,16 +13,18 @@ import com.chan.bnote.data.AppSettings
 import com.chan.bnote.data.BibleDatabase
 import com.chan.bnote.data.bible.BibleVerse
 import com.chan.bnote.data.mypage.CopyFormatDefaults
-import com.chan.bnote.data.mypage.CopyFormatPreset
+import com.chan.bnote.data.mypage.CopyFormatConfig
 import com.chan.bnote.data.mypage.CopyFormatter
 import com.chan.bnote.ui.FixedBottomSheetDialogFragment
 import kotlinx.coroutines.launch
 
-/** 저장된 복사 형식들을 보여주고, 항목을 누르면 그 아래로 예시 · 수정 · 선택이 펼쳐진다.
- * 추가/수정은 CopyFormatEditorActivity로 넘어간다. */
+/** 저장된 복사 형식 고르기(웹 앱과 같은 모양). 위에는 지금 쓰는 형식의 예시, 아래에는 형식 목록이 있다.
+ * 형식을 누르면 바로 적용되고 창은 그대로라서 예시를 보며 바꿔 볼 수 있다. 연필 아이콘과 "+ 새 형식"은
+ * CopyFormatEditorActivity로 넘어간다. */
 class CopyFormatPickerBottomSheet : FixedBottomSheetDialogFragment() {
 
 	private lateinit var presetsContainer: LinearLayout
+	private lateinit var activeExampleText: TextView
 
 	// 예시 미리보기용 샘플 데이터: 창세기 1:1~2 (편집 화면과 동일)
 	private val sampleVerses = listOf(
@@ -42,9 +44,6 @@ class CopyFormatPickerBottomSheet : FixedBottomSheetDialogFragment() {
 		)
 	)
 
-	// 지금 펼쳐져 있는 프리셋 id(하나만 펼쳐둔다). 목록을 다시 그려도 유지되도록 필드로 둔다.
-	private var expandedPresetId: Long? = null
-
 	private val editorLauncher = registerForActivityResult(
 		ActivityResultContracts.StartActivityForResult()
 	) { result ->
@@ -61,6 +60,8 @@ class CopyFormatPickerBottomSheet : FixedBottomSheetDialogFragment() {
 		super.onViewCreated(view, savedInstanceState)
 
 		presetsContainer = view.findViewById(R.id.container_copy_format_presets)
+		activeExampleText = view.findViewById(R.id.text_active_example)
+		view.findViewById<TextView>(R.id.btn_copy_format_done).setOnClickListener { dismiss() }
 
 		view.findViewById<TextView>(R.id.btn_add_copy_format).setOnClickListener {
 			openEditor(existingPresetId = null)
@@ -80,36 +81,32 @@ class CopyFormatPickerBottomSheet : FixedBottomSheetDialogFragment() {
 			requireView().findViewById<TextView>(R.id.text_no_copy_format_presets).visibility =
 				if (presets.isEmpty()) View.VISIBLE else View.GONE
 
+			// 지금 쓰는 형식의 예시. 목록에 없는 형식(고치거나 지운 뒤)을 쓰고 있어도 그 예시를 보여준다.
+			activeExampleText.text = buildExample(AppSettings.getActiveCopyFormat(requireContext()))
+
 			for (preset in presets) {
 				val row = LayoutInflater.from(requireContext())
 					.inflate(R.layout.item_copy_format_preset_row, presetsContainer, false)
 
-				val header = row.findViewById<LinearLayout>(R.id.row_preset_header)
-				val toggle = row.findViewById<android.widget.ImageView>(R.id.img_preset_toggle)
-				val expanded = row.findViewById<LinearLayout>(R.id.container_preset_expanded)
-				val exampleText = row.findViewById<TextView>(R.id.text_preset_example)
+				val isActive = preset.configJson == activeConfigJson
+				val name = row.findViewById<TextView>(R.id.text_preset_name)
+				name.text = preset.name
+				name.setTextColor(
+					androidx.core.content.ContextCompat.getColor(
+						requireContext(), if (isActive) R.color.brown_text else R.color.text_primary
+					)
+				)
+				name.setTypeface(null, if (isActive) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL)
+				row.findViewById<View>(R.id.radio_preset).setBackgroundResource(
+					if (isActive) R.drawable.bg_radio_on else R.drawable.bg_radio_off
+				)
 
-				row.findViewById<TextView>(R.id.text_preset_name).text = preset.name
-				row.findViewById<TextView>(R.id.text_preset_active_badge).visibility =
-					if (preset.configJson == activeConfigJson) View.VISIBLE else View.GONE
-
-				val isExpanded = expandedPresetId == preset.id
-				expanded.visibility = if (isExpanded) View.VISIBLE else View.GONE
-				// 부록 · 업데이트 내역과 같은 방식: 접혀있으면 ∨(0도), 펼쳐지면 ∧(180도)로 회전한다.
-				toggle.rotation = if (isExpanded) 180f else 0f
-				if (isExpanded) exampleText.text = buildExample(preset)
-
-				header.setOnClickListener {
-					expandedPresetId = if (isExpanded) null else preset.id
+				row.findViewById<View>(R.id.row_preset_select).setOnClickListener {
+					AppSettings.setActiveCopyFormat(requireContext(), preset.toConfig())
 					loadPresets()
 				}
-
-				row.findViewById<TextView>(R.id.btn_preset_edit).setOnClickListener {
+				row.findViewById<View>(R.id.btn_preset_edit).setOnClickListener {
 					openEditor(existingPresetId = preset.id)
-				}
-				row.findViewById<TextView>(R.id.btn_preset_select).setOnClickListener {
-					AppSettings.setActiveCopyFormat(requireContext(), preset.toConfig())
-					dismiss()
 				}
 
 				presetsContainer.addView(row)
@@ -117,7 +114,7 @@ class CopyFormatPickerBottomSheet : FixedBottomSheetDialogFragment() {
 		}
 	}
 
-	private fun buildExample(preset: CopyFormatPreset): String {
+	private fun buildExample(config: CopyFormatConfig): String {
 		return CopyFormatter.format(
 			bookId = 1,
 			chapter = 1,
@@ -125,7 +122,7 @@ class CopyFormatPickerBottomSheet : FixedBottomSheetDialogFragment() {
 			selectedVerseNumbers = setOf(1, 2),
 			secondaryMap = null,
 			includeSecondary = false,
-			config = preset.toConfig()
+			config = config
 		)
 	}
 

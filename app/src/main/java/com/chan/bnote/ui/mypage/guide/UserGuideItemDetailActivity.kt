@@ -14,7 +14,6 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.chan.bnote.R
 import com.chan.bnote.data.AppSettings
-import com.chan.bnote.ui.common.ListText
 
 /** 가이드 항목 하나(GuideItem)만 따로 보여주는 화면. 예전에는 카테고리 안 항목을 전부 한 화면에
  * 이어 붙여서 보여줬는데, 사진이 붙으면서 한 카테고리에 20장 넘게 쌓여 너무 길고 복잡해졌다.
@@ -23,7 +22,8 @@ import com.chan.bnote.ui.common.ListText
  *
  * 설명([UserGuideContent.GuideItem.description])이 여러 줄이면 "단계형"으로 그린다:
  * - 첫 줄: 한 줄 요약(굵게)
- * - "1. " · "・ "로 시작하는 줄: 단계 · 항목(알림 상세와 같은 ListText로 들여쓰기 · 간격)
+ * - "1. " 번호(옅은 갈색 배지) · "・ " 점 · "## " 소제목 줄: 줄마다 하나씩 그린다(웹 앱과 같은 모양)
+ * - "・ 이름: 설명"의 이름은 굵게, 큰따옴표로 적은 버튼 이름은 칩으로(GuideText)
  * - "💡 "로 시작하는 줄: 단계 아래의 옅은 참고 박스로 모은다
  * - 사진은 맨 아래에 모아서(캡션이 있어서 어느 단계 사진인지 알 수 있다)
  * 설명이 한 줄(예전 문단 형식)이면 예전처럼 옅은 카드 안 문단 + 맨 아래 사진으로 그린다 —
@@ -35,6 +35,10 @@ class UserGuideItemDetailActivity : AppCompatActivity() {
 		private const val EXTRA_ITEM_TITLE = "extra_item_title"
 
 		private const val TIP_PREFIX = "💡"
+
+		/** "1. 설명" 형식의 단계 줄 / "이름: 설명" 형식의 항목(이름을 굵게). */
+		private val STEP = Regex("^(\\d+)\\.\\s*(.*)$")
+		private val LABELED = Regex("^([^:\"(]{2,16}): (.*)$")
 
 		fun createIntent(context: Context, categoryId: String, itemTitle: String): Intent {
 			return Intent(context, UserGuideItemDetailActivity::class.java).apply {
@@ -89,7 +93,7 @@ class UserGuideItemDetailActivity : AppCompatActivity() {
 	/** 예전 형식(문단 하나): 옅은 카드 안에 글자 크기 · 줄간격을 넉넉히 줘서 보여준다. */
 	private fun renderParagraph(container: LinearLayout, description: String) {
 		container.addView(TextView(this).apply {
-			text = description
+			text = GuideText.rich(this@UserGuideItemDetailActivity, description)
 			textSize = bodyTextSp
 			setTextColor(color(R.color.text_primary))
 			setLineSpacing(dp(6).toFloat(), 1.05f)
@@ -100,7 +104,7 @@ class UserGuideItemDetailActivity : AppCompatActivity() {
 		})
 	}
 
-	/** 단계형: 요약 → 단계 · 항목 → 참고 박스 → 사진. */
+	/** 단계형: 요약 → 단계 · 항목(번호 배지 · 점 · 소제목) → 참고 박스 → 사진. */
 	private fun renderSteps(
 		container: LinearLayout,
 		description: String,
@@ -111,7 +115,7 @@ class UserGuideItemDetailActivity : AppCompatActivity() {
 
 		// 한 줄 요약
 		container.addView(TextView(this).apply {
-			text = lines.first()
+			text = GuideText.rich(this@UserGuideItemDetailActivity, lines.first())
 			textSize = bodyTextSp + 1f
 			setTypeface(typeface, Typeface.BOLD)
 			setTextColor(color(R.color.text_primary))
@@ -119,45 +123,132 @@ class UserGuideItemDetailActivity : AppCompatActivity() {
 		})
 
 		val (tips, steps) = lines.drop(1).partition { it.startsWith(TIP_PREFIX) }
-		if (steps.isNotEmpty()) addStepText(container, steps.joinToString("\n"))
+		if (steps.isNotEmpty()) addLines(container, steps, topMarginDp = 16, gapDp = 10)
 		if (tips.isNotEmpty()) addTipBox(container, tips)
 		renderImageGrid(container, validImages, validImages)
 	}
 
-	private fun addStepText(container: LinearLayout, text: String) {
-		val view = TextView(this).apply {
-			textSize = bodyTextSp
-			setTextColor(color(R.color.text_primary))
-			// 한 항목 안에서 넘어간 줄은 촘촘하게, 항목 사이는 ListText의 간격으로 띄운다(알림 상세와 같은 방식).
-			setLineSpacing(0f, 1.3f)
+	/** 줄마다 하나씩 그린다: "## " 소제목, "1. " 번호 배지, "・ " 점, "💡 " 참고. */
+	private fun addLines(container: LinearLayout, lines: List<String>, topMarginDp: Int, gapDp: Int) {
+		val box = LinearLayout(this).apply {
+			orientation = LinearLayout.VERTICAL
 			layoutParams = LinearLayout.LayoutParams(
 				LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
-			).apply { topMargin = dp(16) }
+			).apply { topMargin = dp(topMarginDp) }
 		}
-		// textSize를 먼저 정해야 "1. " · "・ " 폭을 정확히 잰다.
-		view.text = ListText.style(text, view, paragraphGapEm = 0.6f)
-		container.addView(view)
+		lines.forEachIndexed { index, line ->
+			val view = buildLine(line)
+			val extra = if (line.startsWith("## ") && index > 0) dp(12) else 0
+			view.layoutParams = LinearLayout.LayoutParams(
+				LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+			).apply { topMargin = if (index == 0) 0 else dp(gapDp) + extra }
+			box.addView(view)
+		}
+		container.addView(box)
 	}
 
-	/** "💡 참고" 줄들을 알림의 "업데이트 방법" 박스와 같은 옅은 박스에 모은다. */
+	private fun bodyView(textSp: Float): TextView = TextView(this).apply {
+		textSize = textSp
+		setTextColor(color(R.color.text_primary))
+		setLineSpacing(0f, 1.4f)
+	}
+
+	private fun buildLine(line: String): android.view.View {
+		if (line.startsWith("## ")) {
+			return TextView(this).apply {
+				text = GuideText.keepAll(line.removePrefix("## "))
+				textSize = bodyTextSp
+				setTypeface(typeface, Typeface.BOLD)
+				setTextColor(color(R.color.chip_soft_text))
+			}
+		}
+		val step = STEP.matchEntire(line)
+		if (step != null) {
+			val text = bodyView(bodyTextSp).apply {
+				text = GuideText.rich(this@UserGuideItemDetailActivity, step.groupValues[2])
+			}
+			val size = (text.textSize * 1.5f).toInt()
+			val badge = TextView(this).apply {
+				this.text = step.groupValues[1]
+				textSize = bodyTextSp * 0.85f
+				setTypeface(typeface, Typeface.BOLD)
+				gravity = android.view.Gravity.CENTER
+				setTextColor(color(R.color.chip_soft_text))
+				setBackgroundResource(R.drawable.bg_guide_step_badge)
+				includeFontPadding = false
+				layoutParams = android.widget.FrameLayout.LayoutParams(size, size, android.view.Gravity.CENTER)
+			}
+			return markedRow(text, badge, size)
+		}
+		val isTip = line.startsWith(TIP_PREFIX)
+		val body = line.replace(Regex("^(・|💡)\\s*"), "")
+		val text = bodyView(if (isTip) bodyTextSp - 0.5f else bodyTextSp)
+		val labeled = LABELED.matchEntire(body)
+		text.text = if (labeled != null) {
+			val name = GuideText.keepAll(labeled.groupValues[1])
+			val rest = GuideText.rich(this, labeled.groupValues[2])
+			android.text.SpannableStringBuilder().apply {
+				append(name)
+				setSpan(android.text.style.StyleSpan(Typeface.BOLD), 0, length, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+				append('\n')
+				append(rest)
+			}
+		} else {
+			GuideText.rich(this, body)
+		}
+		val size = (text.textSize * 1.5f).toInt()
+		val mark: android.view.View = if (isTip) {
+			TextView(this).apply {
+				this.text = "💡"
+				textSize = bodyTextSp - 0.5f
+				gravity = android.view.Gravity.CENTER
+				layoutParams = android.widget.FrameLayout.LayoutParams(
+					android.widget.FrameLayout.LayoutParams.WRAP_CONTENT,
+					android.widget.FrameLayout.LayoutParams.WRAP_CONTENT,
+					android.view.Gravity.CENTER
+				)
+			}
+		} else {
+			android.view.View(this).apply {
+				setBackgroundResource(R.drawable.bg_guide_dot)
+				layoutParams = android.widget.FrameLayout.LayoutParams(dp(6), dp(6), android.view.Gravity.CENTER)
+			}
+		}
+		return markedRow(text, mark, size)
+	}
+
+	/** 앞 표시(번호 · 점 · 💡) 칸 + 글. 표시 칸의 높이를 글 한 줄 높이에 맞춰 첫 줄의 가운데에 온다. */
+	private fun markedRow(text: TextView, mark: android.view.View, cellWidthPx: Int): android.view.View {
+		val cell = android.widget.FrameLayout(this).apply {
+			addView(mark)
+			layoutParams = LinearLayout.LayoutParams(cellWidthPx, text.lineHeight).apply { marginEnd = dp(8) }
+		}
+		return LinearLayout(this).apply {
+			orientation = LinearLayout.HORIZONTAL
+			addView(cell)
+			addView(text, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+		}
+	}
+
+	/** "💡 참고" 줄들을 옅은 갈색 상자에 모은다. */
 	private fun addTipBox(container: LinearLayout, tips: List<String>) {
 		val box = LinearLayout(this).apply {
 			orientation = LinearLayout.VERTICAL
 			background = ContextCompat.getDrawable(
-				this@UserGuideItemDetailActivity, R.drawable.bg_notice_callout
+				this@UserGuideItemDetailActivity, R.drawable.bg_guide_tips
 			)
 			setPadding(dp(16), dp(14), dp(16), dp(14))
 			layoutParams = LinearLayout.LayoutParams(
 				LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
 			).apply { topMargin = dp(20) }
 		}
-		val view = TextView(this).apply {
-			textSize = bodyTextSp - 0.5f
-			setTextColor(color(R.color.text_primary))
-			setLineSpacing(0f, 1.3f)
+		tips.forEachIndexed { index, line ->
+			val view = buildLine(line)
+			view.layoutParams = LinearLayout.LayoutParams(
+				LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+			).apply { topMargin = if (index == 0) 0 else dp(8) }
+			box.addView(view)
 		}
-		view.text = ListText.style(tips.joinToString("\n"), view, paragraphGapEm = 0.5f)
-		box.addView(view)
 		container.addView(box)
 	}
 

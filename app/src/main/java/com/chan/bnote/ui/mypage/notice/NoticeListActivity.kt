@@ -26,6 +26,7 @@ import com.chan.bnote.data.notice.Notice
 import com.chan.bnote.data.notice.NoticeFormatter
 import com.chan.bnote.data.notice.NoticeRepository
 import com.chan.bnote.data.notice.NoticeType
+import com.chan.bnote.ui.common.EmptyStateView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.launch
 
@@ -66,7 +67,7 @@ class NoticeListActivity : AppCompatActivity() {
 	private val selectedIds = mutableSetOf<Long>()
 
 	private lateinit var recyclerView: RecyclerView
-	private lateinit var emptyText: TextView
+	private lateinit var emptyText: EmptyStateView
 	private lateinit var swipeRefresh: SwipeRefreshLayout
 	private lateinit var titleText: TextView
 	private lateinit var backButton: ImageView
@@ -205,11 +206,11 @@ class NoticeListActivity : AppCompatActivity() {
 		val list = filteredNotices()
 		adapter.submit(list)
 		emptyText.visibility = if (list.isEmpty()) View.VISIBLE else View.GONE
-		emptyText.text = when (currentFilter) {
+		emptyText.setTitle(when (currentFilter) {
 			Filter.Unread -> "안 읽은 알림이 없어요"
 			is Filter.Types -> "이 종류의 알림이 없어요"
 			Filter.All -> "알림이 없어요"
-		}
+		})
 
 		if (isSelectionMode) {
 			titleText.text = "${selectedIds.size}개 선택"

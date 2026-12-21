@@ -27,7 +27,7 @@ import kotlinx.coroutines.launch
 class HighlightListActivity : AppCompatActivity() {
 
 	private lateinit var container: LinearLayout
-	private lateinit var emptyText: TextView
+	private lateinit var emptyText: View
 	private var loadJob: Job? = null
 
 	override fun onCreate(savedInstanceState: Bundle?) {
@@ -46,7 +46,6 @@ class HighlightListActivity : AppCompatActivity() {
 
 		container = findViewById(R.id.container_list)
 		emptyText = findViewById(R.id.text_empty)
-		emptyText.text = "아직 하이라이트한 구절이 없어요."
 		// onResume이 onCreate 직후에도 항상 한 번 불리므로, 목록은 거기서만 불러온다.
 	}
 

@@ -1,5 +1,6 @@
 package com.chan.bnote.ui.application.category
 
+import com.chan.bnote.ui.common.SkeletonGate
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
@@ -46,10 +47,16 @@ class CategoryApplicationListActivity : AppCompatActivity() {
 		if (result.resultCode == Activity.RESULT_OK) loadApplications()
 	}
 
+	private var skeletonGate: SkeletonGate? = null
+
+	/** 처음 불러오는 동안만 스켈레톤을 쓴다(다시 불러올 때 목록을 비우면 오히려 깜빡인다). */
+	private var listLoadedOnce = false
+
 	override fun onCreate(savedInstanceState: Bundle?) {
 		super.onCreate(savedInstanceState)
 		enableEdgeToEdge()
 		setContentView(R.layout.activity_category_application_list)
+		skeletonGate = SkeletonGate(findViewById(R.id.skeleton_category_applications))
 
 		ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.category_application_list_root)) { v, insets ->
 			val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
@@ -71,13 +78,17 @@ class CategoryApplicationListActivity : AppCompatActivity() {
 	}
 
 	private fun loadApplications() {
+		if (!listLoadedOnce) skeletonGate?.start()
 		lifecycleScope.launch {
 			val db = BibleDatabase.getInstance(applicationContext)
 			val applications = db.applicationDao().getAll()
 				.filter { it.categoryId == categoryId }
 				.sortedByDescending { it.applicationDate }
 
-			val emptyText = findViewById<TextView>(R.id.text_empty_category_applications)
+			// 첫 결과가 오면 스켈레톤을 걷는다.
+			listLoadedOnce = true
+			skeletonGate?.stop()
+			val emptyText = findViewById<View>(R.id.text_empty_category_applications)
 			val recyclerView = findViewById<RecyclerView>(R.id.recycler_category_applications)
 			emptyText.visibility = if (applications.isEmpty()) View.VISIBLE else View.GONE
 			recyclerView.visibility = if (applications.isEmpty()) View.GONE else View.VISIBLE

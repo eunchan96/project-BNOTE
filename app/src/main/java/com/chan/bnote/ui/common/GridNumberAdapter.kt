@@ -12,6 +12,8 @@ class GridNumberAdapter(
 	// 선택된 값(위치가 아니라 실제 숫자)들을 갈색으로 표시한다. 여러 구절 시작/끝 절을 직접 탭해서
 	// 고를 때(시작 절 하나만 눌렀을 때, 끝 절까지 두 개 다 눌렀을 때) 쓰기 위한 것.
 	private var selectedItems: Set<Int> = emptySet(),
+	// 숫자 뒤에 붙이는 글자(예: 월 선택 창의 "월" → "3월").
+	private val labelSuffix: String = "",
 	private val onClick: (position: Int) -> Unit
 ) : RecyclerView.Adapter<GridNumberAdapter.ViewHolder>() {
 
@@ -27,7 +29,7 @@ class GridNumberAdapter(
 
 	override fun onBindViewHolder(holder: ViewHolder, position: Int) {
 		val value = items[position]
-		holder.textView.text = value.toString()
+		holder.textView.text = "$value$labelSuffix"
 
 		val isSelected = value in selectedItems
 		holder.textView.setBackgroundResource(

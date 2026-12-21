@@ -1,5 +1,7 @@
 package com.chan.bnote.ui.mypage.memorization
 
+import com.chan.bnote.ui.common.EmptyStateView
+import com.chan.bnote.ui.common.GridColumns
 import android.os.Bundle
 import android.view.View
 import android.widget.EditText
@@ -13,7 +15,6 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
-import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.chan.bnote.R
@@ -58,7 +59,7 @@ class MemorizationVerseListActivity : AppCompatActivity() {
 		verseRecycler = findViewById(R.id.recycler_group_verses)
 		detailGroupNameText = findViewById(R.id.text_detail_group_name)
 
-		groupRecycler.layoutManager = GridLayoutManager(this, 3)
+		GridColumns.autoFit(groupRecycler)
 		verseRecycler.layoutManager = LinearLayoutManager(this)
 		verseRecycler.addItemDecoration(InsetDividerDecoration(this))
 
@@ -71,6 +72,8 @@ class MemorizationVerseListActivity : AppCompatActivity() {
 		btnAddGroup = findViewById(R.id.btn_add_group)
 		btnManageGroups.setOnClickListener { toggleGroupManageMode() }
 		btnAddGroup.setOnClickListener { showAddGroupDialog() }
+		findViewById<EmptyStateView>(R.id.text_group_list_empty).setOnActionClick { showAddGroupDialog() }
+		findViewById<EmptyStateView>(R.id.text_detail_empty).setOnActionClick { showAddPicker() }
 		findViewById<TextView>(R.id.btn_add_verse).setOnClickListener { showAddPicker() }
 		findViewById<TextView>(R.id.btn_practice_group).setOnClickListener {
 			val group = selectedGroup ?: return@setOnClickListener
@@ -131,7 +134,7 @@ class MemorizationVerseListActivity : AppCompatActivity() {
 				MemorizationGroupRow(group, db.memorizationVerseDao().getByGroup(group.id).size)
 			}
 
-			findViewById<TextView>(R.id.text_group_list_empty).visibility =
+			findViewById<View>(R.id.text_group_list_empty).visibility =
 				if (groups.isEmpty()) View.VISIBLE else View.GONE
 
 			groupRecycler.adapter = MemorizationGroupRowAdapter(
@@ -192,6 +195,7 @@ class MemorizationVerseListActivity : AppCompatActivity() {
 			.setPositiveButton("삭제") { _, _ ->
 				lifecycleScope.launch {
 					val db = BibleDatabase.getInstance(applicationContext)
+					db.verseMemorizationProgressDao().deleteByGroupId(group.id)
 					db.memorizationVerseDao().deleteByGroup(group.id)
 					db.memorizationVerseDao().deleteGroup(group)
 					loadGroups()
@@ -214,7 +218,7 @@ class MemorizationVerseListActivity : AppCompatActivity() {
 			val db = BibleDatabase.getInstance(applicationContext)
 			val verses = db.memorizationVerseDao().getByGroup(group.id)
 
-			findViewById<TextView>(R.id.text_detail_empty).visibility =
+			findViewById<View>(R.id.text_detail_empty).visibility =
 				if (verses.isEmpty()) View.VISIBLE else View.GONE
 
 			verseRecycler.adapter = MemorizationVerseAdapter(

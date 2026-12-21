@@ -49,12 +49,13 @@ class OpenSourceLicensesActivity : AppCompatActivity() {
 		findViewById<ImageView>(R.id.btn_top_bar_back).setOnClickListener { finish() }
 
 		val container = findViewById<LinearLayout>(R.id.container_licenses)
-		for (lib in libraries) {
-			addRow(container, lib)
+		for ((index, lib) in libraries.withIndex()) {
+			// 마지막 줄 아래에는 구분선이 필요 없다(카드 모서리가 끝을 보여준다).
+			addRow(container, lib, addDivider = index != libraries.lastIndex)
 		}
 	}
 
-	private fun addRow(container: LinearLayout, lib: LibraryLicense) {
+	private fun addRow(container: LinearLayout, lib: LibraryLicense, addDivider: Boolean) {
 		val row = LinearLayout(this).apply {
 			orientation = LinearLayout.VERTICAL
 			setPadding(dp(16), dp(14), dp(16), dp(14))
@@ -84,6 +85,7 @@ class OpenSourceLicensesActivity : AppCompatActivity() {
 		row.addView(nameView)
 		row.addView(licenseView)
 		container.addView(row)
+		if (!addDivider) return
 
 		val divider = android.view.View(this).apply {
 			layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(1))

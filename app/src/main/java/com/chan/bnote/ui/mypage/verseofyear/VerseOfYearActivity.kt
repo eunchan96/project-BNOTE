@@ -1,5 +1,7 @@
 package com.chan.bnote.ui.mypage.verseofyear
 
+import com.chan.bnote.ui.common.EmptyStateView
+import com.chan.bnote.ui.common.SkeletonGate
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -26,7 +28,12 @@ class VerseOfYearActivity : AppCompatActivity() {
 
 	private val currentYear = Calendar.getInstance().get(Calendar.YEAR)
 	private lateinit var recyclerView: RecyclerView
-	private lateinit var emptyText: TextView
+	private lateinit var emptyText: EmptyStateView
+
+	private var skeletonGate: SkeletonGate? = null
+
+	/** 처음 불러오는 동안만 스켈레톤을 쓴다(다시 불러올 때 목록을 비우면 오히려 깜빡인다). */
+	private var listLoadedOnce = false
 
 	override fun onCreate(savedInstanceState: Bundle?) {
 		super.onCreate(savedInstanceState)
@@ -48,6 +55,8 @@ class VerseOfYearActivity : AppCompatActivity() {
 		recyclerView.layoutManager = LinearLayoutManager(this)
 		recyclerView.addItemDecoration(InsetDividerDecoration(this))
 		emptyText = findViewById(R.id.text_empty)
+		emptyText.setOnActionClick { findViewById<View>(R.id.btn_add_entry).performClick() }
+		skeletonGate = SkeletonGate(findViewById(R.id.skeleton_verse_of_year))
 	}
 
 	override fun onResume() {
@@ -56,6 +65,7 @@ class VerseOfYearActivity : AppCompatActivity() {
 	}
 
 	private fun loadEntries() {
+		if (!listLoadedOnce) skeletonGate?.start()
 		lifecycleScope.launch {
 			val db = BibleDatabase.getInstance(applicationContext)
 			// DAO가 이미 연도 내림차순(최신 연도 우선)으로 반환한다.
@@ -64,6 +74,9 @@ class VerseOfYearActivity : AppCompatActivity() {
 				VerseOfYearRow(entry, db.verseOfYearRefDao().getByYear(entry.year))
 			}
 
+			// 첫 결과가 오면 스켈레톤을 걷는다.
+			listLoadedOnce = true
+			skeletonGate?.stop()
 			val isEmpty = rows.isEmpty()
 			emptyText.visibility = if (isEmpty) View.VISIBLE else View.GONE
 			recyclerView.visibility = if (isEmpty) View.GONE else View.VISIBLE

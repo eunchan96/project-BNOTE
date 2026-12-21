@@ -42,108 +42,176 @@
 
     <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="match_parent">
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="20dp">
+            android:paddingTop="16dp"
+            android:paddingBottom="16dp">
 
-            <TextView
-                android:id="@+id/btn_pick_group"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center_horizontal"
-                android:layout_marginTop="16dp"
-                android:minWidth="120dp"
-                android:padding="10dp"
-                android:gravity="center"
-                android:textSize="16sp"
-                android:textStyle="bold"
-                android:textColor="@color/brown_text"
-                android:background="@drawable/bg_field_underline"
-                android:backgroundTint="@color/field_underline"
-                android:drawableEnd="@drawable/ic_chevron_down"
-                android:drawableTint="@color/brown_primary"
-                android:drawablePadding="6dp"
-                android:layout_marginBottom="28dp"
-                android:clickable="true"
-                android:focusable="true" />
-
+            <!-- 그룹: 설정과 같은 카드 줄(눌러서 그룹 선택) -->
             <LinearLayout
-                android:id="@+id/card_range"
+                android:id="@+id/row_pick_group"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:background="@drawable/bg_book_button"
-                android:padding="12dp"
-                android:layout_marginBottom="24dp"
+                android:layout_marginStart="16dp"
+                android:layout_marginEnd="16dp"
+                android:minHeight="54dp"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:paddingStart="16dp"
+                android:paddingEnd="12dp"
+                android:background="@drawable/bg_settings_card"
                 android:clickable="true"
                 android:focusable="true">
 
                 <TextView
-                    android:id="@+id/text_range_label"
-                    android:layout_width="match_parent"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:textSize="14sp"
-                    android:textStyle="bold"
-                    android:textColor="@color/brown_text" />
-
-                <TextView
-                    android:id="@+id/text_range_verse"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:textSize="14sp"
+                    android:layout_weight="1"
+                    android:text="그룹"
+                    android:textSize="16sp"
                     android:textColor="@color/text_primary" />
 
+                <TextView
+                    android:id="@+id/btn_pick_group"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:textSize="13sp"
+                    android:textColor="@color/text_secondary"
+                    android:drawableEnd="@drawable/ic_chevron_right"
+                    android:drawableTint="@color/text_hint" />
             </LinearLayout>
 
             <TextView
-                android:id="@+id/btn_add_range"
-                android:layout_width="wrap_content"
+                style="@style/SettingsSectionHeader"
+                android:text="성경 구절" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:gravity="center"
-                android:padding="14dp"
-                android:text="성경 구절 추가"
-                android:textSize="15sp"
-                android:textColor="@color/brown_text"
-                android:drawableStart="@drawable/ic_add"
-                android:drawablePadding="6dp"
-                android:background="@drawable/bg_book_button"
-                android:layout_marginBottom="24dp"
-                android:clickable="true"
-                android:focusable="true"
-                android:visibility="gone" />
+                android:orientation="vertical"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp">
+
+                <LinearLayout
+                    android:id="@+id/card_range"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:background="@drawable/bg_editor_field"
+                    android:foreground="?attr/selectableItemBackground"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="16dp"
+                    android:paddingTop="14dp"
+                    android:paddingBottom="14dp"
+                    android:clickable="true"
+                    android:focusable="true">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical">
+
+                        <TextView
+                            android:id="@+id/text_range_label"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:textSize="14sp"
+                            android:textStyle="bold"
+                            android:textColor="@color/brown_text" />
+
+                        <ImageView
+                            android:layout_width="18dp"
+                            android:layout_height="18dp"
+                            android:src="@drawable/ic_edit"
+                            android:importantForAccessibility="no"
+                            app:tint="@color/text_hint" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/text_range_verse"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:textSize="15sp"
+                        android:textColor="@color/text_primary" />
+
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/btn_add_range"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:padding="12dp"
+                    android:text="성경 구절 추가"
+                    android:textSize="15sp"
+                    android:textColor="@color/brown_text"
+                    android:drawableStart="@drawable/ic_add"
+                    android:drawableTint="@color/brown_text"
+                    android:drawablePadding="6dp"
+                    android:background="@drawable/bg_dashed_add"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:visibility="gone" />
+            </LinearLayout>
+
+            <TextView
+                style="@style/SettingsSectionHeader"
+                android:text="메모" />
 
             <EditText
                 android:id="@+id/edit_verse_note"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:minHeight="100dp"
+                android:layout_marginStart="16dp"
+                android:layout_marginEnd="16dp"
+                android:minHeight="120dp"
                 android:hint="이 구절에 대한 메모"
+                android:textColorHint="@color/text_hint"
                 android:gravity="top"
                 android:textSize="15sp"
-                android:padding="14dp"
-                android:background="@drawable/bg_book_button"
-                android:layout_marginBottom="28dp" />
-
-            <TextView
-                android:id="@+id/btn_save"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:padding="14dp"
-                android:text="저장하기"
-                android:gravity="center"
-                android:textSize="16sp"
-                android:textStyle="bold"
-                android:textColor="@color/white"
-                android:background="@drawable/bg_save_button"
-                android:clickable="true"
-                android:focusable="true" />
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:paddingTop="14dp"
+                android:paddingBottom="14dp"
+                android:background="@drawable/bg_editor_field" />
 
         </LinearLayout>
     </ScrollView>
 
+    <!-- 화면 아래에 붙여 두는 버튼 줄(웹 앱 EditorFooter) -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:paddingTop="8dp"
+        android:paddingBottom="16dp"
+        android:background="@color/surface_background">
+
+        <TextView
+            android:id="@+id/btn_save"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:padding="14dp"
+            android:text="저장하기"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:gravity="center"
+            android:textColor="@color/white"
+            android:background="@drawable/bg_editor_primary"
+            android:clickable="true"
+            android:focusable="true" />
+    </LinearLayout>
 </LinearLayout>

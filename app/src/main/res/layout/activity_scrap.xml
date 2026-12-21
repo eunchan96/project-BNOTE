@@ -49,7 +49,7 @@
                 android:textStyle="bold"
                 android:textColor="@color/white" />
 
-            <TextView
+            <com.chan.bnote.ui.common.TopIconTextView
                 android:id="@+id/btn_add_group"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -60,7 +60,7 @@
                 android:clickable="true"
                 android:focusable="true" />
 
-            <TextView
+            <com.chan.bnote.ui.common.TopIconTextView
                 android:id="@+id/btn_manage_groups"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -71,14 +71,14 @@
                 android:focusable="true" />
         </LinearLayout>
 
-        <TextView
+        <com.chan.bnote.ui.common.EmptyStateView
             android:id="@+id/text_group_list_empty"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:padding="32dp"
-            android:gravity="center"
-            android:text="그룹이 없어요. 그룹 관리에서 추가해보세요"
-            android:textColor="@color/text_hint"
+            app:emptyIcon="@drawable/ic_bookmark"
+            app:emptyTitle="스크랩 그룹이 없어요"
+            app:emptyHint="그룹을 만들고 마음에 둔 구절을 모아 보세요."
+            app:emptyAction="새 그룹 만들기"
             android:visibility="gone" />
 
         <androidx.recyclerview.widget.RecyclerView
@@ -132,7 +132,7 @@
                 android:textStyle="bold"
                 android:textColor="@color/white" />
 
-            <TextView
+            <com.chan.bnote.ui.common.TopIconTextView
                 android:id="@+id/btn_edit_mode_toggle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -143,14 +143,13 @@
                 android:focusable="true" />
         </LinearLayout>
 
-        <TextView
+        <com.chan.bnote.ui.common.EmptyStateView
             android:id="@+id/text_detail_empty"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:padding="32dp"
-            android:gravity="center"
-            android:text="이 그룹엔 스크랩한 구절이 없어요"
-            android:textColor="@color/text_hint"
+            app:emptyIcon="@drawable/ic_bookmark"
+            app:emptyTitle="스크랩한 구절이 없어요"
+            app:emptyHint="성경 본문에서 구절을 선택하고 아래 툴바의 스크랩을 눌러 이 그룹에 담아 보세요."
             android:visibility="gone" />
 
         <androidx.recyclerview.widget.RecyclerView

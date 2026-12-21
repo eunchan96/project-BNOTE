@@ -44,7 +44,7 @@
             android:textStyle="bold"
             android:textColor="@color/white" />
 
-        <TextView
+        <com.chan.bnote.ui.common.TopIconTextView
             android:id="@+id/btn_add_entry"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -65,16 +65,24 @@
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/recycler_verse_of_year"
             android:layout_width="match_parent"
-            android:layout_height="match_parent" />
+            android:layout_height="match_parent"
+            android:visibility="gone" />
 
-        <TextView
+        <!-- 처음 불러오는 동안 보이는 회색 자리표시(120ms 넘게 걸릴 때만 보임) -->
+        <com.chan.bnote.ui.common.SkeletonListView
+            android:id="@+id/skeleton_verse_of_year"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone" />
+
+        <com.chan.bnote.ui.common.EmptyStateView
             android:id="@+id/text_empty"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:padding="32dp"
-            android:gravity="center"
-            android:text="아직 등록된 말씀이 없어요.\n오른쪽 위 '추가'로 시작해보세요."
-            android:textColor="@color/text_hint"
+            app:emptyIcon="@drawable/ic_book"
+            app:emptyTitle="아직 등록된 말씀이 없어요"
+            app:emptyHint="올해 붙들 말씀을 정해 보세요."
+            app:emptyAction="말씀 추가"
             android:visibility="gone" />
 
     </FrameLayout>

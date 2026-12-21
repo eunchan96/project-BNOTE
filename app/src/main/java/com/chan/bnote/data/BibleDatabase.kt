@@ -85,7 +85,7 @@ import kotlinx.coroutines.launch
 		ApplicationSermonLink::class, GratitudeNote::class, GratitudeEntry::class,
 		SermonView::class, ApplicationView::class
 	],
-	version = 33, // 32 -> 33 (bible_verses에 예수님 말씀 구간 redLetter 추가)
+	version = 34, // 33 -> 34 (지워진 암송 구절을 가리키는 연습 기록 정리)
 	exportSchema = false
 )
 abstract class BibleDatabase : RoomDatabase() {

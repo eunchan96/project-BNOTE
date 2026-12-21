@@ -13,6 +13,7 @@ import android.widget.EditText
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
@@ -23,6 +24,7 @@ import androidx.lifecycle.lifecycleScope
 import com.chan.bnote.R
 import com.chan.bnote.data.BibleDatabase
 import com.chan.bnote.data.DateUtils
+import com.chan.bnote.data.draft.DraftStore
 import com.chan.bnote.data.mypage.gratitude.GratitudeEntry
 import com.chan.bnote.data.mypage.gratitude.GratitudeNote
 import com.chan.bnote.ui.common.KeyboardBar
@@ -51,6 +53,13 @@ class AddGratitudeActivity : AppCompatActivity() {
 				putExtra(EXTRA_NOTE_ID, noteId)
 			}
 		}
+
+		/** 초안 열쇠("gratitude:new", "gratitude:<감사 노트 id>")로 이어 쓸 화면을 연다. */
+		fun intentForDraft(context: Context, key: String): Intent? {
+			val rest = key.removePrefix("gratitude:")
+			rest.toLongOrNull()?.let { return editIntent(context, it) }
+			return if (rest == "new") createIntent(context) else null
+		}
 	}
 
 	private var isEditMode = false
@@ -58,6 +67,10 @@ class AddGratitudeActivity : AppCompatActivity() {
 	private var selectedDateMillis: Long = DateUtils.normalizeToDayStart(System.currentTimeMillis())
 	private var originalTexts: List<String> = emptyList()
 	private var originalDateMillis: Long = 0L
+	private var editNoteId: Long = -1L
+
+	/** 저장하거나 "그냥 나가기"로 끝낸 뒤에는 초안을 다시 남기지 않는다(finish() 직전 onPause가 불리므로). */
+	private var draftClosed = false
 
 	private lateinit var btnPickDate: TextView
 	private lateinit var containerEntries: LinearLayout
@@ -93,6 +106,7 @@ class AddGratitudeActivity : AppCompatActivity() {
 
 		val noteId = intent.getLongExtra(EXTRA_NOTE_ID, -1L)
 		isEditMode = noteId != -1L
+		editNoteId = noteId
 		selectedDateMillis = intent.getLongExtra(
 			EXTRA_INITIAL_DATE_MILLIS, DateUtils.normalizeToDayStart(System.currentTimeMillis())
 		)
@@ -136,10 +150,60 @@ class AddGratitudeActivity : AppCompatActivity() {
 					}
 					originalTexts = currentEntryTexts()
 				}
+				applyDraftIfAny()
 			}
 		} else {
 			repeat(DEFAULT_ENTRY_COUNT) { addEntryRow("") }
+			applyDraftIfAny()
 		}
+	}
+
+	override fun onPause() {
+		super.onPause()
+		// 화면이 백그라운드로 가는 순간(다른 앱으로 전환, 홈 버튼 등) 쓰던 내용을 초안으로 남긴다 — 앱이 꺼져도 이어 쓸 수 있게.
+		// 감사 노트 목록(DB)에는 넣지 않고, 원본은 "저장하기"를 눌러야 바뀐다.
+		if (!::containerEntries.isInitialized || draftClosed) return
+		saveDraft()
+	}
+
+	/** 이 화면의 초안 열쇠: 새 감사 노트는 "new", 수정은 그 감사 노트의 id. */
+	private fun draftKey(): String = if (isEditMode) "gratitude:$editNoteId" else "gratitude:new"
+
+	/** 쓰기 시작할 때의 원본을 나타내는 문자열(새 글은 "new"). 원본이 바뀌면 초안은 버려진다. */
+	private fun draftBase(): String {
+		if (!isEditMode) return DraftStore.BASE_NEW
+		return (originalTexts.filter { it.isNotBlank() }.joinToString("\u0001") + "\u0002" + originalDateMillis)
+			.hashCode().toString()
+	}
+
+	private fun saveDraft() {
+		if (hasUnsavedContent()) {
+			val content = org.json.JSONObject().apply {
+				put("dateMillis", selectedDateMillis)
+				put("texts", org.json.JSONArray(currentEntryTexts()))
+			}
+			DraftStore.write(this, draftKey(), draftBase(), content)
+		} else {
+			DraftStore.delete(this, draftKey())
+		}
+	}
+
+	/** 저장했거나 버리기로 했을 때: 이 화면의 초안을 지우고 더는 남기지 않는다. */
+	private fun closeDraft() {
+		draftClosed = true
+		DraftStore.delete(this, draftKey())
+	}
+
+	/** 남아 있는 초안이 있으면 날짜와 항목들을 채운다. 원본을 다 불러와 기준값이 정해진 뒤에 부른다. */
+	private fun applyDraftIfAny() {
+		val json = DraftStore.read(this, draftKey(), draftBase()) ?: return
+		val array = json.optJSONArray("texts") ?: return
+		selectedDateMillis = json.optLong("dateMillis", selectedDateMillis)
+		updateDateText()
+		containerEntries.removeAllViews()
+		val texts = (0 until array.length()).map { array.getString(it) }
+		if (texts.isEmpty()) repeat(DEFAULT_ENTRY_COUNT) { addEntryRow("") } else texts.forEach { addEntryRow(it) }
+		Toast.makeText(this, "쓰던 내용을 불러왔어요", Toast.LENGTH_SHORT).show()
 	}
 
 	private fun updateDateText() {
@@ -379,7 +443,10 @@ class AddGratitudeActivity : AppCompatActivity() {
 		}
 		UnsavedChangesDialog.show(
 			context = this,
-			onDiscard = { finish() }
+			onDiscard = {
+				closeDraft()
+				finish()
+			}
 		)
 	}
 
@@ -408,6 +475,8 @@ class AddGratitudeActivity : AppCompatActivity() {
 				)
 			}
 
+			// 저장했으니 쓰던 내용(초안)은 필요 없다.
+			closeDraft()
 			setResult(RESULT_OK)
 			finish()
 		}

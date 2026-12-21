@@ -205,6 +205,8 @@ object BackupManager {
 		root: JSONObject
 	) {
 		// 1) 기존 사용자 데이터를 전부 지운다 (성경/찬송가 내장 데이터는 건드리지 않음).
+		// 쓰던 글(초안)은 불러오는 기록과 어긋나므로 같이 지운다.
+		com.chan.bnote.data.draft.DraftStore.deleteAll(context)
 		db.bookmarkDao().deleteAll()
 		db.partialHighlightDao().deleteAll()
 		db.scrapDao().deleteAllScraps()

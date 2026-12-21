@@ -16,6 +16,7 @@ import com.chan.bnote.data.BibleDatabase
 import com.chan.bnote.data.mypage.profile.ProfilePhotoStorage
 import com.chan.bnote.data.mypage.profile.UserProfile
 import com.chan.bnote.ui.common.OptionDialog
+import com.chan.bnote.ui.common.UnsavedChangesDialog
 import kotlinx.coroutines.launch
 
 class ProfileEditActivity : AppCompatActivity() {
@@ -30,11 +31,19 @@ class ProfileEditActivity : AppCompatActivity() {
 	private var pendingPhotoPath: String? = null
 	private var existingPhotoPath: String? = null
 
+	// 화면을 처음 열었을 때의 글 값. 저장 안 한 변경이 있는지 비교하는 기준이다.
+	private var originalName = ""
+	private var originalChurch = ""
+	private var originalDepartment = ""
+	private var originalPosition = ""
+
 	private val pickPhotoLauncher = registerForActivityResult(
 		ActivityResultContracts.PickVisualMedia()
 	) { uri ->
 		if (uri == null) return@registerForActivityResult
 		ProfilePhotoStorage.copyToInternalStorage(this, uri)?.let { path ->
+			// 저장하기 전에 사진을 다시 골랐으면 앞서 골라 둔 사진 파일은 지운다.
+			pendingPhotoPath?.takeIf { it.isNotEmpty() }?.let { ProfilePhotoStorage.deleteFile(it) }
 			pendingPhotoPath = path
 			imgPhoto.loadProfilePhoto(path)
 		}
@@ -60,7 +69,12 @@ class ProfileEditActivity : AppCompatActivity() {
 		}
 
 		findViewById<TextView>(R.id.text_top_bar_title).text = "내 정보 수정"
-		findViewById<ImageView>(R.id.btn_top_bar_back).setOnClickListener { finish() }
+		findViewById<ImageView>(R.id.btn_top_bar_back).setOnClickListener { handleBackPress() }
+		onBackPressedDispatcher.addCallback(this, object : androidx.activity.OnBackPressedCallback(true) {
+			override fun handleOnBackPressed() {
+				handleBackPress()
+			}
+		})
 
 		imgPhoto = findViewById(R.id.img_edit_photo)
 		imgPhoto.loadProfilePhoto(null) // 데이터 로드 전까지는 연한 회색 기본 아이콘을 보여준다
@@ -89,9 +103,33 @@ class ProfileEditActivity : AppCompatActivity() {
 			inputChurch.setText(profile.church)
 			inputDepartment.setText(profile.department)
 			inputPosition.setText(profile.position)
+			originalName = profile.name
+			originalChurch = profile.church
+			originalDepartment = profile.department
+			originalPosition = profile.position
 
 			existingPhotoPath = profile.photoPath
 			imgPhoto.loadProfilePhoto(profile.photoPath)
+		}
+	}
+
+	/** 글을 고쳤거나 사진을 새로 골랐으면(또는 기본 이미지로 바꿨으면) 저장 안 한 변경이 있는 것이다. */
+	private fun hasUnsavedChanges(): Boolean =
+		inputName.text.toString().trim() != originalName.trim() ||
+			inputChurch.text.toString().trim() != originalChurch.trim() ||
+			inputDepartment.text.toString().trim() != originalDepartment.trim() ||
+			inputPosition.text.toString().trim() != originalPosition.trim() ||
+			pendingPhotoPath != null
+
+	private fun handleBackPress() {
+		if (!hasUnsavedChanges()) {
+			finish()
+			return
+		}
+		UnsavedChangesDialog.show(this) {
+			// 저장하지 않고 나가면 새로 골라서 앱 안에 복사해 둔 사진 파일도 지운다.
+			pendingPhotoPath?.takeIf { it.isNotEmpty() }?.let { ProfilePhotoStorage.deleteFile(it) }
+			finish()
 		}
 	}
 

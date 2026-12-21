@@ -1,5 +1,7 @@
 package com.chan.bnote.ui.mypage.prayer
 
+import com.chan.bnote.ui.common.EmptyStateView
+import com.chan.bnote.ui.common.SkeletonGate
 import android.os.Bundle
 import android.view.View
 import android.widget.ImageView
@@ -20,9 +22,14 @@ import kotlinx.coroutines.launch
 class PrayerRequestActivity : AppCompatActivity() {
 
 	private lateinit var recyclerView: RecyclerView
-	private lateinit var emptyStateText: TextView
+	private lateinit var emptyStateText: EmptyStateView
 	private lateinit var btnManage: TextView
 	private var isManageMode = false
+
+	private var skeletonGate: SkeletonGate? = null
+
+	/** 처음 불러오는 동안만 스켈레톤을 쓴다(다시 불러올 때 목록을 비우면 오히려 깜빡인다). */
+	private var listLoadedOnce = false
 
 	override fun onCreate(savedInstanceState: Bundle?) {
 		super.onCreate(savedInstanceState)
@@ -37,6 +44,8 @@ class PrayerRequestActivity : AppCompatActivity() {
 
 		recyclerView = findViewById(R.id.recycler_prayer_requests)
 		emptyStateText = findViewById(R.id.text_empty_state)
+		emptyStateText.setOnActionClick { findViewById<View>(R.id.btn_add_prayer).performClick() }
+		skeletonGate = SkeletonGate(findViewById(R.id.skeleton_prayer_requests))
 		recyclerView.layoutManager = LinearLayoutManager(this)
 
 		btnManage = findViewById(R.id.btn_manage_prayer)
@@ -53,11 +62,16 @@ class PrayerRequestActivity : AppCompatActivity() {
 	}
 
 	private fun loadItems() {
+		if (!listLoadedOnce) skeletonGate?.start()
 		lifecycleScope.launch {
 			val db = BibleDatabase.getInstance(applicationContext)
 			val items = db.prayerRequestDao().getAll()
 
+			// 첫 결과가 오면 스켈레톤을 걷는다.
+			listLoadedOnce = true
+			skeletonGate?.stop()
 			emptyStateText.visibility = if (items.isEmpty()) View.VISIBLE else View.GONE
+			recyclerView.visibility = View.VISIBLE
 			recyclerView.adapter = PrayerRequestAdapter(
 				items = items,
 				isManageMode = isManageMode,

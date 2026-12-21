@@ -84,7 +84,7 @@ class MemorizationVerseEditActivity : AppCompatActivity() {
 
 		btnAddRange.setOnClickListener { openRangePicker(null) }
 		cardRange.setOnClickListener { openRangePicker(currentRef) }
-		btnPickGroup.setOnClickListener { openGroupPicker() }
+		findViewById<android.view.View>(R.id.row_pick_group).setOnClickListener { openGroupPicker() }
 		findViewById<TextView>(R.id.btn_save).setOnClickListener { save() }
 
 		// 이 화면은 항상 기존 구절을 불러오는 용도라 처음엔 currentRef가 null이다 — 불러오기

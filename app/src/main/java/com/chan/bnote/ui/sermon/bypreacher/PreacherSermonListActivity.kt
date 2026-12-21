@@ -1,5 +1,6 @@
 package com.chan.bnote.ui.sermon.bypreacher
 
+import com.chan.bnote.ui.common.SkeletonGate
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
@@ -45,10 +46,16 @@ class PreacherSermonListActivity : AppCompatActivity() {
 		if (result.resultCode == Activity.RESULT_OK) loadSermons()
 	}
 
+	private var skeletonGate: SkeletonGate? = null
+
+	/** 처음 불러오는 동안만 스켈레톤을 쓴다(다시 불러올 때 목록을 비우면 오히려 깜빡인다). */
+	private var listLoadedOnce = false
+
 	override fun onCreate(savedInstanceState: Bundle?) {
 		super.onCreate(savedInstanceState)
 		enableEdgeToEdge()
 		setContentView(R.layout.activity_preacher_sermon_list)
+		skeletonGate = SkeletonGate(findViewById(R.id.skeleton_preacher_sermon_list))
 
 		ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.preacher_sermon_list_root)) { v, insets ->
 			val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
@@ -69,12 +76,16 @@ class PreacherSermonListActivity : AppCompatActivity() {
 	}
 
 	private fun loadSermons() {
+		if (!listLoadedOnce) skeletonGate?.start()
 		lifecycleScope.launch {
 			val db = BibleDatabase.getInstance(applicationContext)
 			val sermons = db.sermonDao().getByPreacherId(preacherId)
 				.sortedByDescending { it.sermonDate }
 
-			val emptyText = findViewById<TextView>(R.id.text_empty_preacher_sermon_list)
+			// 첫 결과가 오면 스켈레톤을 걷는다.
+			listLoadedOnce = true
+			skeletonGate?.stop()
+			val emptyText = findViewById<View>(R.id.text_empty_preacher_sermon_list)
 			val recyclerView = findViewById<RecyclerView>(R.id.recycler_preacher_sermon_list)
 			emptyText.visibility = if (sermons.isEmpty()) View.VISIBLE else View.GONE
 			recyclerView.visibility = if (sermons.isEmpty()) View.GONE else View.VISIBLE

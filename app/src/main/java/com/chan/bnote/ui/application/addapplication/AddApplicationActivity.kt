@@ -10,6 +10,7 @@ import android.widget.EditText
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
@@ -28,6 +29,7 @@ import com.chan.bnote.data.application.ApplicationCategory
 import com.chan.bnote.data.application.ApplicationSermonLink
 import com.chan.bnote.data.bible.BibleBooks
 import com.chan.bnote.data.sermon.Sermon
+import com.chan.bnote.data.draft.DraftStore
 import com.chan.bnote.ui.application.ApplicationDetailActivity
 import com.chan.bnote.ui.common.KeyboardBar
 import com.chan.bnote.ui.common.KeyboardFormatHandler
@@ -60,6 +62,19 @@ class AddApplicationActivity : AppCompatActivity() {
 			}
 		}
 
+		/** 초안 열쇠("application:new", "application:new:s<설교id>", "application:<적용id>")로 이어 쓸 화면을 연다. */
+		fun intentForDraft(context: Context, key: String): Intent? {
+			val rest = key.removePrefix("application:")
+			rest.toLongOrNull()?.let { return editIntent(context, it) }
+			if (rest == "new") return createIntent(context)
+			if (rest.startsWith("new:s")) {
+				val sermonId = rest.removePrefix("new:s").toLongOrNull() ?: return null
+				// 날짜는 초안에 있는 값으로 채워지므로 여기서는 아무 값이나 넘긴다.
+				return createIntentForSermon(context, sermonId, System.currentTimeMillis())
+			}
+			return null
+		}
+
 		/** 설교 detail 화면의 "적용하러 가기"에서 호출 — 그 설교가 칩으로 미리 추가된 채로 열린다.
 		 * 날짜도 오늘이 아니라 그 설교의 날짜로 시작한다(필요하면 작성 화면에서 바꿀 수 있다). */
 		fun createIntentForSermon(
@@ -89,6 +104,18 @@ class AddApplicationActivity : AppCompatActivity() {
 	private var originalCategoryId: Long? = null
 	private var originalRefsSignature = ""
 	private var originalSermonIds: List<Long> = emptyList()
+
+	// 설교에서 넘어와 미리 채워진 새 적용이면, 그 처음 상태(미리 채워진 설교 · 본문 · 카테고리). 사용자가 더 쓴 게 없으면 초안을 남기지 않으려고 기억한다.
+	private var preCategoryId: Long? = null
+	private var preRefsSignature = ""
+	private var preSermonIds: List<Long> = emptyList()
+
+	/** 이 화면에 들어온 수정 대상 적용 id(없으면 새 적용). */
+	private var editApplicationId: Long = -1L
+	private var preLinkId: Long = -1L
+
+	/** 저장하거나 "그냥 나가기"로 끝낸 뒤에는 초안을 다시 남기지 않는다(finish() 직전 onPause가 불리므로). */
+	private var draftClosed = false
 
 	private lateinit var editTitle: EditText
 	private lateinit var btnPickDate: TextView
@@ -151,8 +178,10 @@ class AddApplicationActivity : AppCompatActivity() {
 		}
 
 		val applicationId = intent.getLongExtra(EXTRA_APPLICATION_ID, -1L)
+		editApplicationId = applicationId
 		isEditMode = applicationId != -1L
 		val preLinkSermonId = intent.getLongExtra(EXTRA_PRELINK_SERMON_ID, -1L)
+		preLinkId = preLinkSermonId
 		selectedDateMillis = intent.getLongExtra(
 			EXTRA_INITIAL_DATE_MILLIS, DateUtils.normalizeToDayStart(System.currentTimeMillis())
 		)
@@ -277,9 +306,97 @@ class AddApplicationActivity : AppCompatActivity() {
 						}
 					)
 					renderBibleRefBoxes()
+
+					// 미리 채워진 처음 상태. 사용자가 더 쓴 게 없으면 이 화면만 열었다 나가도 초안이 남지 않게 한다.
+					preCategoryId = selectedCategory?.id
+					preRefsSignature = refsSignature(bibleRefs)
+					preSermonIds = linkedSermons.map { it.id }
 				}
 			}
+
+			// 쓰던 내용(초안)이 있으면 원본(또는 미리 채워진 상태) 위에 채운다.
+			applyDraftIfAny(db)
 		}
+	}
+
+	override fun onPause() {
+		super.onPause()
+		// 화면이 백그라운드로 가는 순간(다른 앱으로 전환, 홈 버튼 등) 쓰던 내용을 초안으로 남긴다 — 앱이 꺼져도 이어 쓸 수 있게.
+		// 적용 목록(DB)에는 넣지 않고, 원본은 "저장하기"를 눌러야 바뀐다.
+		if (!::editObedience.isInitialized || draftClosed) return
+		saveDraft()
+	}
+
+	/** 이 화면의 초안 열쇠: 새 적용은 "new"(설교에서 넘어온 것은 "new:s<설교id>"), 수정은 그 적용의 id. */
+	private fun draftKey(): String = when {
+		isEditMode -> "application:$editApplicationId"
+		preLinkId != -1L -> "application:new:s$preLinkId"
+		else -> "application:new"
+	}
+
+	/** 쓰기 시작할 때의 원본을 나타내는 문자열(새 글은 "new"). 원본이 바뀌면 초안은 버려진다. */
+	private fun draftBase(): String {
+		if (!isEditMode) return DraftStore.BASE_NEW
+		return listOf(
+			originalTitle, originalMeditation, originalPrayer, originalObedience, originalDateMillis,
+			originalCategoryId, originalRefsSignature, originalSermonIds.joinToString(",")
+		).joinToString("\u0001").hashCode().toString()
+	}
+
+	/** 초안으로 남길 만한 내용이 있는지(수정은 원본과 다른지, 새 적용은 사용자가 뭔가 썼는지). */
+	private fun hasDraftContent(): Boolean {
+		if (isEditMode) return hasUnsavedContent()
+		return editTitle.text.toString().isNotBlank() ||
+				editMeditation.text.toString().isNotBlank() ||
+				editPrayer.text.toString().isNotBlank() ||
+				editObedience.text.toString().isNotBlank() ||
+				selectedCategory?.id != preCategoryId ||
+				refsSignature(bibleRefs) != preRefsSignature ||
+				linkedSermons.map { it.id } != preSermonIds
+	}
+
+	private fun saveDraft() {
+		if (hasDraftContent()) {
+			val draft = ApplicationDraft(
+				title = editTitle.text.toString().trim(),
+				meditation = RichTextUtils.toStorageString(editMeditation.text),
+				prayer = RichTextUtils.toStorageString(editPrayer.text),
+				obedience = RichTextUtils.toStorageString(editObedience.text),
+				dateMillis = selectedDateMillis,
+				categoryId = selectedCategory?.id,
+				refs = bibleRefs.toList(),
+				sermonIds = linkedSermons.map { it.id }
+			)
+			DraftStore.write(this, draftKey(), draftBase(), draft.toJson())
+		} else {
+			DraftStore.delete(this, draftKey())
+		}
+	}
+
+	/** 저장했거나 버리기로 했을 때: 이 화면의 초안을 지우고 더는 남기지 않는다. */
+	private fun closeDraft() {
+		draftClosed = true
+		DraftStore.delete(this, draftKey())
+	}
+
+	private suspend fun applyDraftIfAny(db: BibleDatabase) {
+		val json = DraftStore.read(this, draftKey(), draftBase()) ?: return
+		val draft = ApplicationDraft.fromJson(json)
+		editTitle.setText(draft.title)
+		editMeditation.setText(RichTextUtils.toEditable(draft.meditation))
+		editPrayer.setText(RichTextUtils.toEditable(draft.prayer))
+		editObedience.setText(RichTextUtils.toEditable(draft.obedience))
+		selectedDateMillis = draft.dateMillis
+		updateDateText()
+		selectedCategory = draft.categoryId?.let { db.applicationCategoryDao().getById(it) }
+		btnPickCategory.text = selectedCategory?.name ?: "카테고리 선택"
+		bibleRefs.clear()
+		bibleRefs.addAll(draft.refs)
+		renderBibleRefBoxes()
+		linkedSermons.clear()
+		linkedSermons.addAll(draft.sermonIds.mapNotNull { db.sermonDao().getById(it) })
+		renderSermonChips()
+		Toast.makeText(this, "쓰던 내용을 불러왔어요", Toast.LENGTH_SHORT).show()
 	}
 
 	private fun updateDateText() {
@@ -609,7 +726,10 @@ class AddApplicationActivity : AppCompatActivity() {
 		}
 		UnsavedChangesDialog.show(
 			context = this,
-			onDiscard = { finish() }
+			onDiscard = {
+				closeDraft()
+				finish()
+			}
 		)
 	}
 
@@ -662,6 +782,8 @@ class AddApplicationActivity : AppCompatActivity() {
 				)
 			}
 
+			// 저장했으니 쓰던 내용(초안)은 필요 없다.
+			closeDraft()
 			setResult(RESULT_OK)
 			if (current == null) {
 				// 새로 작성한 적용은 어디서 시작했든 그 적용의 상세 화면으로 바로 이동해줘야
