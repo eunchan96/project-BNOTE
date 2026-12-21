@@ -25,11 +25,17 @@ import com.chan.bnote.R
 class BibleAudioMedia(
 	private val context: Context,
 	private val onPlayRequested: () -> Unit,
-	private val onPauseRequested: () -> Unit
+	private val onPauseRequested: () -> Unit,
+	private val onSeekRequested: (deltaMs: Int) -> Unit
 ) {
 
 	companion object {
 		const val ACTION_TOGGLE = "com.chan.bnote.action.BIBLE_AUDIO_TOGGLE"
+		const val ACTION_REWIND = "com.chan.bnote.action.BIBLE_AUDIO_REWIND"
+		const val ACTION_FORWARD = "com.chan.bnote.action.BIBLE_AUDIO_FORWARD"
+
+		/** 알림의 << >> 버튼과 이어폰 앞·뒤 버튼이 건너뛰는 시간. */
+		const val SKIP_MS = 5000
 		private const val CHANNEL_ID = "bnote_bible_audio"
 		private const val NOTI_ID = 1004
 
@@ -54,7 +60,8 @@ class BibleAudioMedia(
 		mediaSession.setPlaybackState(
 			PlaybackState.Builder()
 				.setActions(
-					PlaybackState.ACTION_PLAY or PlaybackState.ACTION_PAUSE or PlaybackState.ACTION_PLAY_PAUSE
+					PlaybackState.ACTION_PLAY or PlaybackState.ACTION_PAUSE or PlaybackState.ACTION_PLAY_PAUSE or
+						PlaybackState.ACTION_REWIND or PlaybackState.ACTION_FAST_FORWARD
 				)
 				.setState(
 					if (playing) PlaybackState.STATE_PLAYING else PlaybackState.STATE_PAUSED,
@@ -77,11 +84,14 @@ class BibleAudioMedia(
 			context, NOTI_ID, openIntent,
 			PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
 		)
-		val togglePending = PendingIntent.getBroadcast(
-			context, NOTI_ID,
-			Intent(context, BibleAudioActionReceiver::class.java).setAction(ACTION_TOGGLE),
+		fun actionPending(action: String, requestCode: Int) = PendingIntent.getBroadcast(
+			context, requestCode,
+			Intent(context, BibleAudioActionReceiver::class.java).setAction(action),
 			PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
 		)
+		val rewindPending = actionPending(ACTION_REWIND, NOTI_ID + 1)
+		val togglePending = actionPending(ACTION_TOGGLE, NOTI_ID)
+		val forwardPending = actionPending(ACTION_FORWARD, NOTI_ID + 2)
 
 		val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
 			Notification.Builder(context, CHANNEL_ID)
@@ -100,6 +110,13 @@ class BibleAudioMedia(
 			.setVisibility(Notification.VISIBILITY_PUBLIC)
 			.addAction(
 				Notification.Action.Builder(
+					Icon.createWithResource(context, R.drawable.ic_fast_rewind),
+					"${SKIP_MS / 1000}초 뒤로",
+					rewindPending
+				).build()
+			)
+			.addAction(
+				Notification.Action.Builder(
 					Icon.createWithResource(
 						context, if (playing) R.drawable.ic_pause else R.drawable.ic_play
 					),
@@ -107,10 +124,17 @@ class BibleAudioMedia(
 					togglePending
 				).build()
 			)
+			.addAction(
+				Notification.Action.Builder(
+					Icon.createWithResource(context, R.drawable.ic_fast_forward),
+					"${SKIP_MS / 1000}초 앞으로",
+					forwardPending
+				).build()
+			)
 			.setStyle(
 				Notification.MediaStyle()
 					.setMediaSession(mediaSession.sessionToken)
-					.setShowActionsInCompactView(0)
+					.setShowActionsInCompactView(0, 1, 2)
 			)
 			.build()
 
@@ -136,6 +160,8 @@ class BibleAudioMedia(
 			setCallback(object : MediaSession.Callback() {
 				override fun onPlay() = onPlayRequested()
 				override fun onPause() = onPauseRequested()
+				override fun onRewind() = onSeekRequested(-SKIP_MS)
+				override fun onFastForward() = onSeekRequested(SKIP_MS)
 			})
 		}
 	}
@@ -157,13 +183,21 @@ class BibleAudioMedia(
 /** 알림의 재생/일시정지 버튼을 눌렀을 때 받는다. */
 class BibleAudioActionReceiver : BroadcastReceiver() {
 	override fun onReceive(context: Context, intent: Intent) {
-		if (intent.action != BibleAudioMedia.ACTION_TOGGLE) return
+		val action = intent.action
+		if (action != BibleAudioMedia.ACTION_TOGGLE &&
+			action != BibleAudioMedia.ACTION_REWIND &&
+			action != BibleAudioMedia.ACTION_FORWARD
+		) return
 		val controller = BibleAudioController.active
 		if (controller == null) {
 			// 앱이 다시 시작돼서 재생기가 없는데 알림만 남은 경우.
 			BibleAudioMedia.cancelNotification(context)
 			return
 		}
-		controller.toggle()
+		when (action) {
+			BibleAudioMedia.ACTION_REWIND -> controller.seekBy(-BibleAudioMedia.SKIP_MS)
+			BibleAudioMedia.ACTION_FORWARD -> controller.seekBy(BibleAudioMedia.SKIP_MS)
+			else -> controller.toggle()
+		}
 	}
 }

@@ -45,7 +45,8 @@ class BibleAudioController(
 	private val media = BibleAudioMedia(
 		context.applicationContext,
 		onPlayRequested = { if (!isListening) toggle() },
-		onPauseRequested = { if (isListening) toggle() }
+		onPauseRequested = { if (isListening) toggle() },
+		onSeekRequested = { deltaMs -> seekBy(deltaMs) }
 	)
 
 	init {
