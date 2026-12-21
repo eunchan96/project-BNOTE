@@ -11,6 +11,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.chan.bnote.R
+import com.chan.bnote.ui.common.ExpandCollapse
 import com.chan.bnote.ui.common.ListRows
 import com.chan.bnote.ui.common.ListText
 
@@ -111,9 +112,8 @@ class VersionHistoryActivity : AppCompatActivity() {
 
 		header.setOnClickListener {
 			isExpanded = !isExpanded
-			changesContainer.visibility =
-				if (isExpanded) android.view.View.VISIBLE else android.view.View.GONE
-			arrowView.animate().rotation(if (isExpanded) 180f else 0f).setDuration(150).start()
+			ExpandCollapse.set(changesContainer, isExpanded)
+			arrowView.animate().rotation(if (isExpanded) 180f else 0f).setDuration(200).start()
 		}
 
 		block.addView(header)

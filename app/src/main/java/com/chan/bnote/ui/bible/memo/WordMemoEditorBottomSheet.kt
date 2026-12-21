@@ -15,6 +15,7 @@ import com.chan.bnote.data.BibleDatabase
 import com.chan.bnote.data.bible.BibleBooks
 import com.chan.bnote.data.bible.memo.WordMemo
 import com.chan.bnote.ui.FixedBottomSheetDialogFragment
+import com.chan.bnote.ui.common.ExpandCollapse
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.launch
 
@@ -217,8 +218,8 @@ class WordMemoEditorBottomSheet : FixedBottomSheetDialogFragment() {
 
 		header.setOnClickListener {
 			val collapsed = boxesContainer.visibility != View.VISIBLE
-			boxesContainer.visibility = if (collapsed) View.VISIBLE else View.GONE
-			chevron.animate().rotation(if (collapsed) 90f else 0f).setDuration(150).start()
+			ExpandCollapse.set(boxesContainer, collapsed)
+			chevron.animate().rotation(if (collapsed) 90f else 0f).setDuration(200).start()
 		}
 
 		container.addView(header)

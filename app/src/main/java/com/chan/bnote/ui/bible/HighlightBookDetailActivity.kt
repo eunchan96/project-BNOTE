@@ -25,6 +25,7 @@ import com.chan.bnote.data.BibleDatabase
 import com.chan.bnote.data.bible.BibleBooks
 import com.chan.bnote.data.bible.BibleVerse
 import com.chan.bnote.data.bible.partialhighlight.PartialHighlight
+import com.chan.bnote.ui.common.ExpandCollapse
 import com.chan.bnote.ui.common.ListRows
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -197,8 +198,8 @@ class HighlightBookDetailActivity : AppCompatActivity() {
 		}
 		header.setOnClickListener {
 			isExpanded = !isExpanded
-			rowsContainer.visibility = if (isExpanded) View.VISIBLE else View.GONE
-			chevron.animate().rotation(if (isExpanded) 180f else 0f).setDuration(150).start()
+			ExpandCollapse.set(rowsContainer, isExpanded)
+			chevron.animate().rotation(if (isExpanded) 180f else 0f).setDuration(200).start()
 		}
 
 		container.addView(header)
