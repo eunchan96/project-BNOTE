@@ -178,7 +178,7 @@
                     android:gravity="center_vertical"
                     android:paddingStart="16dp"
                     android:paddingEnd="16dp"
-                    android:background="?attr/selectableItemBackground"
+                    android:background="@drawable/bg_row_pressed"
                     android:clickable="true"
                     android:focusable="true">
 
@@ -207,7 +207,7 @@
                     android:gravity="center_vertical"
                     android:paddingStart="16dp"
                     android:paddingEnd="16dp"
-                    android:background="?attr/selectableItemBackground"
+                    android:background="@drawable/bg_row_pressed"
                     android:clickable="true"
                     android:focusable="true">
 
@@ -236,7 +236,7 @@
                     android:gravity="center_vertical"
                     android:paddingStart="16dp"
                     android:paddingEnd="16dp"
-                    android:background="?attr/selectableItemBackground"
+                    android:background="@drawable/bg_row_pressed"
                     android:clickable="true"
                     android:focusable="true">
 
@@ -265,7 +265,7 @@
                     android:gravity="center_vertical"
                     android:paddingStart="16dp"
                     android:paddingEnd="16dp"
-                    android:background="?attr/selectableItemBackground"
+                    android:background="@drawable/bg_row_pressed"
                     android:clickable="true"
                     android:focusable="true">
 
@@ -294,7 +294,7 @@
                     android:gravity="center_vertical"
                     android:paddingStart="16dp"
                     android:paddingEnd="16dp"
-                    android:background="?attr/selectableItemBackground"
+                    android:background="@drawable/bg_row_pressed"
                     android:clickable="true"
                     android:focusable="true">
 
@@ -338,7 +338,7 @@
                     android:gravity="center_vertical"
                     android:paddingStart="16dp"
                     android:paddingEnd="16dp"
-                    android:background="?attr/selectableItemBackground"
+                    android:background="@drawable/bg_row_pressed"
                     android:clickable="true"
                     android:focusable="true">
 
@@ -367,7 +367,7 @@
                     android:gravity="center_vertical"
                     android:paddingStart="16dp"
                     android:paddingEnd="16dp"
-                    android:background="?attr/selectableItemBackground"
+                    android:background="@drawable/bg_row_pressed"
                     android:clickable="true"
                     android:focusable="true">
 
@@ -411,7 +411,7 @@
                     android:gravity="center_vertical"
                     android:paddingStart="16dp"
                     android:paddingEnd="16dp"
-                    android:background="?attr/selectableItemBackground"
+                    android:background="@drawable/bg_row_pressed"
                     android:clickable="true"
                     android:focusable="true">
 
@@ -485,7 +485,7 @@
                     android:gravity="center_vertical"
                     android:paddingStart="16dp"
                     android:paddingEnd="16dp"
-                    android:background="?attr/selectableItemBackground"
+                    android:background="@drawable/bg_row_pressed"
                     android:clickable="true"
                     android:focusable="true">
 
@@ -529,7 +529,7 @@
                     android:gravity="center_vertical"
                     android:paddingStart="16dp"
                     android:paddingEnd="16dp"
-                    android:background="?attr/selectableItemBackground"
+                    android:background="@drawable/bg_row_pressed"
                     android:clickable="true"
                     android:focusable="true">
 
@@ -635,7 +635,7 @@
                     android:gravity="center_vertical"
                     android:paddingStart="16dp"
                     android:paddingEnd="16dp"
-                    android:background="?attr/selectableItemBackground"
+                    android:background="@drawable/bg_row_pressed"
                     android:clickable="true"
                     android:focusable="true">
 

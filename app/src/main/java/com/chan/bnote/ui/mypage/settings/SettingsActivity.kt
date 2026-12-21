@@ -158,12 +158,18 @@ class SettingsActivity : AppCompatActivity() {
 
 		val switchDarkMode = findViewById<Switch>(R.id.switch_dark_mode).apply {
 			isChecked = AppSettings.isDarkMode(this@SettingsActivity)
+			// 앱 전체(백스택의 다른 액티비티 포함)에 반영되도록 여기서 직접 적용한다. 적용하면 화면이 다시
+			// 만들어져서, 스위치가 움직이는 동안(약 0.25초) 기다렸다가 적용해야 부드럽게 끝까지 움직이는
+			// 모습이 보인다.
+			val applyNightMode = Runnable {
+				AppCompatDelegate.setDefaultNightMode(
+					if (isChecked) AppCompatDelegate.MODE_NIGHT_YES else AppCompatDelegate.MODE_NIGHT_NO
+				)
+			}
 			setOnCheckedChangeListener { _, checked ->
 				AppSettings.setDarkMode(this@SettingsActivity, checked)
-				// 앱 전체(백스택의 다른 액티비티 포함)에 즉시 반영되도록 여기서 직접 적용한다.
-				AppCompatDelegate.setDefaultNightMode(
-					if (checked) AppCompatDelegate.MODE_NIGHT_YES else AppCompatDelegate.MODE_NIGHT_NO
-				)
+				removeCallbacks(applyNightMode)
+				postDelayed(applyNightMode, 280L)
 			}
 		}
 		findViewById<View>(R.id.row_dark_mode_toggle).setOnClickListener {

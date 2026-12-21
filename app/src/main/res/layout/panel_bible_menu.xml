@@ -77,9 +77,8 @@
 
                         <ImageView
                             android:id="@+id/icon_appendix_toggle"
-                            android:layout_width="20dp"
-                            android:layout_height="20dp"
-                            android:layout_marginStart="8dp"
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
                             android:src="@drawable/ic_chevron_right"
                             app:tint="@color/text_hint" />
                     </LinearLayout>
@@ -89,7 +88,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="vertical"
-                        android:background="@color/input_background"
+                        android:background="@color/surface_elevated"
                         android:visibility="gone" />
 
                     <TextView
@@ -188,7 +187,7 @@
                         android:orientation="horizontal"
                         android:gravity="center_vertical"
                         android:padding="16dp"
-                        android:background="?attr/selectableItemBackground"
+                        android:background="@drawable/bg_row_pressed"
                         android:clickable="true"
                         android:focusable="true">
 
@@ -214,7 +213,7 @@
                         android:orientation="horizontal"
                         android:gravity="center_vertical"
                         android:padding="16dp"
-                        android:background="?attr/selectableItemBackground"
+                        android:background="@drawable/bg_row_pressed"
                         android:clickable="true"
                         android:focusable="true">
 
@@ -240,7 +239,7 @@
                         android:orientation="horizontal"
                         android:gravity="center_vertical"
                         android:padding="16dp"
-                        android:background="?attr/selectableItemBackground"
+                        android:background="@drawable/bg_row_pressed"
                         android:clickable="true"
                         android:focusable="true">
 
