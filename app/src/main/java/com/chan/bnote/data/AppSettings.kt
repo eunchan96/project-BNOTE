@@ -23,6 +23,7 @@ object AppSettings {
 		"application_calendar_sort_mode" // "CATEGORY"|"ADDED"
 	private const val KEY_BIBLE_SEARCH_HISTORY = "bible_search_history" // 구분자로 이어붙인 문자열, 최신순
 	private const val KEY_SERMON_SEARCH_HISTORY = "sermon_search_history" // 구분자로 이어붙인 문자열, 최신순
+	private const val KEY_GRATITUDE_SEARCH_HISTORY = "gratitude_search_history" // 구분자로 이어붙인 문자열, 최신순
 	private const val SEARCH_HISTORY_DELIMITER = "\u001E"
 	private const val MAX_SEARCH_HISTORY = 20
 
@@ -171,6 +172,18 @@ object AppSettings {
 
 	fun clearSermonSearchHistory(context: Context) =
 		saveSearchHistory(context, KEY_SERMON_SEARCH_HISTORY, emptyList())
+
+	fun getGratitudeSearchHistory(context: Context): List<String> =
+		getSearchHistory(context, KEY_GRATITUDE_SEARCH_HISTORY)
+
+	fun addGratitudeSearchHistory(context: Context, keyword: String) =
+		addSearchHistory(context, KEY_GRATITUDE_SEARCH_HISTORY, keyword)
+
+	fun removeGratitudeSearchHistory(context: Context, keyword: String) =
+		removeSearchHistory(context, KEY_GRATITUDE_SEARCH_HISTORY, keyword)
+
+	fun clearGratitudeSearchHistory(context: Context) =
+		saveSearchHistory(context, KEY_GRATITUDE_SEARCH_HISTORY, emptyList())
 
 	private fun getSearchHistory(context: Context, key: String): List<String> {
 		val raw = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)

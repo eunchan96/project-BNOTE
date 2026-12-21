@@ -102,6 +102,10 @@
             android:name=".ui.mypage.gratitude.GratitudeActivity"
             android:exported="false" />
         <activity
+            android:name=".ui.mypage.gratitude.GratitudeSearchActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
             android:name=".ui.mypage.gratitude.AddGratitudeActivity"
             android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|screenLayout|smallestScreenSize"
             android:exported="false" />

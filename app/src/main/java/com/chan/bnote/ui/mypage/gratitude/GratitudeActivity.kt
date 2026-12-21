@@ -63,6 +63,16 @@ class GratitudeActivity : AppCompatActivity() {
 		}
 	}
 
+	/** 검색 화면에서 노트를 고치거나 지우고 돌아오면 달력 점과 목록을 다시 불러온다. */
+	private val searchLauncher = registerForActivityResult(
+		ActivityResultContracts.StartActivityForResult()
+	) { result ->
+		if (result.resultCode == Activity.RESULT_OK) {
+			loadCalendarGrid()
+			loadNotesForSelectedDate()
+		}
+	}
+
 	private var currentYear: Int
 	private var currentMonth0: Int
 	private var selectedDate: Long
@@ -86,6 +96,11 @@ class GratitudeActivity : AppCompatActivity() {
 		}
 
 		findViewById<ImageView>(R.id.btn_top_bar_back).setOnClickListener { finish() }
+		findViewById<ImageView>(R.id.btn_gratitude_search).setOnClickListener {
+			searchLauncher.launch(
+				android.content.Intent(this, GratitudeSearchActivity::class.java)
+			)
+		}
 
 		val initialDateMillis = intent.getLongExtra(EXTRA_INITIAL_DATE_MILLIS, -1L)
 		if (initialDateMillis != -1L) {
