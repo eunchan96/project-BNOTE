@@ -1,0 +1,169 @@
+package com.chan.bnote.ui.bible
+
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.graphics.drawable.Icon
+import android.media.MediaMetadata
+import android.media.session.MediaSession
+import android.media.session.PlaybackState
+import android.os.Build
+import androidx.core.app.NotificationManagerCompat
+import com.chan.bnote.MainActivity
+import com.chan.bnote.R
+
+/**
+ * 성경 음성 재생을 알림바(잠금화면 포함)에 보여주고, 거기서 재생 · 일시정지를 할 수 있게 한다.
+ * 시스템 MediaSession(이어폰 · 블루투스 버튼도 받는다)과 미디어 스타일 알림을 쓴다.
+ *
+ * 재생 자체는 [BibleAudioController]가 하고, 이 클래스는 그 상태를 알림으로 보여주기만 한다.
+ */
+class BibleAudioMedia(
+	private val context: Context,
+	private val onPlayRequested: () -> Unit,
+	private val onPauseRequested: () -> Unit
+) {
+
+	companion object {
+		const val ACTION_TOGGLE = "com.chan.bnote.action.BIBLE_AUDIO_TOGGLE"
+		private const val CHANNEL_ID = "bnote_bible_audio"
+		private const val NOTI_ID = 1004
+
+		/** 앱이 죽은 뒤에 남은 알림을 지운다(알림의 버튼을 눌렀는데 재생기가 없을 때 등). */
+		fun cancelNotification(context: Context) {
+			NotificationManagerCompat.from(context).cancel(NOTI_ID)
+		}
+	}
+
+	private var session: MediaSession? = null
+
+	/** [title]을 듣는 중([playing])이거나 멈춰 있는 상태를 알림에 반영한다. */
+	fun show(chapterKey: Pair<Int, Int>, title: String, playing: Boolean, positionMs: Long, speed: Float) {
+		val mediaSession = session ?: createSession().also { session = it }
+
+		mediaSession.setMetadata(
+			MediaMetadata.Builder()
+				.putString(MediaMetadata.METADATA_KEY_TITLE, title)
+				.putString(MediaMetadata.METADATA_KEY_ARTIST, "성경 음성")
+				.build()
+		)
+		mediaSession.setPlaybackState(
+			PlaybackState.Builder()
+				.setActions(
+					PlaybackState.ACTION_PLAY or PlaybackState.ACTION_PAUSE or PlaybackState.ACTION_PLAY_PAUSE
+				)
+				.setState(
+					if (playing) PlaybackState.STATE_PLAYING else PlaybackState.STATE_PAUSED,
+					positionMs,
+					if (playing) speed else 0f
+				)
+				.build()
+		)
+		mediaSession.isActive = true
+
+		if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) return
+		ensureChannel()
+
+		val openIntent = Intent(context, MainActivity::class.java).apply {
+			flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+			putExtra(MainActivity.EXTRA_NAVIGATE_BOOK_ID, chapterKey.first)
+			putExtra(MainActivity.EXTRA_NAVIGATE_CHAPTER, chapterKey.second)
+		}
+		val openPending = PendingIntent.getActivity(
+			context, NOTI_ID, openIntent,
+			PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+		)
+		val togglePending = PendingIntent.getBroadcast(
+			context, NOTI_ID,
+			Intent(context, BibleAudioActionReceiver::class.java).setAction(ACTION_TOGGLE),
+			PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+		)
+
+		val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+			Notification.Builder(context, CHANNEL_ID)
+		} else {
+			@Suppress("DEPRECATION")
+			Notification.Builder(context)
+		}
+		val notification = builder
+			.setSmallIcon(R.drawable.ic_book_open)
+			.setContentTitle(title)
+			.setContentText("성경 음성")
+			.setContentIntent(openPending)
+			.setOngoing(playing)
+			.setOnlyAlertOnce(true)
+			.setShowWhen(false)
+			.setVisibility(Notification.VISIBILITY_PUBLIC)
+			.addAction(
+				Notification.Action.Builder(
+					Icon.createWithResource(
+						context, if (playing) R.drawable.ic_pause else R.drawable.ic_play
+					),
+					if (playing) "일시정지" else "재생",
+					togglePending
+				).build()
+			)
+			.setStyle(
+				Notification.MediaStyle()
+					.setMediaSession(mediaSession.sessionToken)
+					.setShowActionsInCompactView(0)
+			)
+			.build()
+
+		context.getSystemService(NotificationManager::class.java).notify(NOTI_ID, notification)
+	}
+
+	/** 알림을 지우고 세션을 닫는다(재생이 끝났거나 이 기능을 못 쓰게 됐을 때). */
+	fun hide() {
+		cancelNotification(context)
+		session?.let {
+			it.isActive = false
+			it.release()
+		}
+		session = null
+	}
+
+	private fun createSession(): MediaSession {
+		return MediaSession(context, "BNOTE 성경 음성").apply {
+			@Suppress("DEPRECATION")
+			setFlags(
+				MediaSession.FLAG_HANDLES_MEDIA_BUTTONS or MediaSession.FLAG_HANDLES_TRANSPORT_CONTROLS
+			)
+			setCallback(object : MediaSession.Callback() {
+				override fun onPlay() = onPlayRequested()
+				override fun onPause() = onPauseRequested()
+			})
+		}
+	}
+
+	private fun ensureChannel() {
+		if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
+		val manager = context.getSystemService(NotificationManager::class.java)
+		if (manager.getNotificationChannel(CHANNEL_ID) != null) return
+		val channel = NotificationChannel(
+			CHANNEL_ID, "성경 음성 재생", NotificationManager.IMPORTANCE_LOW
+		).apply {
+			description = "성경 음성을 들을 때 알림바에서 재생 · 일시정지를 할 수 있어요"
+			setShowBadge(false)
+		}
+		manager.createNotificationChannel(channel)
+	}
+}
+
+/** 알림의 재생/일시정지 버튼을 눌렀을 때 받는다. */
+class BibleAudioActionReceiver : BroadcastReceiver() {
+	override fun onReceive(context: Context, intent: Intent) {
+		if (intent.action != BibleAudioMedia.ACTION_TOGGLE) return
+		val controller = BibleAudioController.active
+		if (controller == null) {
+			// 앱이 다시 시작돼서 재생기가 없는데 알림만 남은 경우.
+			BibleAudioMedia.cancelNotification(context)
+			return
+		}
+		controller.toggle()
+	}
+}

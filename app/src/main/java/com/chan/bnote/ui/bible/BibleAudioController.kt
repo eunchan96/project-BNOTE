@@ -8,6 +8,7 @@ import android.os.Handler
 import android.os.Looper
 import android.widget.Toast
 import com.chan.bnote.data.bible.BibleAudioLibrary
+import com.chan.bnote.data.bible.BibleBooks
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
@@ -32,6 +33,25 @@ class BibleAudioController(
 	private val onChapterFinished: () -> Unit,
 	private val onStateChanged: () -> Unit
 ) {
+
+	companion object {
+		/** 알림의 재생/일시정지 버튼([BibleAudioActionReceiver])이 지금 재생기를 찾을 때 쓴다. */
+		@Volatile
+		var active: BibleAudioController? = null
+			private set
+	}
+
+	/** 알림바 · 잠금화면 · 이어폰 버튼에서 재생/일시정지를 할 수 있게 한다. */
+	private val media = BibleAudioMedia(
+		context.applicationContext,
+		onPlayRequested = { if (!isListening) toggle() },
+		onPauseRequested = { if (isListening) toggle() }
+	)
+
+	init {
+		// 앱이 죽었다가 다시 켜진 뒤에 예전 알림이 남아 있으면 지운다.
+		media.hide()
+	}
 
 	private var player: MediaPlayer? = null
 	private var playerChapter: Pair<Int, Int>? = null
@@ -72,7 +92,7 @@ class BibleAudioController(
 	private val sleepTimerHandler = Handler(Looper.getMainLooper())
 	private val sleepTimerRunnable = Runnable {
 		isWaitingForChapterEnd = true
-		onStateChanged()
+		notifyStateChanged()
 	}
 
 	val isSleepTimerOn: Boolean get() = sleepTimerMinutes != null
@@ -83,7 +103,7 @@ class BibleAudioController(
 		if (available == isAvailable) return
 		isAvailable = available
 		if (!available) stopInternal()
-		onStateChanged()
+		notifyStateChanged()
 	}
 
 	fun toggle() {
@@ -111,7 +131,7 @@ class BibleAudioController(
 				if (!wasListening) armSleepTimer()
 			}
 		}
-		onStateChanged()
+		notifyStateChanged()
 	}
 
 	/** 지금 재생 중이면 일시정지한다(재생 중이 아니면 아무것도 안 한다). 하단바 성경 탭 아이콘을 눌렀을 때 쓴다. */
@@ -138,7 +158,7 @@ class BibleAudioController(
 		} else {
 			releasePlayer()
 		}
-		onStateChanged()
+		notifyStateChanged()
 	}
 
 	/** 재생바에 쓸 값. 준비된 플레이어가 없으면(아직 재생 전·파일 준비 중) 0. */
@@ -168,7 +188,7 @@ class BibleAudioController(
 		// 멈춰 있으면 다음에 재생을 시작할 때(startWithSpeed) 적용된다.
 		val current = player
 		if (current != null && isPrepared && current.isPlaying) applySpeed(current)
-		onStateChanged()
+		notifyStateChanged()
 	}
 
 	/** 취침 타이머를 고른다(null이면 끈다). 저장해두고 계속 쓰며, 재생 중이면 지금부터 처음부터 다시 잰다. */
@@ -176,7 +196,7 @@ class BibleAudioController(
 		sleepTimerMinutes = minutes
 		BibleAudioLibrary.setSleepTimerMinutes(context, minutes)
 		if (isListening) armSleepTimer() else disarmSleepTimer()
-		onStateChanged()
+		notifyStateChanged()
 	}
 
 	/** 시간을 정해둔 타이머가 이번 재생에서 도는 중이면 남은 분(올림). 그 외(꺼짐·이 장이 끝나면·
@@ -208,6 +228,27 @@ class BibleAudioController(
 
 	fun release() {
 		stopInternal()
+		media.hide()
+		if (active === this) active = null
+	}
+
+	/** 화면(툴바) 갱신에 더해, 알림바의 재생 상태도 같이 맞춘다. */
+	private fun notifyStateChanged() {
+		syncMedia()
+		onStateChanged()
+	}
+
+	/** 듣는 중이거나 멈춰 둔 재생기가 있으면 알림을 보여주고, 없으면 지운다. */
+	private fun syncMedia() {
+		val chapter = playerChapter ?: if (isListening) currentChapter() else null
+		if (!isAvailable || chapter == null || (player == null && !isListening)) {
+			media.hide()
+			if (active === this) active = null
+			return
+		}
+		active = this
+		val title = "${BibleBooks.nameOf(chapter.first)} ${chapter.second}${BibleBooks.chapterUnit(chapter.first)}"
+		media.show(chapter, title, isListening, positionMs().toLong(), speed)
 	}
 
 	private fun stopInternal() {
@@ -227,7 +268,7 @@ class BibleAudioController(
 			if (uri == null) {
 				Toast.makeText(context, "이 장의 음성 파일이 없어요", Toast.LENGTH_SHORT).show()
 				stopInternal()
-				onStateChanged()
+				notifyStateChanged()
 				return@launch
 			}
 
@@ -244,7 +285,7 @@ class BibleAudioController(
 						if (token != requestToken) return@setOnPreparedListener
 						isPrepared = true
 						if (isListening) startWithSpeed(it)
-						onStateChanged()
+						notifyStateChanged()
 					}
 					setOnCompletionListener {
 						if (token != requestToken) return@setOnCompletionListener
@@ -254,7 +295,7 @@ class BibleAudioController(
 							// 다음에 재생을 시작하면 다시 처음부터 잰다.
 							isListening = false
 							disarmSleepTimer()
-							onStateChanged()
+							notifyStateChanged()
 						} else {
 							// isListening은 그대로 둔다 — 다음 장으로 넘어가면 onChapterChanged에서 이어서 재생된다.
 							onChapterFinished()
@@ -264,7 +305,7 @@ class BibleAudioController(
 						if (token == requestToken) {
 							Toast.makeText(context, "음성 파일을 재생할 수 없어요", Toast.LENGTH_SHORT).show()
 							stopInternal()
-							onStateChanged()
+							notifyStateChanged()
 						}
 						true
 					}
@@ -275,7 +316,7 @@ class BibleAudioController(
 			} catch (e: Exception) {
 				Toast.makeText(context, "음성 파일을 재생할 수 없어요", Toast.LENGTH_SHORT).show()
 				stopInternal()
-				onStateChanged()
+				notifyStateChanged()
 			}
 		}
 	}
