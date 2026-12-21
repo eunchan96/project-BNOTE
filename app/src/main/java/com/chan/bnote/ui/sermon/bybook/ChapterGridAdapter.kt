@@ -37,15 +37,9 @@ class ChapterGridAdapter(
 
 		val isSelected = cell.chapter == selectedChapter
 
+		// 고른 장은 숫자를 굵게 하고 칸 전체를 옅은 갈색으로 칠한다(캘린더의 고른 날과 같다).
 		holder.number.setTextColor(
-			if (isSelected) androidx.core.content.ContextCompat.getColor(
-				holder.itemView.context,
-				R.color.brown_text
-			)
-			else androidx.core.content.ContextCompat.getColor(
-				holder.itemView.context,
-				R.color.text_primary
-			)
+			androidx.core.content.ContextCompat.getColor(holder.itemView.context, R.color.text_primary)
 		)
 		holder.number.setTypeface(
 			null,
@@ -53,6 +47,9 @@ class ChapterGridAdapter(
 		)
 		holder.number.background = null
 		holder.number.setPadding(0, 0, 0, 0)
+		holder.itemView.setBackgroundResource(
+			if (isSelected) R.drawable.bg_calendar_cell_selected else R.drawable.bg_calendar_cell
+		)
 
 		holder.barsContainer.removeAllViews()
 		val density = holder.itemView.resources.displayMetrics.density

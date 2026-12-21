@@ -8,24 +8,20 @@
 
     <include layout="@layout/include_activity_top_bar" />
 
-    <ScrollView
+    <!-- 교독문 목록을 하나의 카드로 묶는다. 카드 높이는 화면 남은 만큼이고, 목록은 카드 안에서 스크롤한다
+         (예전에 바깥 ScrollView 안에 wrap_content로 넣었더니 15번 아래가 보이지 않았다). -->
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/recycler_responsive_readings"
         android:layout_width="match_parent"
-        android:layout_height="match_parent">
-
-        <!-- 교독문 목록을 하나의 카드로 묶는다. 목록 전체를 화면이 아니라 바깥 ScrollView가 스크롤한다. -->
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/recycler_responsive_readings"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="16dp"
-            android:layout_marginEnd="16dp"
-            android:layout_marginTop="16dp"
-            android:layout_marginBottom="32dp"
-            android:paddingTop="4dp"
-            android:paddingBottom="4dp"
-            android:background="@drawable/bg_settings_card"
-            android:clipToOutline="true"
-            android:nestedScrollingEnabled="false" />
-    </ScrollView>
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp"
+        android:layout_marginTop="16dp"
+        android:layout_marginBottom="16dp"
+        android:paddingTop="4dp"
+        android:paddingBottom="4dp"
+        android:background="@drawable/bg_settings_card"
+        android:clipToOutline="true" />
 
 </LinearLayout>
