@@ -12,7 +12,8 @@ import com.chan.bnote.ui.FixedBottomSheetDialogFragment
 import com.chan.bnote.ui.common.GridNumberAdapter
 
 class MonthYearPickerBottomSheet(
-	initialYear: Int,
+	// 지금 달력에서 보고 있는 해·달. 월 목록에서 이 달을 갈색으로 표시한다.
+	private val initialYear: Int,
 	private val initialMonth0: Int // 0-indexed
 ) : FixedBottomSheetDialogFragment() {
 
@@ -52,7 +53,9 @@ class MonthYearPickerBottomSheet(
 
 	private fun renderMonths() {
 		val months = (1..12).toList()
-		recyclerView.adapter = GridNumberAdapter(months) { position ->
+		// 연도를 바꿔 넘기다가 처음 보던 해로 돌아오면 그 달이 다시 표시된다.
+		val selected = if (year == initialYear) setOf(initialMonth0 + 1) else emptySet()
+		recyclerView.adapter = GridNumberAdapter(months, selected, "월") { position ->
 			onSelected?.invoke(year, position) // position = 0~11 = month0
 			dismiss()
 		}
