@@ -1,5 +1,6 @@
 package com.chan.bnote.ui.bible
 
+import com.chan.bnote.ui.common.SkeletonGate
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
@@ -42,6 +43,11 @@ class BookmarkListActivity : AppCompatActivity() {
 	private var bookmarks: List<BookmarkedVerseRow> = emptyList()
 	private var isEditMode = false
 
+	private var skeletonGate: SkeletonGate? = null
+
+	/** 처음 불러오는 동안만 스켈레톤을 쓴다(다시 불러올 때 목록을 비우면 오히려 깜빡인다). */
+	private var listLoadedOnce = false
+
 	override fun onCreate(savedInstanceState: Bundle?) {
 		super.onCreate(savedInstanceState)
 		enableEdgeToEdge()
@@ -64,6 +70,7 @@ class BookmarkListActivity : AppCompatActivity() {
 
 		recyclerView = findViewById(R.id.recycler_bookmarks)
 		emptyText = findViewById(R.id.text_empty)
+		skeletonGate = SkeletonGate(findViewById(R.id.skeleton_bookmarks))
 		recyclerView.layoutManager = LinearLayoutManager(this)
 		recyclerView.addItemDecoration(InsetDividerDecoration(this))
 
@@ -71,6 +78,7 @@ class BookmarkListActivity : AppCompatActivity() {
 	}
 
 	private fun loadBookmarks() {
+		if (!listLoadedOnce) skeletonGate?.start()
 		lifecycleScope.launch {
 			val db = BibleDatabase.getInstance(applicationContext)
 			bookmarks = db.bookmarkDao().getBookmarkedVerses("NKRV")
@@ -79,6 +87,9 @@ class BookmarkListActivity : AppCompatActivity() {
 	}
 
 	private fun renderList() {
+		// 첫 결과가 오면 스켈레톤을 걷는다.
+		listLoadedOnce = true
+		skeletonGate?.stop()
 		if (bookmarks.isEmpty()) {
 			emptyText.visibility = View.VISIBLE
 			recyclerView.visibility = View.GONE

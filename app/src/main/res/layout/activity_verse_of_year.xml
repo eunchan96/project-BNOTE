@@ -65,7 +65,15 @@
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/recycler_verse_of_year"
             android:layout_width="match_parent"
-            android:layout_height="match_parent" />
+            android:layout_height="match_parent"
+            android:visibility="gone" />
+
+        <!-- 처음 불러오는 동안 보이는 회색 자리표시(120ms 넘게 걸릴 때만 보임) -->
+        <com.chan.bnote.ui.common.SkeletonListView
+            android:id="@+id/skeleton_verse_of_year"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone" />
 
         <TextView
             android:id="@+id/text_empty"
