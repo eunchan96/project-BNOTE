@@ -45,6 +45,14 @@
         android:layout_height="1dp"
         android:background="@color/divider_light" />
 
+    <!-- 저장하지 않고 나간 설교 노트(초안)가 있으면 알려 준다. 설교노트 서브탭에서만 보인다. -->
+    <LinearLayout
+        android:id="@+id/container_draft_notice"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:visibility="gone" />
+
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"

@@ -31,6 +31,7 @@ import coil.load
 import com.chan.bnote.R
 import com.chan.bnote.data.BibleDatabase
 import com.chan.bnote.data.DateUtils
+import com.chan.bnote.data.draft.DraftStore
 import com.chan.bnote.data.sermon.Sermon
 import com.chan.bnote.data.sermon.SermonBibleRef
 import com.chan.bnote.data.sermon.SermonLinks
@@ -155,19 +156,79 @@ class AddSermonActivity : AppCompatActivity() {
 		}
 	}
 
+	/** 저장하거나 "그냥 나가기"로 끝낸 뒤에는 초안을 다시 남기지 않는다(finish() 직전 onPause가 불리므로). */
+	private var draftClosed = false
+
 	override fun onPause() {
 		super.onPause()
-		// 화면이 백그라운드로 가는 순간(다른 앱으로 전환, 홈 버튼, 사진 고르러 갤러리 · 카메라 등) 바로 한 번
-		// 저장한다 — 그 사이에 시스템이 앱을 종료해버려도 이 시점까지 쓴 내용은 남아있게 하기 위함이다.
-		// (입력 중 3초마다 저장하던 자동 저장은 없앴다. 입력 도중 몰래 저장이 돌면 키보드가 기억하던 단어와
-		// 실제 글이 어긋나 글자가 엉키는 일이 있었고, 저장 버튼 · Ctrl+S · 이 저장으로 충분하다.)
-		val title = editTitle.text.toString().trim()
-		val preacherId = selectedPreacherId
-		if (title.isNotEmpty() && preacherId != null && hasUnsavedContent()) {
-			lifecycleScope.launch {
-				persistSermon(title, editMemo.text, linkValue(), preacherId)
-			}
+		// 화면이 백그라운드로 가는 순간(다른 앱으로 전환, 홈 버튼, 사진 고르러 갤러리 · 카메라 등) 쓰던 내용을 초안으로 남긴다 —
+		// 그 사이에 시스템이 앱을 종료해버려도 이 시점까지 쓴 내용은 남아있게 하기 위함이다. 설교 목록(DB)에는 넣지 않으므로
+		// 제목 · 설교자가 없어도 남고, 원본은 "저장하기"(또는 Ctrl+S)를 눌러야 바뀐다.
+		// (입력 중에 주기적으로 저장하지는 않는다. 입력 도중 몰래 저장이 돌면 키보드가 기억하던 단어와 실제 글이 어긋나
+		// 글자가 엉키는 일이 있었다.)
+		if (!::editTitle.isInitialized || draftClosed) return
+		saveDraft()
+	}
+
+	private fun currentDraft(): SermonDraft = SermonDraft(
+		title = editTitle.text.toString().trim(),
+		memo = RichTextUtils.toStorageString(editMemo.text),
+		link = linkValue(),
+		dateMillis = selectedDateMillis,
+		categoryId = selectedCategoryId,
+		preacherId = selectedPreacherId,
+		refs = bibleRefs.toList(),
+		photoPaths = photoPaths.toList()
+	)
+
+	/** 이 화면의 초안을 가리키는 열쇠: 아직 저장한 적 없는 새 글이면 "new", 아니면 그 설교의 id. */
+	private fun draftKey(): String = DraftStore.sermonKey(existingSermon?.id)
+
+	/** 쓰기 시작할 때의 원본을 나타내는 문자열(새 글은 "new"). 원본이 바뀌면 초안은 버려진다. */
+	private fun draftBase(): String {
+		if (existingSermon == null) return DraftStore.BASE_NEW
+		return listOf(
+			originalTitle, originalMemo, originalLink, originalDateMillis, originalCategoryId,
+			originalPreacherId, originalRefsSignature, originalPhotoPaths.joinToString(",")
+		).joinToString("\u0001").hashCode().toString()
+	}
+
+	private fun saveDraft() {
+		if (hasUnsavedContent()) {
+			DraftStore.write(this, draftKey(), draftBase(), currentDraft().toJson())
+		} else {
+			DraftStore.delete(this, draftKey())
 		}
+	}
+
+	/** 저장했거나 버리기로 했을 때: 새 글 초안과 이 설교의 초안을 지우고 더는 남기지 않는다. */
+	private fun closeDraft() {
+		draftClosed = true
+		DraftStore.delete(this, DraftStore.sermonKey(null))
+		existingSermon?.let { DraftStore.delete(this, DraftStore.sermonKey(it.id)) }
+	}
+
+	/** 남아 있는 초안이 있으면 화면에 채운다. 원본(DB)을 다 불러와 기준값이 정해진 뒤에 부른다. */
+	private fun applyDraftIfAny() {
+		val json = DraftStore.read(this, draftKey(), draftBase()) ?: return
+		val draft = SermonDraft.fromJson(json)
+		editTitle.setText(draft.title)
+		editMemo.setText(RichTextUtils.toEditable(draft.memo))
+		links.clear()
+		links.addAll(SermonLinks.split(draft.link))
+		updateLinkButton()
+		selectedDateMillis = draft.dateMillis
+		selectedCategoryId = draft.categoryId
+		selectedPreacherId = draft.preacherId
+		bibleRefs.clear()
+		bibleRefs.addAll(draft.refs)
+		photoPaths.clear()
+		// 앱 안에 복사해 둔 사진 파일 중 지금도 있는 것만 다시 붙인다.
+		photoPaths.addAll(draft.photoPaths.filter { File(it).exists() })
+		updateDateText()
+		renderBibleRefBoxes()
+		renderPhotoThumbnails()
+		Toast.makeText(this, "쓰던 내용을 불러왔어요", Toast.LENGTH_SHORT).show()
 	}
 
 	override fun onCreate(savedInstanceState: Bundle?) {
@@ -370,6 +431,9 @@ class AddSermonActivity : AppCompatActivity() {
 					originalPhotoPaths = photoPaths.toList()
 				}
 			}
+
+			// 쓰던 내용(초안)이 있으면 원본 위에 채운다.
+			applyDraftIfAny()
 
 			selectedPreacherId?.let { id ->
 				db.preacherDao().getById(id)?.let { btnPickPreacher.text = it.name }
@@ -868,6 +932,7 @@ class AddSermonActivity : AppCompatActivity() {
 		com.chan.bnote.ui.common.UnsavedChangesDialog.show(
 			context = this,
 			onDiscard = {
+				closeDraft()
 				if (existingSermon != null) setResult(Activity.RESULT_OK)
 				finish()
 			}
@@ -894,6 +959,7 @@ class AddSermonActivity : AppCompatActivity() {
 			val sermonId = persistSermon(title, memo, link, preacherId)
 
 			if (exitAfterSave) {
+				draftClosed = true
 				setResult(Activity.RESULT_OK)
 				if (isNewlyCreated) {
 					// 새로 작성한 설교는 어디서 시작했든(캘린더 등) 그 설교의 상세 화면으로 바로
@@ -978,6 +1044,10 @@ class AddSermonActivity : AppCompatActivity() {
 		originalPreacherId = preacherId
 		originalRefsSignature = refsSignature(bibleRefs)
 		originalPhotoPaths = photoPaths.toList()
+
+		// 저장했으니 쓰던 내용(초안)은 필요 없다.
+		DraftStore.delete(this, DraftStore.sermonKey(null))
+		DraftStore.delete(this, DraftStore.sermonKey(sermonId))
 
 		return sermonId
 	}
