@@ -45,6 +45,7 @@ object AppSettings {
 	private const val KEY_BIBLE_SCROLLBAR_ENABLED = "bible_scrollbar_enabled"
 	private const val KEY_RED_LETTER_ENABLED = "red_letter_enabled"
 	private const val KEY_READING_CHECK_BOTTOM_BUTTON = "reading_check_bottom_button"
+	private const val KEY_AUTO_SCROLL_FLOATING = "auto_scroll_floating"
 	private const val KEY_COPY_INCLUDE_SECONDARY = "copy_include_secondary"
 	private const val KEY_ACTIVE_COPY_FORMAT = "active_copy_format_json"
 	private const val KEY_LAST_READ_BOOK_ID = "last_read_book_id"
@@ -325,6 +326,18 @@ object AppSettings {
 	fun setReadingCheckBottomButtonMode(context: Context, enabled: Boolean) {
 		context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
 			.edit().putBoolean(KEY_READING_CHECK_BOTTOM_BUTTON, enabled).apply()
+	}
+
+	/** 기본은 상단바의 자동 스크롤 아이콘, 켜면 성경 화면 오른쪽 아래의 작은 플로팅 버튼으로 표시한다.
+	 * (자동 스크롤 기능 자체를 켜고 끄는 것은 성경 탭 메뉴의 "자동 스크롤" 스위치다.) */
+	fun isAutoScrollFloatingMode(context: Context): Boolean {
+		return context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+			.getBoolean(KEY_AUTO_SCROLL_FLOATING, false)
+	}
+
+	fun setAutoScrollFloatingMode(context: Context, enabled: Boolean) {
+		context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+			.edit().putBoolean(KEY_AUTO_SCROLL_FLOATING, enabled).apply()
 	}
 
 	fun isCopyIncludeSecondary(context: Context): Boolean {

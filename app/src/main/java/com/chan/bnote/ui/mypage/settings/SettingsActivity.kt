@@ -222,6 +222,17 @@ class SettingsActivity : AppCompatActivity() {
 			switchReadingCheckPosition.isChecked = !switchReadingCheckPosition.isChecked
 		}
 
+		val switchAutoScrollFloating =
+			findViewById<Switch>(R.id.switch_auto_scroll_floating).apply {
+				isChecked = AppSettings.isAutoScrollFloatingMode(this@SettingsActivity)
+				setOnCheckedChangeListener { _, checked ->
+					AppSettings.setAutoScrollFloatingMode(this@SettingsActivity, checked)
+				}
+			}
+		findViewById<View>(R.id.row_auto_scroll_floating_toggle).setOnClickListener {
+			switchAutoScrollFloating.isChecked = !switchAutoScrollFloating.isChecked
+		}
+
 		val switchCopySecondary = findViewById<Switch>(R.id.switch_copy_secondary).apply {
 			isChecked = AppSettings.isCopyIncludeSecondary(this@SettingsActivity)
 			setOnCheckedChangeListener { _, checked ->
