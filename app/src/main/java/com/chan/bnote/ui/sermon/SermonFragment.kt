@@ -1,6 +1,7 @@
 package com.chan.bnote.ui.sermon
 
 import android.content.Intent
+import android.graphics.Typeface
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -108,11 +109,12 @@ class SermonFragment : Fragment(), TopBarActionHandler {
 
 	private fun updateSelectedTab(position: Int) {
 		subtabs.forEachIndexed { index, tab ->
+			val selected = index == position
+			// 고른 탭은 갈색 굵은 글씨 + 아래 밑줄(bg_subtab이 isSelected일 때 그린다), 나머지는 보통 굵기의 회색 글씨.
+			tab.isSelected = selected
+			tab.setTypeface(null, if (selected) Typeface.BOLD else Typeface.NORMAL)
 			tab.setTextColor(
-				resources.getColor(
-					if (index == position) R.color.brown_text else R.color.bottom_nav_unselected,
-					null
-				)
+				resources.getColor(if (selected) R.color.brown_text else R.color.text_secondary, null)
 			)
 		}
 	}

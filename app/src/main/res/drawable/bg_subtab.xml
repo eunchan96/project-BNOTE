@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="@color/ripple_brown">
+    <item>
+        <selector>
+            <item android:state_selected="true">
+                <layer-list>
+                    <item
+                        android:gravity="bottom"
+                        android:height="2dp">
+                        <shape android:shape="rectangle">
+                            <solid android:color="@color/brown_text" />
+                        </shape>
+                    </item>
+                </layer-list>
+            </item>
+            <item>
+                <shape android:shape="rectangle">
+                    <solid android:color="@android:color/transparent" />
+                </shape>
+            </item>
+        </selector>
+    </item>
+</ripple>
