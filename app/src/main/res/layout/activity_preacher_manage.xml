@@ -69,6 +69,16 @@
 
     </LinearLayout>
 
+    <com.chan.bnote.ui.common.EmptyStateView
+        android:id="@+id/empty_preachers"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:emptyIcon="@drawable/ic_person"
+        app:emptyTitle="등록된 설교자가 없어요"
+        app:emptyHint="여기서 추가하거나, 설교를 기록할 때 선택 창에서 바로 만들 수 있어요."
+        app:emptyAction="설교자 추가"
+        android:visibility="gone" />
+
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/recycler_preachers_manage"
         android:layout_width="match_parent"

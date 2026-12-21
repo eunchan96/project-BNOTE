@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/category_application_list_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -8,14 +9,13 @@
 
     <include layout="@layout/include_activity_top_bar" />
 
-    <TextView
+    <com.chan.bnote.ui.common.EmptyStateView
         android:id="@+id/text_empty_category_applications"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:padding="24dp"
-        android:gravity="center"
-        android:text="등록된 설교가 없어요"
-        android:textColor="@color/text_hint"
+        app:emptyIcon="@drawable/ic_check_circle"
+        app:emptyTitle="등록된 적용이 없어요"
+        app:emptyHint="적용을 기록할 때 이 항목을 고르면 여기에 모여요."
         android:visibility="gone" />
 
     <androidx.recyclerview.widget.RecyclerView

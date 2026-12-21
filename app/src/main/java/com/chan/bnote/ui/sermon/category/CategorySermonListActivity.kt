@@ -88,7 +88,7 @@ class CategorySermonListActivity : AppCompatActivity() {
 			// 첫 결과가 오면 스켈레톤을 걷는다.
 			listLoadedOnce = true
 			skeletonGate?.stop()
-			val emptyText = findViewById<TextView>(R.id.text_empty_category_sermons)
+			val emptyText = findViewById<View>(R.id.text_empty_category_sermons)
 			val recyclerView = findViewById<RecyclerView>(R.id.recycler_category_sermons)
 			emptyText.visibility = if (filtered.isEmpty()) View.VISIBLE else View.GONE
 			recyclerView.visibility = if (filtered.isEmpty()) View.GONE else View.VISIBLE

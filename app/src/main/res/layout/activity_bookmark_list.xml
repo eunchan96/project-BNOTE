@@ -57,14 +57,13 @@
 
     </LinearLayout>
 
-    <TextView
+    <com.chan.bnote.ui.common.EmptyStateView
         android:id="@+id/text_empty"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:padding="24dp"
-        android:gravity="center"
-        android:text="북마크한 절이 없어요"
-        android:textColor="@color/text_hint"
+        app:emptyIcon="@drawable/ic_bookmark"
+        app:emptyTitle="북마크한 절이 없어요"
+        app:emptyHint="성경 본문에서 절 하나를 선택하면 아래 툴바에 북마크가 보여요."
         android:visibility="gone" />
 
     <androidx.recyclerview.widget.RecyclerView

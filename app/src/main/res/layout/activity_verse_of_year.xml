@@ -75,14 +75,14 @@
             android:layout_height="match_parent"
             android:visibility="gone" />
 
-        <TextView
+        <com.chan.bnote.ui.common.EmptyStateView
             android:id="@+id/text_empty"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:padding="32dp"
-            android:gravity="center"
-            android:text="아직 등록된 말씀이 없어요.\n오른쪽 위 '추가'로 시작해보세요."
-            android:textColor="@color/text_hint"
+            app:emptyIcon="@drawable/ic_book"
+            app:emptyTitle="아직 등록된 말씀이 없어요"
+            app:emptyHint="올해 붙들 말씀을 정해 보세요."
+            app:emptyAction="말씀 추가"
             android:visibility="gone" />
 
     </FrameLayout>

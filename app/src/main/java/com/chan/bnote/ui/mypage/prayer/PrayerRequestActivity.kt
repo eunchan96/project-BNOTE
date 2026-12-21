@@ -1,5 +1,6 @@
 package com.chan.bnote.ui.mypage.prayer
 
+import com.chan.bnote.ui.common.EmptyStateView
 import com.chan.bnote.ui.common.SkeletonGate
 import android.os.Bundle
 import android.view.View
@@ -21,7 +22,7 @@ import kotlinx.coroutines.launch
 class PrayerRequestActivity : AppCompatActivity() {
 
 	private lateinit var recyclerView: RecyclerView
-	private lateinit var emptyStateText: TextView
+	private lateinit var emptyStateText: EmptyStateView
 	private lateinit var btnManage: TextView
 	private var isManageMode = false
 
@@ -43,6 +44,7 @@ class PrayerRequestActivity : AppCompatActivity() {
 
 		recyclerView = findViewById(R.id.recycler_prayer_requests)
 		emptyStateText = findViewById(R.id.text_empty_state)
+		emptyStateText.setOnActionClick { findViewById<View>(R.id.btn_add_prayer).performClick() }
 		skeletonGate = SkeletonGate(findViewById(R.id.skeleton_prayer_requests))
 		recyclerView.layoutManager = LinearLayoutManager(this)
 

@@ -88,7 +88,7 @@ class CategoryApplicationListActivity : AppCompatActivity() {
 			// 첫 결과가 오면 스켈레톤을 걷는다.
 			listLoadedOnce = true
 			skeletonGate?.stop()
-			val emptyText = findViewById<TextView>(R.id.text_empty_category_applications)
+			val emptyText = findViewById<View>(R.id.text_empty_category_applications)
 			val recyclerView = findViewById<RecyclerView>(R.id.recycler_category_applications)
 			emptyText.visibility = if (applications.isEmpty()) View.VISIBLE else View.GONE
 			recyclerView.visibility = if (applications.isEmpty()) View.GONE else View.VISIBLE

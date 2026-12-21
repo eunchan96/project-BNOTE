@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/memo_list_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -38,14 +39,13 @@
                 android:paddingBottom="20dp" />
         </ScrollView>
 
-        <TextView
+        <com.chan.bnote.ui.common.EmptyStateView
             android:id="@+id/text_empty"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:padding="32dp"
-            android:gravity="center"
-            android:text="아직 메모가 없어요."
-            android:textColor="@color/text_hint"
+            app:emptyIcon="@drawable/ic_sermon_note"
+            app:emptyTitle="아직 메모가 없어요"
+            app:emptyHint="성경 본문에서 절을 선택하거나 단어를 끌어서 선택하고 아래 툴바의 메모를 눌러 보세요."
             android:visibility="gone" />
     </FrameLayout>
 

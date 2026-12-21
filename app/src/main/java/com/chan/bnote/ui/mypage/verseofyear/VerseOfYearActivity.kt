@@ -1,5 +1,6 @@
 package com.chan.bnote.ui.mypage.verseofyear
 
+import com.chan.bnote.ui.common.EmptyStateView
 import com.chan.bnote.ui.common.SkeletonGate
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -27,7 +28,7 @@ class VerseOfYearActivity : AppCompatActivity() {
 
 	private val currentYear = Calendar.getInstance().get(Calendar.YEAR)
 	private lateinit var recyclerView: RecyclerView
-	private lateinit var emptyText: TextView
+	private lateinit var emptyText: EmptyStateView
 
 	private var skeletonGate: SkeletonGate? = null
 
@@ -54,6 +55,7 @@ class VerseOfYearActivity : AppCompatActivity() {
 		recyclerView.layoutManager = LinearLayoutManager(this)
 		recyclerView.addItemDecoration(InsetDividerDecoration(this))
 		emptyText = findViewById(R.id.text_empty)
+		emptyText.setOnActionClick { findViewById<View>(R.id.btn_add_entry).performClick() }
 		skeletonGate = SkeletonGate(findViewById(R.id.skeleton_verse_of_year))
 	}
 
