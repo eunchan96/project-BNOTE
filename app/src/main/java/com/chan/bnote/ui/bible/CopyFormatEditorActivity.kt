@@ -7,7 +7,6 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.widget.EditText
-import android.widget.HorizontalScrollView
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -181,7 +180,9 @@ class CopyFormatEditorActivity : AppCompatActivity() {
 
 	private fun buildOptionGroups() {
 		groupsContainer.removeAllViews()
+		currentCard = null
 
+		addSection("줄 나누기")
 		addGroup("본문과 구절 구분") {
 			listOf(
 				"줄바꿈" to (config.refVerseSeparator == CopyFormatConfig.Separator.NEWLINE) to {
@@ -215,6 +216,7 @@ class CopyFormatEditorActivity : AppCompatActivity() {
 			)
 		}
 
+		addSection("본문 표기")
 		addGroup("본문 길이") {
 			listOf(
 				"짧게 (창 1:1)" to (config.refLength == CopyFormatConfig.RefLength.SHORT) to {
@@ -257,6 +259,7 @@ class CopyFormatEditorActivity : AppCompatActivity() {
 			)
 		}
 
+		addSection("절 번호")
 		addGroup("구절 여러 개일 때 절 번호 표시") {
 			listOf(
 				"표시 안 함" to !config.showVerseNumberWhenMulti to {
@@ -298,49 +301,55 @@ class CopyFormatEditorActivity : AppCompatActivity() {
 		}
 	}
 
-	/** (표시 텍스트, 선택 여부) to 선택했을 때 실행할 동작, 의 리스트를 받아 칩 한 줄을 만든다. */
+	// 지금 만들고 있는 구역의 카드(addSection이 만들고, addGroup이 그 안에 채운다).
+	private var currentCard: LinearLayout? = null
+
+	/** 구역 제목("줄 나누기" 등)과 그 아래 둥근 카드를 만든다. 이어서 부르는 addGroup이 이 카드에 들어간다. */
+	private fun addSection(title: String) {
+		groupsContainer.addView(
+			TextView(this, null, 0, R.style.SettingsSectionHeader).apply { text = title }
+		)
+		val card = LinearLayout(this).apply {
+			orientation = LinearLayout.VERTICAL
+			setBackgroundResource(R.drawable.bg_settings_card)
+			clipToOutline = true
+			setPadding(0, dp(4), 0, dp(4))
+			layoutParams = LinearLayout.LayoutParams(
+				LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+			).apply {
+				marginStart = dp(16)
+				marginEnd = dp(16)
+			}
+		}
+		groupsContainer.addView(card)
+		currentCard = card
+	}
+
+	/** (표시 텍스트, 선택 여부) to 선택했을 때 실행할 동작, 의 리스트를 받아 옵션 이름과 칩 묶음을 만든다.
+	 * 칩이 많거나 글이 길면 가로로 스크롤하지 않고 다음 줄로 넘어간다(웹 앱과 같다). */
 	private fun addGroup(
 		label: String,
 		optionsProvider: () -> List<Pair<Pair<String, Boolean>, () -> Unit>>
 	) {
+		val card = currentCard ?: groupsContainer
 		val labelView = TextView(this).apply {
 			text = label
 			textSize = 13f
-			setTextColor(
-				ContextCompat.getColor(
-					this@CopyFormatEditorActivity,
-					R.color.text_secondary
-				)
-			)
-			setPadding(dp(16), dp(10), dp(16), dp(4))
+			setTextColor(ContextCompat.getColor(this@CopyFormatEditorActivity, R.color.text_secondary))
+			setPadding(dp(16), dp(10), dp(16), dp(8))
 		}
-		groupsContainer.addView(labelView)
+		card.addView(labelView)
 
-		val row = LinearLayout(this).apply {
-			orientation = LinearLayout.HORIZONTAL
+		val flow = com.google.android.flexbox.FlexboxLayout(this).apply {
+			flexWrap = com.google.android.flexbox.FlexWrap.WRAP
+			setPadding(dp(16), 0, dp(16), dp(2))
 		}
-
-		// 옵션 텍스트가 길거나(예: "길게 (창세기 1장 1절)") 칩 개수가 많으면, 화면이 좁을 때
-		// LinearLayout이 남은 공간에 억지로 칩들을 다 밀어 넣으려다 칩 안의 글자가 이상한
-		// 위치에서 줄바꿈되는 문제가 있었다. 줄바꿈 대신 가로로 스크롤하도록 감싼다.
-		val scroll = HorizontalScrollView(this).apply {
-			isHorizontalScrollBarEnabled = false
-			overScrollMode = View.OVER_SCROLL_NEVER
-			setPadding(dp(16), 0, dp(16), 0)
-			clipToPadding = false
-			addView(
-				row,
-				LinearLayout.LayoutParams(
-					LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT
-				)
-			)
-		}
-		groupsContainer.addView(scroll)
+		card.addView(flow)
 
 		for ((textAndSelected, onClick) in optionsProvider()) {
 			val (text, selected) = textAndSelected
 			val chip = LayoutInflater.from(this)
-				.inflate(R.layout.item_copy_format_chip, row, false) as TextView
+				.inflate(R.layout.item_copy_format_chip, flow, false) as TextView
 			chip.text = text
 			chip.maxLines = 1
 			applyChipStyle(chip, selected)
@@ -349,12 +358,12 @@ class CopyFormatEditorActivity : AppCompatActivity() {
 				buildOptionGroups()
 				updatePreview()
 			}
-			row.addView(chip)
+			flow.addView(chip)
 		}
 	}
 
 	private fun applyChipStyle(chip: TextView, selected: Boolean) {
-		chip.setBackgroundResource(if (selected) R.drawable.bg_book_button_selected else R.drawable.bg_book_button)
+		chip.setBackgroundResource(if (selected) R.drawable.bg_chip_option_selected else R.drawable.bg_chip_option)
 		chip.setTextColor(
 			ContextCompat.getColor(
 				this,

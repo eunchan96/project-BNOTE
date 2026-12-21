@@ -9,6 +9,8 @@ import com.chan.bnote.R
 class SimpleListAdapter(
 	private val items: List<String>,
 	private val selectedIndex: Int = -1,
+	// 눌러서 다른 화면이 열리는 목록이면 줄 오른쪽에 > 표시를 둔다(예: 교독문 목록).
+	private val showChevron: Boolean = false,
 	private val onClick: (Int) -> Unit // 클릭된 position 전달
 ) : RecyclerView.Adapter<SimpleListAdapter.ViewHolder>() {
 
@@ -35,6 +37,14 @@ class SimpleListAdapter(
 			null,
 			if (isSelected) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL
 		)
+		holder.textView.setCompoundDrawablesRelativeWithIntrinsicBounds(
+			0, 0, if (showChevron) R.drawable.ic_chevron_right else 0, 0
+		)
+		if (showChevron) {
+			holder.textView.compoundDrawableTintList = androidx.core.content.ContextCompat.getColorStateList(
+				holder.itemView.context, R.color.text_hint
+			)
+		}
 		holder.itemView.setOnClickListener { onClick(position) }
 	}
 
