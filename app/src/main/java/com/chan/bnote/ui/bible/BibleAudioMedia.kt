@@ -12,6 +12,7 @@ import android.media.MediaMetadata
 import android.media.session.MediaSession
 import android.media.session.PlaybackState
 import android.os.Build
+import android.os.Bundle
 import androidx.core.app.NotificationManagerCompat
 import com.chan.bnote.MainActivity
 import com.chan.bnote.R
@@ -62,6 +63,17 @@ class BibleAudioMedia(
 				.setActions(
 					PlaybackState.ACTION_PLAY or PlaybackState.ACTION_PAUSE or PlaybackState.ACTION_PLAY_PAUSE or
 						PlaybackState.ACTION_REWIND or PlaybackState.ACTION_FAST_FORWARD
+				)
+				// 안드로이드 13 이상은 알림에 단 버튼이 아니라 이 재생 상태의 버튼으로 미디어 컨트롤을 그린다.
+				.addCustomAction(
+					PlaybackState.CustomAction.Builder(
+						ACTION_REWIND, "${SKIP_MS / 1000}초 뒤로", R.drawable.ic_fast_rewind
+					).build()
+				)
+				.addCustomAction(
+					PlaybackState.CustomAction.Builder(
+						ACTION_FORWARD, "${SKIP_MS / 1000}초 앞으로", R.drawable.ic_fast_forward
+					).build()
 				)
 				.setState(
 					if (playing) PlaybackState.STATE_PLAYING else PlaybackState.STATE_PAUSED,
@@ -162,6 +174,12 @@ class BibleAudioMedia(
 				override fun onPause() = onPauseRequested()
 				override fun onRewind() = onSeekRequested(-SKIP_MS)
 				override fun onFastForward() = onSeekRequested(SKIP_MS)
+				override fun onCustomAction(action: String, extras: Bundle?) {
+					when (action) {
+						ACTION_REWIND -> onSeekRequested(-SKIP_MS)
+						ACTION_FORWARD -> onSeekRequested(SKIP_MS)
+					}
+				}
 			})
 		}
 	}
