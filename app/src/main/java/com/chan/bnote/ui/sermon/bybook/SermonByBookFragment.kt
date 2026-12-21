@@ -88,8 +88,8 @@ class SermonByBookFragment : Fragment(), SermonSortableFragment, FabAddHandler {
 			picker.show(parentFragmentManager, "book_only_picker")
 		}
 
-		view.findViewById<TextView>(R.id.btn_book_prev).setOnClickListener { goToPrevBook() }
-		view.findViewById<TextView>(R.id.btn_book_next).setOnClickListener { goToNextBook() }
+		view.findViewById<View>(R.id.btn_book_prev).setOnClickListener { goToPrevBook() }
+		view.findViewById<View>(R.id.btn_book_next).setOnClickListener { goToNextBook() }
 
 		val swipeIntercept =
 			view.findViewById<com.chan.bnote.ui.common.HorizontalSwipeInterceptLayout>(

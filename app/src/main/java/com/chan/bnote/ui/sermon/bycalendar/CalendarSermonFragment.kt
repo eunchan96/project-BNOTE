@@ -89,7 +89,7 @@ class CalendarSermonFragment : Fragment(), SermonSortableFragment, FabAddHandler
 			picker.show(parentFragmentManager, "month_year_picker")
 		}
 
-		view.findViewById<TextView>(R.id.btn_month_prev).setOnClickListener { goToPrevMonth() }
+		view.findViewById<View>(R.id.btn_month_prev).setOnClickListener { goToPrevMonth() }
 		view.findViewById<TextView>(R.id.btn_calendar_today).setOnClickListener {
 			val cal = Calendar.getInstance()
 			currentYear = cal.get(Calendar.YEAR)
@@ -98,7 +98,7 @@ class CalendarSermonFragment : Fragment(), SermonSortableFragment, FabAddHandler
 			loadCalendarGrid()
 			loadSermonsForSelectedDate()
 		}
-		view.findViewById<TextView>(R.id.btn_month_next).setOnClickListener { goToNextMonth() }
+		view.findViewById<View>(R.id.btn_month_next).setOnClickListener { goToNextMonth() }
 
 		val swipeIntercept =
 			view.findViewById<com.chan.bnote.ui.common.HorizontalSwipeInterceptLayout>(

@@ -124,7 +124,7 @@ class GratitudeActivity : AppCompatActivity() {
 			picker.show(supportFragmentManager, "month_year_picker")
 		}
 
-		findViewById<TextView>(R.id.btn_month_prev).setOnClickListener { moveMonth(-1) }
+		findViewById<View>(R.id.btn_month_prev).setOnClickListener { moveMonth(-1) }
 		findViewById<TextView>(R.id.btn_calendar_today).setOnClickListener {
 			val cal = Calendar.getInstance()
 			currentYear = cal.get(Calendar.YEAR)
@@ -133,7 +133,7 @@ class GratitudeActivity : AppCompatActivity() {
 			loadCalendarGrid()
 			loadNotesForSelectedDate()
 		}
-		findViewById<TextView>(R.id.btn_month_next).setOnClickListener { moveMonth(1) }
+		findViewById<View>(R.id.btn_month_next).setOnClickListener { moveMonth(1) }
 
 		// 설교 캘린더처럼 달력을 좌우로 밀면 이전 · 다음 달, 아래 목록을 밀면 이전 · 다음 날짜로 이동한다.
 		findViewById<HorizontalSwipeInterceptLayout>(R.id.swipe_intercept_calendar).apply {

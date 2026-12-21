@@ -38,12 +38,12 @@ class MonthYearPickerBottomSheet(
 		yearText.text = "${year}년"
 		renderMonths()
 
-		view.findViewById<TextView>(R.id.btn_year_prev).setOnClickListener {
+		view.findViewById<View>(R.id.btn_year_prev).setOnClickListener {
 			year -= 1
 			yearText.text = "${year}년"
 			renderMonths()
 		}
-		view.findViewById<TextView>(R.id.btn_year_next).setOnClickListener {
+		view.findViewById<View>(R.id.btn_year_next).setOnClickListener {
 			year += 1
 			yearText.text = "${year}년"
 			renderMonths()

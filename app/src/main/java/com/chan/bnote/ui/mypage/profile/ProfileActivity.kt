@@ -85,7 +85,7 @@ class ProfileActivity : AppCompatActivity() {
 			}
 			picker.show(supportFragmentManager, "profile_calendar_month_picker")
 		}
-		findViewById<TextView>(R.id.btn_profile_calendar_prev).setOnClickListener {
+		findViewById<View>(R.id.btn_profile_calendar_prev).setOnClickListener {
 			calendarMonth0 -= 1
 			if (calendarMonth0 < 0) {
 				calendarMonth0 = 11; calendarYear -= 1
@@ -98,7 +98,7 @@ class ProfileActivity : AppCompatActivity() {
 			calendarMonth0 = cal.get(Calendar.MONTH)
 			loadActivityCalendar()
 		}
-		findViewById<TextView>(R.id.btn_profile_calendar_next).setOnClickListener {
+		findViewById<View>(R.id.btn_profile_calendar_next).setOnClickListener {
 			calendarMonth0 += 1
 			if (calendarMonth0 > 11) {
 				calendarMonth0 = 0; calendarYear += 1
