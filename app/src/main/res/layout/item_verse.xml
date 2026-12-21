@@ -46,16 +46,18 @@
             android:layout_width="26dp"
             android:layout_height="wrap_content"
             android:layout_marginEnd="4dp"
-            android:layout_marginTop="3dp"
             android:gravity="center"
             android:maxLines="1"
             android:textStyle="bold"
             android:textColor="@color/text_secondary" />
 
+        <!-- 번호는 위쪽 여백을 고정값으로 두지 않고, 본문 첫 줄(첫 자식)과 글자 바닥선을 맞춘다.
+             그래야 본문 글자 크기(12~28)가 바뀌어도 번호가 첫 줄에서 처지거나 뜨지 않는다. -->
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
+            android:baselineAlignedChildIndex="0"
             android:orientation="vertical">
 
             <com.chan.bnote.ui.common.SelectionAwareTextView
