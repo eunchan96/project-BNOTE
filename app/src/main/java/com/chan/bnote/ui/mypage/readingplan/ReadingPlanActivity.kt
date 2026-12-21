@@ -148,7 +148,7 @@ class ReadingPlanActivity : AppCompatActivity() {
 				val nameView = TextView(this).apply {
 					text = BibleBooks.gridDisplayName(bookId)
 					textSize = 13f
-					maxLines = 3
+					BookGrid.fitName(this)
 					gravity = Gravity.CENTER
 					setTextColor(textColor)
 				}

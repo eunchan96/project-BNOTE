@@ -1,18 +1,23 @@
 package com.chan.bnote.ui.sermon
 
 import android.content.Intent
+import android.graphics.Typeface
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.fragment.app.Fragment
 import androidx.viewpager2.widget.ViewPager2
 import com.chan.bnote.R
+import com.chan.bnote.ui.application.addapplication.AddApplicationActivity
+import com.chan.bnote.ui.common.DraftNotice
 import com.chan.bnote.ui.FabAddHandler
 import com.chan.bnote.ui.SubtabRefreshable
 import com.chan.bnote.ui.TopBarActionHandler
 import com.chan.bnote.ui.TopBarConfig
+import com.chan.bnote.ui.sermon.addsermon.AddSermonActivity
 import com.chan.bnote.ui.sermon.bybook.SermonByBookActivity
 import com.chan.bnote.ui.sermon.category.CategoryManageActivity
 
@@ -89,7 +94,35 @@ class SermonFragment : Fragment(), TopBarActionHandler {
 		refreshCurrentSubtab()
 	}
 
+	/** 저장하지 않고 나간 글(초안)을 "이어 쓰기 · 지우기" 줄로 알려 준다. 보고 있는 서브탭(설교노트 · 적용노트)의 초안만 보인다. */
+	private fun refreshDraftNotice() {
+		val container = view?.findViewById<LinearLayout>(R.id.container_draft_notice) ?: return
+		if (!::viewPager.isInitialized) return
+		val context = requireContext()
+		if (viewPager.currentItem == SUBTAB_SERMON) {
+			DraftNotice.render(
+				context, container, "sermon:", "설교 노트",
+				intentFor = { key ->
+					val id = key.removePrefix("sermon:").toLongOrNull()
+					when {
+						key == AddSermonActivity.BULLETIN_DRAFT_KEY -> AddSermonActivity.bulletinIntent(context, null)
+						id == null -> AddSermonActivity.createIntent(context)
+						else -> AddSermonActivity.editIntent(context, id)
+					}
+				},
+				onChanged = { refreshDraftNotice() }
+			)
+		} else {
+			DraftNotice.render(
+				context, container, "application:", "적용",
+				intentFor = { key -> AddApplicationActivity.intentForDraft(context, key) },
+				onChanged = { refreshDraftNotice() }
+			)
+		}
+	}
+
 	private fun refreshCurrentSubtab() {
+		refreshDraftNotice()
 		if (!::viewPager.isInitialized) return
 		val currentFragment =
 			childFragmentManager.findFragmentByTag("f${viewPager.currentItem}")
@@ -108,11 +141,12 @@ class SermonFragment : Fragment(), TopBarActionHandler {
 
 	private fun updateSelectedTab(position: Int) {
 		subtabs.forEachIndexed { index, tab ->
+			val selected = index == position
+			// 고른 탭은 갈색 굵은 글씨 + 아래 밑줄(bg_subtab이 isSelected일 때 그린다), 나머지는 보통 굵기의 회색 글씨.
+			tab.isSelected = selected
+			tab.setTypeface(null, if (selected) Typeface.BOLD else Typeface.NORMAL)
 			tab.setTextColor(
-				resources.getColor(
-					if (index == position) R.color.brown_text else R.color.bottom_nav_unselected,
-					null
-				)
+				resources.getColor(if (selected) R.color.brown_text else R.color.text_secondary, null)
 			)
 		}
 	}

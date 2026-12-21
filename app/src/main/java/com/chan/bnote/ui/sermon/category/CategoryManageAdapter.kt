@@ -30,6 +30,7 @@ class CategoryManageAdapter(
 		val dot: View = view.findViewById(R.id.color_dot)
 		val name: TextView = view.findViewById(R.id.text_category_name)
 		val count: TextView = view.findViewById(R.id.text_category_count)
+		val chevron: View = view.findViewById(R.id.icon_row_chevron)
 		val editBtn: ImageView = view.findViewById(R.id.btn_edit_category)
 		val deleteBtn: ImageView = view.findViewById(R.id.btn_delete_category)
 	}
@@ -52,6 +53,7 @@ class CategoryManageAdapter(
 
 		holder.name.text = row.category?.name ?: "미분류"
 		holder.count.visibility = if (isEditMode) View.GONE else View.VISIBLE
+		holder.chevron.visibility = if (isEditMode) View.GONE else View.VISIBLE
 		holder.count.text = "${row.count}개"
 
 		// 미분류는 실제 카테고리가 아니라서 수정/삭제 대상은 아니지만, 순서는 같이 옮길 수 있다.

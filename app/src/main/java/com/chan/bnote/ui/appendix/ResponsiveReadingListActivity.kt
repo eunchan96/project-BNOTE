@@ -34,7 +34,7 @@ class ResponsiveReadingListActivity : AppCompatActivity() {
 
 		val recyclerView = findViewById<RecyclerView>(R.id.recycler_responsive_readings)
 		recyclerView.layoutManager = LinearLayoutManager(this)
-		recyclerView.adapter = SimpleListAdapter(labels) { position ->
+		recyclerView.adapter = SimpleListAdapter(labels, showChevron = true) { position ->
 			val reading = readings[position]
 			ResponsiveReadingDetailActivity.start(this, reading.number)
 		}

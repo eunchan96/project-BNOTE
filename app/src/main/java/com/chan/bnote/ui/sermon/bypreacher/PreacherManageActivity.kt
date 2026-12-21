@@ -16,6 +16,7 @@ import com.chan.bnote.R
 import com.chan.bnote.data.BibleDatabase
 import com.chan.bnote.data.sermon.preacher.Preacher
 import com.chan.bnote.ui.common.DragReorderHelper
+import com.chan.bnote.ui.common.EmptyStateView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.launch
 
@@ -28,6 +29,7 @@ import kotlinx.coroutines.launch
 class PreacherManageActivity : AppCompatActivity() {
 
 	private lateinit var recyclerView: RecyclerView
+	private lateinit var emptyView: EmptyStateView
 	private lateinit var btnManage: TextView
 	private lateinit var btnAdd: TextView
 
@@ -59,6 +61,8 @@ class PreacherManageActivity : AppCompatActivity() {
 			renderPreacherList()
 		}
 		btnAdd.setOnClickListener { showEditDialog(null) }
+		emptyView = findViewById(R.id.empty_preachers)
+		emptyView.setOnActionClick { showEditDialog(null) }
 
 		loadPreachers()
 	}
@@ -74,6 +78,9 @@ class PreacherManageActivity : AppCompatActivity() {
 			// getAll()이 이미 sortOrder 컬럼 순서대로 준다 — 드래그로 바꾼 순서가 DB에 바로
 			// 저장되므로(아래 onDragFinished 참고) 여기서 따로 순서를 다시 합칠 필요가 없다.
 			preachers = db.preacherDao().getAll()
+
+			emptyView.visibility = if (preachers.isEmpty()) View.VISIBLE else View.GONE
+			recyclerView.visibility = if (preachers.isEmpty()) View.GONE else View.VISIBLE
 
 			if (preachers.isEmpty()) {
 				isManageMode = false

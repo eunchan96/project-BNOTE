@@ -48,7 +48,7 @@ class MemoListActivity : AppCompatActivity() {
 
 	private lateinit var tabBarContainer: LinearLayout
 	private lateinit var container: LinearLayout
-	private lateinit var emptyText: TextView
+	private lateinit var emptyText: View
 
 	private var currentTab = TAB_VERSE
 

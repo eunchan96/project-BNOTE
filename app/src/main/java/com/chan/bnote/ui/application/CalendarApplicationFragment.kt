@@ -15,6 +15,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.chan.bnote.R
 import com.chan.bnote.data.AppSettings
 import com.chan.bnote.data.BibleDatabase
+import com.chan.bnote.ui.common.SkeletonGate
 import com.chan.bnote.data.DateUtils
 import com.chan.bnote.data.application.Application
 import com.chan.bnote.ui.FabAddHandler
@@ -25,6 +26,7 @@ import com.chan.bnote.ui.sermon.SortButtonHelper
 import com.chan.bnote.ui.sermon.bycalendar.CalendarDayCell
 import com.chan.bnote.ui.sermon.bycalendar.CalendarGridAdapter
 import com.chan.bnote.ui.sermon.bycalendar.MonthYearPickerBottomSheet
+import com.chan.bnote.ui.sermon.bycalendar.yearAndMonth0
 import kotlinx.coroutines.launch
 import java.util.Calendar
 
@@ -70,8 +72,15 @@ class CalendarApplicationFragment : Fragment(), FabAddHandler, SubtabRefreshable
 		return inflater.inflate(R.layout.fragment_application_calendar, container, false)
 	}
 
+	private var skeletonGate: SkeletonGate? = null
+
+	/** 처음 불러오는 동안만 스켈레톤을 쓴다(날짜를 바꿀 때마다 목록을 비우면 오히려 깜빡인다). */
+	private var listLoadedOnce = false
+
 	override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
 		super.onViewCreated(view, savedInstanceState)
+
+		skeletonGate = SkeletonGate(view.findViewById(R.id.skeleton_applications_by_date))
 
 		monthYearText = view.findViewById(R.id.text_month_year)
 		gridRecycler = view.findViewById(R.id.recycler_calendar_grid)
@@ -84,12 +93,12 @@ class CalendarApplicationFragment : Fragment(), FabAddHandler, SubtabRefreshable
 			picker.onSelected = { year, month0 ->
 				currentYear = year
 				currentMonth0 = month0
-				loadCalendarGrid()
+				selectFirstDayOfMonth()
 			}
 			picker.show(parentFragmentManager, "month_year_picker")
 		}
 
-		view.findViewById<TextView>(R.id.btn_month_prev).setOnClickListener { goToPrevMonth() }
+		view.findViewById<View>(R.id.btn_month_prev).setOnClickListener { goToPrevMonth() }
 		view.findViewById<TextView>(R.id.btn_calendar_today).setOnClickListener {
 			val cal = Calendar.getInstance()
 			currentYear = cal.get(Calendar.YEAR)
@@ -98,7 +107,7 @@ class CalendarApplicationFragment : Fragment(), FabAddHandler, SubtabRefreshable
 			loadCalendarGrid()
 			loadApplicationsForSelectedDate()
 		}
-		view.findViewById<TextView>(R.id.btn_month_next).setOnClickListener { goToNextMonth() }
+		view.findViewById<View>(R.id.btn_month_next).setOnClickListener { goToNextMonth() }
 
 		val swipeIntercept =
 			view.findViewById<com.chan.bnote.ui.common.HorizontalSwipeInterceptLayout>(
@@ -118,7 +127,7 @@ class CalendarApplicationFragment : Fragment(), FabAddHandler, SubtabRefreshable
 		if (currentMonth0 < 0) {
 			currentMonth0 = 11; currentYear -= 1
 		}
-		loadCalendarGrid()
+		selectFirstDayOfMonth()
 	}
 
 	private fun goToNextMonth() {
@@ -126,7 +135,19 @@ class CalendarApplicationFragment : Fragment(), FabAddHandler, SubtabRefreshable
 		if (currentMonth0 > 11) {
 			currentMonth0 = 0; currentYear += 1
 		}
+		selectFirstDayOfMonth()
+	}
+
+	/**
+	 * 달을 넘기면(◀ ▶ · 좌우로 밀기 · 년월 고르기) 그 달 1일을 골라서 아래 목록도 같이 바꾼다.
+	 */
+	private fun selectFirstDayOfMonth() {
+		val cal = Calendar.getInstance()
+		cal.set(currentYear, currentMonth0, 1, 0, 0, 0)
+		cal.set(Calendar.MILLISECOND, 0)
+		selectedDate = DateUtils.normalizeToDayStart(cal.timeInMillis)
 		loadCalendarGrid()
+		loadApplicationsForSelectedDate()
 	}
 
 	override fun onFabAddClicked() {
@@ -176,6 +197,12 @@ class CalendarApplicationFragment : Fragment(), FabAddHandler, SubtabRefreshable
 			val cells = buildMonthCells(currentYear, currentMonth0, colorsByDate)
 			gridRecycler.adapter = CalendarGridAdapter(cells, selectedDate) { cell ->
 				selectedDate = cell.dateMillis
+				if (!cell.isCurrentMonth) {
+					// 앞뒤 달의 날짜를 누르면 그 달로 넘어가며 고른다.
+					val (y, m) = cell.yearAndMonth0()
+					currentYear = y
+					currentMonth0 = m
+				}
 				loadCalendarGrid()
 				loadApplicationsForSelectedDate()
 			}
@@ -255,6 +282,7 @@ class CalendarApplicationFragment : Fragment(), FabAddHandler, SubtabRefreshable
 	}
 
 	private fun loadApplicationsForSelectedDate() {
+		if (!listLoadedOnce) skeletonGate?.start()
 		lifecycleScope.launch {
 			val db = BibleDatabase.getInstance(requireContext().applicationContext)
 			// getByDate는 추가순(createdAt)으로 오므로, 카테고리순일 때만 안정 정렬로 다시 줄 세운다
@@ -299,6 +327,9 @@ class CalendarApplicationFragment : Fragment(), FabAddHandler, SubtabRefreshable
 	}
 
 	private fun renderList(applications: List<Application>) {
+		// 첫 결과가 오면 스켈레톤을 걷는다(이후 날짜를 바꿀 때는 기존 목록을 그대로 두고 바꾼다).
+		listLoadedOnce = true
+		skeletonGate?.stop()
 		val recyclerView =
 			view?.findViewById<RecyclerView>(R.id.recycler_applications_by_date) ?: return
 		val emptyText = view?.findViewById<TextView>(R.id.text_empty_application_calendar) ?: return

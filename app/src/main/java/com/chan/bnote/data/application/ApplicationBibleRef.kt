@@ -19,6 +19,30 @@ data class ApplicationBibleRef(
 	// (startVerse/endVerse는 그냥 1/마지막 절로 채워두되 화면 표시에서는 안 쓴다).
 	val isChapterOnly: Boolean = false
 ) {
+	/**
+	 * 목록용 짧은 표시(설교노트 목록과 같은 모양). 예) "창 1:1~10", "창 1:1~2:3", 장만 선택이면 "창 1~3장" · "시 23편".
+	 */
+	fun toShortLabel(): String {
+		val bookAbbr = BibleBooks.shortNameOf(startBookId)
+		if (isChapterOnly) {
+			val unit = BibleBooks.chapterUnit(startBookId)
+			return if (startChapter == endChapter) {
+				"$bookAbbr ${startChapter}${unit}"
+			} else {
+				"$bookAbbr ${startChapter}~${endChapter}${unit}"
+			}
+		}
+		return if (startChapter == endChapter) {
+			if (startVerse == endVerse) {
+				"$bookAbbr $startChapter:$startVerse"
+			} else {
+				"$bookAbbr $startChapter:$startVerse~$endVerse"
+			}
+		} else {
+			"$bookAbbr $startChapter:$startVerse~$endChapter:$endVerse"
+		}
+	}
+
 	fun toDisplayLabel(): String {
 		val bookName = BibleBooks.nameOf(startBookId)
 		val unit = BibleBooks.chapterUnit(startBookId)

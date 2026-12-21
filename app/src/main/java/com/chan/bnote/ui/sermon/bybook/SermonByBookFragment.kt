@@ -1,5 +1,6 @@
 package com.chan.bnote.ui.sermon.bybook
 
+import com.chan.bnote.ui.common.SkeletonGate
 import android.app.Activity
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -68,8 +69,15 @@ class SermonByBookFragment : Fragment(), SermonSortableFragment, FabAddHandler {
 		return inflater.inflate(R.layout.fragment_sermon_by_book, container, false)
 	}
 
+	private var skeletonGate: SkeletonGate? = null
+
+	/** 처음 불러오는 동안만 스켈레톤을 쓴다(다시 불러올 때 목록을 비우면 오히려 깜빡인다). */
+	private var listLoadedOnce = false
+
 	override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
 		super.onViewCreated(view, savedInstanceState)
+
+		skeletonGate = SkeletonGate(view.findViewById(R.id.skeleton_sermons_by_chapter))
 
 		bookTitleText = view.findViewById(R.id.text_current_book)
 		chapterGridRecycler = view.findViewById(R.id.recycler_chapter_grid)
@@ -88,8 +96,8 @@ class SermonByBookFragment : Fragment(), SermonSortableFragment, FabAddHandler {
 			picker.show(parentFragmentManager, "book_only_picker")
 		}
 
-		view.findViewById<TextView>(R.id.btn_book_prev).setOnClickListener { goToPrevBook() }
-		view.findViewById<TextView>(R.id.btn_book_next).setOnClickListener { goToNextBook() }
+		view.findViewById<View>(R.id.btn_book_prev).setOnClickListener { goToPrevBook() }
+		view.findViewById<View>(R.id.btn_book_next).setOnClickListener { goToNextBook() }
 
 		val swipeIntercept =
 			view.findViewById<com.chan.bnote.ui.common.HorizontalSwipeInterceptLayout>(
@@ -184,6 +192,7 @@ class SermonByBookFragment : Fragment(), SermonSortableFragment, FabAddHandler {
 	}
 
 	private fun loadSermonsForSelectedChapter() {
+		if (!listLoadedOnce) skeletonGate?.start()
 		lifecycleScope.launch {
 			val db = BibleDatabase.getInstance(requireContext().applicationContext)
 			val sermons = db.sermonDao().getByBookChapter(currentBookId, selectedChapter)
@@ -216,6 +225,9 @@ class SermonByBookFragment : Fragment(), SermonSortableFragment, FabAddHandler {
 	}
 
 	private fun renderList(sermons: List<Sermon>) {
+		// 첫 결과가 오면 스켈레톤을 걷는다.
+		listLoadedOnce = true
+		skeletonGate?.stop()
 		val recyclerView =
 			view?.findViewById<RecyclerView>(R.id.recycler_sermons_by_chapter) ?: return
 		val emptyText = view?.findViewById<TextView>(R.id.text_empty_by_chapter) ?: return

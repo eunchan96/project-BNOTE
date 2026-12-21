@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 마이페이지 메뉴 카드를 한 줄에 다 놓을지. 기본(좁은 화면)은 3칸 + 2칸의 두 줄, 폭 520dp 이상은 한 줄(values-w520dp). -->
+    <bool name="mypage_menu_single_row">false</bool>
+</resources>

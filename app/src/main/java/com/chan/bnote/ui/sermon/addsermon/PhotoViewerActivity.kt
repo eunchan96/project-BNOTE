@@ -20,7 +20,7 @@ import com.chan.bnote.R
 /** 사진을 전체화면으로 보여준다. 여러 장이면(설교 상세에서 진입) 좌우로 스와이프해서 다음/이전
  * 사진으로 넘길 수 있고, 위쪽에 "2 / 5"처럼 몇 번째인지 보여준다. 사진 한 장만 볼 때(기존 호출부
  * 호환용)도 그대로 동작한다. 사진을 한 번 탭하면 뒤로가기 버튼·카운터가 숨고, 다시 탭하면 나타난다. */
-class PhotoViewerActivity : AppCompatActivity() {
+class PhotoViewerActivity : AppCompatActivity(), com.chan.bnote.ui.common.FullWidthScreen {
 
 	companion object {
 		private const val EXTRA_PATHS = "extra_photo_paths"

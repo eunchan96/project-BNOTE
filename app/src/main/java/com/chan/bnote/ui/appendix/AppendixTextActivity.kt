@@ -16,7 +16,6 @@ import com.chan.bnote.R
 import com.chan.bnote.data.appendix.AppendixLoader
 import com.chan.bnote.data.appendix.TextVersion
 import com.chan.bnote.data.appendix.VersionedTextContent
-import com.chan.bnote.ui.common.ListRows
 
 enum class AppendixTextType {
 	LORDS_PRAYER,
@@ -75,13 +74,14 @@ class AppendixTextActivity : AppCompatActivity() {
 		content.versions.forEachIndexed { index, version ->
 			val tab = TextView(this).apply {
 				text = version.label
-				textSize = 14f
+				textSize = 15f
 				gravity = Gravity.CENTER
 				setPadding(dp(14), dp(12), dp(14), dp(12))
 				layoutParams = LinearLayout.LayoutParams(
 					0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f
 				)
-				background = ListRows.rippleBackground(this@AppendixTextActivity)
+				// 고른 탭 아래에 밑줄이 그려진다(설교 · 적용 탭과 같은 bg_subtab).
+				setBackgroundResource(R.drawable.bg_subtab)
 				isClickable = true
 				isFocusable = true
 				setOnClickListener {
@@ -98,11 +98,12 @@ class AppendixTextActivity : AppCompatActivity() {
 	private fun updateTabStyles() {
 		for (i in 0 until tabContainer.childCount) {
 			val tab = tabContainer.getChildAt(i) as TextView
+			tab.isSelected = i == selectedIndex
 			if (i == selectedIndex) {
 				tab.setTextColor(ContextCompat.getColor(this, R.color.brown_text))
 				tab.setTypeface(null, android.graphics.Typeface.BOLD)
 			} else {
-				tab.setTextColor(ContextCompat.getColor(this, R.color.bottom_nav_unselected))
+				tab.setTextColor(ContextCompat.getColor(this, R.color.text_secondary))
 				tab.setTypeface(null, android.graphics.Typeface.NORMAL)
 			}
 		}

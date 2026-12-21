@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
+import android.view.View
 import android.widget.EditText
 import android.widget.ImageView
 import android.widget.NumberPicker
@@ -104,7 +105,7 @@ class VerseOfYearEditActivity : AppCompatActivity() {
 		selectedYear = if (isEditMode) editingYear else Calendar.getInstance().get(Calendar.YEAR)
 		originalYear = selectedYear
 		btnPickYear.text = "${selectedYear}년"
-		btnPickYear.setOnClickListener { showYearPicker() }
+		findViewById<View>(R.id.row_pick_year).setOnClickListener { showYearPicker() }
 
 		findViewById<TextView>(R.id.btn_add_bible_ref).setOnClickListener { openBibleRefPicker(null) }
 

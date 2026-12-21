@@ -17,6 +17,12 @@ data class CalendarDayCell(
 	val colors: List<String>
 )
 
+/** 앞뒤 달 날짜 칸을 눌렀을 때 그 달로 넘어가기 위한 (연도, 0부터 시작하는 달). */
+fun CalendarDayCell.yearAndMonth0(): Pair<Int, Int> {
+	val cal = java.util.Calendar.getInstance().apply { timeInMillis = dateMillis }
+	return cal.get(java.util.Calendar.YEAR) to cal.get(java.util.Calendar.MONTH)
+}
+
 class CalendarGridAdapter(
 	private val days: List<CalendarDayCell>,
 	private val selectedDate: Long,
@@ -42,28 +48,22 @@ class CalendarGridAdapter(
 		val isSelected = cell.dateMillis == selectedDate
 
 		val context = holder.itemView.context
+		// 오늘은 날짜 글자에 옅은 갈색 둥근 사각형 + 굵게, 고른 날은 숫자를 굵게 하고 칸 전체를 옅은 갈색으로
+		// 칠한다(웹 앱과 같다). 앞뒤 달 날짜는 흐린 글자색이다.
 		holder.dayNumber.setTextColor(
-			when {
-				!cell.isCurrentMonth -> androidx.core.content.ContextCompat.getColor(
-					context,
-					R.color.text_hint
-				)
-
-				cell.isToday -> Color.parseColor("#1E88E5")
-				isSelected -> androidx.core.content.ContextCompat.getColor(
-					context,
-					R.color.brown_text
-				)
-
-				else -> androidx.core.content.ContextCompat.getColor(context, R.color.text_primary)
-			}
+			androidx.core.content.ContextCompat.getColor(
+				context,
+				if (!cell.isToday && !cell.isCurrentMonth) R.color.text_hint else R.color.text_primary
+			)
 		)
 		holder.dayNumber.setTypeface(
 			null,
-			if (isSelected) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL
+			if (isSelected || cell.isToday) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL
 		)
-		holder.dayNumber.background = null
-		holder.dayNumber.setPadding(0, 0, 0, 0)
+		holder.dayNumber.setBackgroundResource(if (cell.isToday) R.drawable.bg_calendar_today else 0)
+		holder.itemView.setBackgroundResource(
+			if (isSelected) R.drawable.bg_calendar_cell_selected else R.drawable.bg_calendar_cell
+		)
 
 		holder.barsContainer.removeAllViews()
 		val density = holder.itemView.resources.displayMetrics.density

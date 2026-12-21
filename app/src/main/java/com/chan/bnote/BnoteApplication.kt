@@ -22,6 +22,8 @@ class BnoteApplication : Application() {
 			else AppCompatDelegate.MODE_NIGHT_NO
 		)
 		refreshWidgetsWhenAppGoesBackground()
+		// 태블릿 같은 넓은 화면에서 내용 폭을 제한해 가운데에 둔다.
+		com.chan.bnote.ui.common.MaxContentWidth.install(this)
 		// 하루 한 번 백그라운드에서 새 버전을 확인해 알림을 보낸다(이미 예약돼 있으면 그대로 둔다).
 		com.chan.bnote.data.update.UpdateCheckWorker.schedule(this)
 		// 알림 채널은 만들어져야 핸드폰 설정의 알림 목록에 보인다. 알림을 아직 한 번도 안 보냈어도

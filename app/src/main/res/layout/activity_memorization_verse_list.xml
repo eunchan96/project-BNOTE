@@ -60,7 +60,7 @@
                 android:clickable="true"
                 android:focusable="true" />
 
-            <TextView
+            <com.chan.bnote.ui.common.TopIconTextView
                 android:id="@+id/btn_add_group"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -72,7 +72,7 @@
                 android:clickable="true"
                 android:focusable="true" />
 
-            <TextView
+            <com.chan.bnote.ui.common.TopIconTextView
                 android:id="@+id/btn_manage_groups"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -84,14 +84,14 @@
                 android:focusable="true" />
         </LinearLayout>
 
-        <TextView
+        <com.chan.bnote.ui.common.EmptyStateView
             android:id="@+id/text_group_list_empty"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:padding="32dp"
-            android:gravity="center"
-            android:text="그룹이 없어요. 그룹 관리에서 추가해보세요"
-            android:textColor="@color/text_hint"
+            app:emptyIcon="@drawable/ic_book"
+            app:emptyTitle="암송 그룹이 없어요"
+            app:emptyHint="그룹을 만들고 외우고 싶은 구절을 담아 보세요."
+            app:emptyAction="새 그룹 만들기"
             android:visibility="gone" />
 
         <androidx.recyclerview.widget.RecyclerView
@@ -156,7 +156,7 @@
                 android:clickable="true"
                 android:focusable="true" />
 
-            <TextView
+            <com.chan.bnote.ui.common.TopIconTextView
                 android:id="@+id/btn_add_verse"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -168,14 +168,14 @@
                 android:focusable="true" />
         </LinearLayout>
 
-        <TextView
+        <com.chan.bnote.ui.common.EmptyStateView
             android:id="@+id/text_detail_empty"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:padding="32dp"
-            android:gravity="center"
-            android:text="이 그룹엔 암송 구절이 없어요"
-            android:textColor="@color/text_hint"
+            app:emptyIcon="@drawable/ic_book"
+            app:emptyTitle="암송 구절이 없어요"
+            app:emptyHint="여기서 바로 고르거나, 성경 본문 툴바의 암송으로 담을 수 있어요."
+            app:emptyAction="구절 추가"
             android:visibility="gone" />
 
         <androidx.recyclerview.widget.RecyclerView

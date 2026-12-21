@@ -158,12 +158,18 @@ class SettingsActivity : AppCompatActivity() {
 
 		val switchDarkMode = findViewById<Switch>(R.id.switch_dark_mode).apply {
 			isChecked = AppSettings.isDarkMode(this@SettingsActivity)
+			// 앱 전체(백스택의 다른 액티비티 포함)에 반영되도록 여기서 직접 적용한다. 적용하면 화면이 다시
+			// 만들어져서, 스위치가 움직이는 동안(약 0.25초) 기다렸다가 적용해야 부드럽게 끝까지 움직이는
+			// 모습이 보인다.
+			val applyNightMode = Runnable {
+				AppCompatDelegate.setDefaultNightMode(
+					if (isChecked) AppCompatDelegate.MODE_NIGHT_YES else AppCompatDelegate.MODE_NIGHT_NO
+				)
+			}
 			setOnCheckedChangeListener { _, checked ->
 				AppSettings.setDarkMode(this@SettingsActivity, checked)
-				// 앱 전체(백스택의 다른 액티비티 포함)에 즉시 반영되도록 여기서 직접 적용한다.
-				AppCompatDelegate.setDefaultNightMode(
-					if (checked) AppCompatDelegate.MODE_NIGHT_YES else AppCompatDelegate.MODE_NIGHT_NO
-				)
+				removeCallbacks(applyNightMode)
+				postDelayed(applyNightMode, 280L)
 			}
 		}
 		findViewById<View>(R.id.row_dark_mode_toggle).setOnClickListener {
@@ -222,6 +228,17 @@ class SettingsActivity : AppCompatActivity() {
 			switchReadingCheckPosition.isChecked = !switchReadingCheckPosition.isChecked
 		}
 
+		val switchAutoScrollFloating =
+			findViewById<Switch>(R.id.switch_auto_scroll_floating).apply {
+				isChecked = AppSettings.isAutoScrollFloatingMode(this@SettingsActivity)
+				setOnCheckedChangeListener { _, checked ->
+					AppSettings.setAutoScrollFloatingMode(this@SettingsActivity, checked)
+				}
+			}
+		findViewById<View>(R.id.row_auto_scroll_floating_toggle).setOnClickListener {
+			switchAutoScrollFloating.isChecked = !switchAutoScrollFloating.isChecked
+		}
+
 		val switchCopySecondary = findViewById<Switch>(R.id.switch_copy_secondary).apply {
 			isChecked = AppSettings.isCopyIncludeSecondary(this@SettingsActivity)
 			setOnCheckedChangeListener { _, checked ->
@@ -232,7 +249,7 @@ class SettingsActivity : AppCompatActivity() {
 			switchCopySecondary.isChecked = !switchCopySecondary.isChecked
 		}
 
-		findViewById<TextView>(R.id.btn_copy_reference_style).setOnClickListener {
+		findViewById<View>(R.id.btn_copy_reference_style).setOnClickListener {
 			com.chan.bnote.ui.bible.CopyFormatPickerBottomSheet()
 				.show(supportFragmentManager, "copy_format_picker")
 		}
@@ -247,10 +264,10 @@ class SettingsActivity : AppCompatActivity() {
 
 		setupAutoBackupUi()
 
-		findViewById<TextView>(R.id.menu_user_guide).setOnClickListener {
+		findViewById<View>(R.id.menu_user_guide).setOnClickListener {
 			startActivity(Intent(this, UserGuideActivity::class.java))
 		}
-		findViewById<TextView>(R.id.menu_app_info).setOnClickListener {
+		findViewById<View>(R.id.menu_app_info).setOnClickListener {
 			startActivity(Intent(this, AppInfoActivity::class.java))
 		}
 
@@ -275,8 +292,7 @@ class SettingsActivity : AppCompatActivity() {
 		fun updateIntervalLabel() {
 			val days = AppSettings.getAutoBackupIntervalDays(this)
 			val label = autoBackupIntervalOptions.firstOrNull { it.first == days }?.second ?: "1개월"
-			// 매일 말씀 알림·통독 리마인더의 시간 버튼("오전 8:00 ▾")과 같은 형식으로 통일.
-			btnInterval.text = "$label ▾"
+			btnInterval.text = label
 		}
 
 		fun refreshFolderRowVisibility(enabled: Boolean) {
@@ -492,12 +508,12 @@ class SettingsActivity : AppCompatActivity() {
 
 	private fun updateDailyVerseTimeLabel() {
 		val (h, m) = AppSettings.getDailyVerseNotiTime(this)
-		btnDailyVerseTime.text = "${formatTime(h, m)} ▾"
+		btnDailyVerseTime.text = formatTime(h, m)
 	}
 
 	private fun updateReadingReminderTimeLabel() {
 		val (h, m) = AppSettings.getReadingReminderTime(this)
-		btnReadingReminderTime.text = "${formatTime(h, m)} ▾"
+		btnReadingReminderTime.text = formatTime(h, m)
 	}
 
 	private fun formatTime(hour: Int, minute: Int): String {

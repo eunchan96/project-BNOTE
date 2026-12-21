@@ -94,6 +94,7 @@ class MemorizationVerseDetailActivity : AppCompatActivity() {
 			.setPositiveButton("삭제") { _, _ ->
 				lifecycleScope.launch {
 					val db = BibleDatabase.getInstance(applicationContext)
+					db.verseMemorizationProgressDao().deleteByVerseId(item.id)
 					db.memorizationVerseDao().delete(item)
 					finish()
 				}

@@ -15,6 +15,7 @@ import android.widget.TextView
 import androidx.lifecycle.LifecycleCoroutineScope
 import com.chan.bnote.data.BibleDatabase
 import com.chan.bnote.data.bible.BibleBooks
+import com.chan.bnote.data.bible.BibleVerse
 import com.chan.bnote.data.sermon.CitationMatch
 import com.chan.bnote.data.sermon.CitationParser
 import kotlinx.coroutines.Job
@@ -124,10 +125,13 @@ object CitationBubbleHelper {
 			val sortedVerses = allVerses.filter { it.verse in matchedVerses }.sortedBy { it.verse }
 			// 절이 하나뿐이면 굳이 번호를 안 붙이고, 여러 절이면 줄바꿈만으로는 구분이 잘 안 되니
 			// 각 줄 앞에 [절번호]를 붙여서 어느 절인지 바로 알 수 있게 한다.
+			// 절 중간에 소제목이 끼는 절(창 35:22 등)은 소제목 뒤 본문(text2)까지 이어서 보여준다.
+			fun BibleVerse.fullText(): String =
+				if (!text2.isNullOrBlank()) "$text $text2" else text
 			val bodyText = if (sortedVerses.size > 1) {
-				sortedVerses.joinToString("\n") { "[${it.verse}] ${it.text}" }
+				sortedVerses.joinToString("\n") { "[${it.verse}] ${it.fullText()}" }
 			} else {
-				sortedVerses.joinToString("\n") { it.text }
+				sortedVerses.joinToString("\n") { it.fullText() }
 			}
 
 			"$bookName ${group.chapter}${BibleBooks.chapterUnit(citation.bookId)} ${versesLabel}절\n$bodyText"
@@ -146,17 +150,26 @@ object CitationBubbleHelper {
 		val screenWidth = context.resources.displayMetrics.widthPixels
 
 		val popupWidth = (screenWidth * 0.9f).toInt()
-		val sideMargin = (screenWidth - popupWidth) / 2 // 화면 중앙 배치 시 좌우 여백 (자동으로 10%씩)
 
 		val loc = IntArray(2)
 		anchor.getLocationOnScreen(loc)
 
-		// 화면 정중앙에 고정 배치
-		val actualX = sideMargin.toFloat()
-
-		// 꼬리가 가리켜야 할 실제 지점(인용구 중앙)이 말풍선 내에서 몇 % 위치인지 계산
+		// 꼬리가 가리켜야 할 실제 지점(인용구 중앙)의 화면 x 좌표.
 		val citationScreenX = loc[0] + localCenterX
-		val tailRatio = ((citationScreenX - actualX) / popupWidth).coerceIn(0.08f, 0.92f)
+
+		// 평소에는 화면 가운데에 두고, 가리키는 글자가 화면 끝에 가까워 꼬리가 닿지 않으면 말풍선을 그쪽으로 옮긴다.
+		// 꼬리는 말풍선 둥근 모서리(12dp)에 걸치지 않게 양끝에서 19dp(모서리 12 + 꼬리 절반 7) 안쪽까지만 갈 수 있고, 말풍선은 화면 가장자리에서
+		// 4dp 이상 띄운다(웹 앱 placeBubble과 같은 계산).
+		val tailInset = 19 * density
+		val edge = 4 * density
+		val centered = (screenWidth - popupWidth) / 2f
+		val reachable = minOf(
+			citationScreenX - tailInset,
+			maxOf(citationScreenX + tailInset - popupWidth, centered)
+		)
+		val actualX = minOf(screenWidth - popupWidth - edge, maxOf(edge, reachable))
+		val tailPx = minOf(popupWidth - tailInset, maxOf(tailInset, citationScreenX - actualX))
+		val tailRatio = tailPx / popupWidth
 
 		val bubbleText = TextView(context).apply {
 			setText(text)

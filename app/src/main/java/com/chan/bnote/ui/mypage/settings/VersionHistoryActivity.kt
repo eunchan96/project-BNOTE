@@ -11,6 +11,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.chan.bnote.R
+import com.chan.bnote.ui.common.ExpandCollapse
 import com.chan.bnote.ui.common.ListRows
 import com.chan.bnote.ui.common.ListText
 
@@ -34,32 +35,27 @@ class VersionHistoryActivity : AppCompatActivity() {
 		val reversed = VersionHistory.entries.reversed()
 		for ((index, entry) in reversed.withIndex()) {
 			// 최신 버전(맨 위)만 기본으로 펼쳐두고, 나머지는 접어둔다.
-			addEntry(container, entry, addTopDivider = index != 0, initiallyExpanded = index == 0)
+			addEntry(container, entry, isNotFirst = index != 0, initiallyExpanded = index == 0)
 		}
 	}
 
 	private fun addEntry(
 		container: LinearLayout,
 		entry: VersionHistory.Entry,
-		addTopDivider: Boolean,
+		isNotFirst: Boolean,
 		initiallyExpanded: Boolean
 	) {
-		if (addTopDivider) {
-			val divider = android.view.View(this).apply {
-				layoutParams =
-					LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(1))
-				setBackgroundColor(
-					ContextCompat.getColor(
-						this@VersionHistoryActivity,
-						R.color.divider_light
-					)
-				)
-			}
-			container.addView(divider)
-		}
-
+		// 버전마다 둥근 카드로 묶는다(PWA와 같은 모양). 첫 카드만 위 여백을 더 준다.
 		val block = LinearLayout(this).apply {
 			orientation = LinearLayout.VERTICAL
+			background = ContextCompat.getDrawable(this@VersionHistoryActivity, R.drawable.bg_settings_card)
+			clipToOutline = true
+			layoutParams = LinearLayout.LayoutParams(
+				LinearLayout.LayoutParams.MATCH_PARENT,
+				LinearLayout.LayoutParams.WRAP_CONTENT
+			).apply {
+				setMargins(dp(16), if (isNotFirst) dp(12) else dp(16), dp(16), 0)
+			}
 		}
 
 		var isExpanded = initiallyExpanded
@@ -116,9 +112,8 @@ class VersionHistoryActivity : AppCompatActivity() {
 
 		header.setOnClickListener {
 			isExpanded = !isExpanded
-			changesContainer.visibility =
-				if (isExpanded) android.view.View.VISIBLE else android.view.View.GONE
-			arrowView.animate().rotation(if (isExpanded) 180f else 0f).setDuration(150).start()
+			ExpandCollapse.set(changesContainer, isExpanded)
+			arrowView.animate().rotation(if (isExpanded) 180f else 0f).setDuration(200).start()
 		}
 
 		block.addView(header)

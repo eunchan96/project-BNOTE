@@ -133,6 +133,13 @@ class BibleFragment : Fragment(), TopBarActionHandler {
 	private var isChapterRead = false
 	private var isAutoScrollEnabled = false
 	private var isAutoScrolling = false
+
+	/** 자동 스크롤 버튼을 상단바 아이콘 대신 오른쪽 아래 플로팅 버튼으로 보여줄지(설정). */
+	private var isAutoScrollFloating = false
+	private lateinit var autoScrollFab: android.widget.ImageView
+	private var autoScrollFabShowsPause = false
+	private val autoScrollFabLayoutListener =
+		android.view.ViewTreeObserver.OnGlobalLayoutListener { updateAutoScrollFab() }
 	private var hasSermonForChapter = false
 
 	/** 지금 장에 해당하는 성경 본문 오류 공지(없으면 null). 있으면 상단바에 경고 아이콘을 띄운다. */
@@ -289,6 +296,7 @@ class BibleFragment : Fragment(), TopBarActionHandler {
 		currentRedLetterEnabled = AppSettings.isRedLetterEnabled(requireContext())
 		isReadingPlanEnabled = AppSettings.isReadingPlanEnabled(requireContext())
 		isAutoScrollEnabled = AppSettings.isAutoScrollEnabled(requireContext())
+		isAutoScrollFloating = AppSettings.isAutoScrollFloatingMode(requireContext())
 		scrollSpeed = AppSettings.getScrollSpeed(requireContext())
 
 		viewPager = view.findViewById(R.id.view_pager_bible)
@@ -322,6 +330,12 @@ class BibleFragment : Fragment(), TopBarActionHandler {
 		)
 		setupAudioToolbar(view)
 		audioController?.refreshAvailability()
+
+		// 자동 스크롤 플로팅 버튼. 하단 툴바가 뜨고 닫힐 때마다 레이아웃이 다시 잡히므로, 그때 위치를 맞춘다.
+		autoScrollFab = view.findViewById(R.id.btn_auto_scroll_floating)
+		autoScrollFab.setOnClickListener { onAutoScrollButtonClicked() }
+		view.viewTreeObserver.addOnGlobalLayoutListener(autoScrollFabLayoutListener)
+		updateAutoScrollFab()
 
 		lifecycleScope.launch {
 			val db = BibleDatabase.getInstance(requireContext().applicationContext)
@@ -390,7 +404,7 @@ class BibleFragment : Fragment(), TopBarActionHandler {
 			requireContext()
 		),
 		isChapterRead = isChapterRead,
-		showAutoScrollButton = isAutoScrollEnabled,
+		showAutoScrollButton = isAutoScrollEnabled && !isAutoScrollFloating,
 		isAutoScrolling = isAutoScrolling,
 		showSermonIcon = hasSermonForChapter,
 		showErrataIcon = errataNotice != null
@@ -940,6 +954,13 @@ class BibleFragment : Fragment(), TopBarActionHandler {
 			}
 		}
 		scrollSpeed = AppSettings.getScrollSpeed(requireContext())
+		// 설정에서 자동 스크롤 버튼 표시 방식(상단바 / 플로팅)을 바꾸고 돌아왔을 수 있다.
+		val newAutoScrollFloating = AppSettings.isAutoScrollFloatingMode(requireContext())
+		if (newAutoScrollFloating != isAutoScrollFloating) {
+			isAutoScrollFloating = newAutoScrollFloating
+			notifyTopBarChanged()
+		}
+		updateAutoScrollFab()
 		updateReadingCheckBottomButton()
 		if (::viewPager.isInitialized) {
 			viewPager.isUserInputEnabled = AppSettings.isChapterSwipeEnabled(requireContext())
@@ -1075,6 +1096,8 @@ class BibleFragment : Fragment(), TopBarActionHandler {
 		super.onDestroyView()
 		stopAutoScroll() // 화면 벗어나면 반드시 정지 (메모리 누수 방지)
 		autoScrollHandler.removeCallbacks(audioProgressRunnable)
+		view?.viewTreeObserver?.takeIf { it.isAlive }
+			?.removeOnGlobalLayoutListener(autoScrollFabLayoutListener)
 		audioController?.release()
 		audioController = null
 	}
@@ -1322,7 +1345,28 @@ class BibleFragment : Fragment(), TopBarActionHandler {
 	private fun formatAudioSpeed(speed: Float): String =
 		String.format(java.util.Locale.US, "%.1fx", speed)
 
+	/** 플로팅 모드일 때만 오른쪽 아래에 작은 버튼을 보여준다. 선택 · 하이라이트 · 재생 툴바가 떠 있으면
+	 * 그 위로 올려서 겹치지 않게 한다. */
+	private fun updateAutoScrollFab() {
+		if (!::autoScrollFab.isInitialized) return
+		val show = isAutoScrollEnabled && isAutoScrollFloating
+		autoScrollFab.visibility = if (show) View.VISIBLE else View.GONE
+		if (!show) return
+
+		// 레이아웃이 잡힐 때마다 불리므로, 아이콘은 바뀔 때만 지정한다(지정하면 다시 레이아웃이 잡혀서 끝없이 반복된다).
+		if (autoScrollFabShowsPause != isAutoScrolling) {
+			autoScrollFabShowsPause = isAutoScrolling
+			autoScrollFab.setImageResource(if (isAutoScrolling) R.drawable.ic_pause else R.drawable.ic_play)
+		}
+		val toolbarVisible = selectionToolbar.visibility == View.VISIBLE ||
+				highlightColorToolbar.visibility == View.VISIBLE ||
+				audioToolbar.visibility == View.VISIBLE
+		autoScrollFab.translationY =
+			if (toolbarVisible) -(64 * resources.displayMetrics.density) else 0f
+	}
+
 	private fun notifyTopBarChanged() {
+		updateAutoScrollFab()
 		if (isHidden) return // 숨겨진(다른 탭이 보이는) 상태에서는 상단바를 건드리면 안 된다
 		(activity as? TopBarConfigListener)?.onTopBarConfigChanged(getTopBarConfig())
 	}

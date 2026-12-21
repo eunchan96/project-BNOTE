@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 설정 화면 구역 카드(PWA의 둥근 카드). 안의 줄 눌림 효과가 모서리를 넘지 않도록 레이아웃에서 clipToOutline을 켠다. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="@color/input_background" />
+    <corners android:radius="16dp" />
+</shape>

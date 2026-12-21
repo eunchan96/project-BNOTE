@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 안내 목록 줄 왼쪽의 아이콘 칸(PWA의 갈색 둥근 사각형). 안에 흰색 아이콘을 둔다. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="@color/brown_primary" />
+    <corners android:radius="8dp" />
+</shape>

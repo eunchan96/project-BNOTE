@@ -68,7 +68,7 @@
             android:focusable="true"
             android:visibility="gone" />
 
-        <TextView
+        <com.chan.bnote.ui.common.TopIconTextView
             android:id="@+id/btn_notice_manage"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -118,14 +118,12 @@
                 android:layout_width="match_parent"
                 android:layout_height="match_parent" />
 
-            <TextView
+            <com.chan.bnote.ui.common.EmptyStateView
                 android:id="@+id/text_notice_empty"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:padding="32dp"
-                android:gravity="center"
-                android:text="알림이 없어요"
-                android:textColor="@color/text_hint"
+                app:emptyIcon="@drawable/ic_notifications"
+                app:emptyTitle="알림이 없어요"
                 android:visibility="gone" />
         </FrameLayout>
     </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>

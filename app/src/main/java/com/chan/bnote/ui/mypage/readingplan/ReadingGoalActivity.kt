@@ -195,7 +195,7 @@ class ReadingGoalActivity : AppCompatActivity() {
 				val nameView = TextView(this).apply {
 					text = BibleBooks.gridDisplayName(bookId)
 					textSize = 13f
-					maxLines = 3
+					BookGrid.fitName(this)
 					gravity = Gravity.CENTER
 				}
 				val countView = TextView(this).apply {

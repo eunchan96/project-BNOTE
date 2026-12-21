@@ -130,7 +130,7 @@ class BookChapterPickerBottomSheet(
 					text = BibleBooks.gridDisplayName(bookId)
 					gravity = Gravity.CENTER
 					textSize = 13f
-					maxLines = 3
+					BookGrid.fitName(this)
 					setPadding(dp(4), dp(16), dp(4), dp(16))
 					background = androidx.core.content.ContextCompat.getDrawable(
 						requireContext(),

@@ -5,10 +5,22 @@
     android:layout_height="wrap_content"
     android:orientation="horizontal"
     android:gravity="center_vertical"
-    android:padding="18dp"
+    android:minHeight="54dp"
+    android:paddingStart="16dp"
+    android:paddingEnd="16dp"
     android:background="?attr/selectableItemBackground"
     android:clickable="true"
     android:focusable="true">
+
+    <ImageView
+        android:id="@+id/img_category_icon"
+        android:layout_width="32dp"
+        android:layout_height="32dp"
+        android:layout_marginEnd="12dp"
+        android:padding="7dp"
+        android:tint="@android:color/white"
+        android:background="@drawable/bg_row_icon"
+        android:importantForAccessibility="no" />
 
     <TextView
         android:id="@+id/text_category_name"

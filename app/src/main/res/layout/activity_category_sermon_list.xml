@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/category_sermon_list_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -8,18 +9,24 @@
 
     <include layout="@layout/include_activity_top_bar" />
 
-    <TextView
+    <com.chan.bnote.ui.common.EmptyStateView
         android:id="@+id/text_empty_category_sermons"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:padding="24dp"
-        android:gravity="center"
-        android:text="등록된 설교가 없어요"
-        android:textColor="@color/text_hint"
+        app:emptyIcon="@drawable/ic_mic"
+        app:emptyTitle="등록된 설교가 없어요"
+        app:emptyHint="설교를 기록할 때 이 항목을 고르면 여기에 모여요."
         android:visibility="gone" />
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/recycler_category_sermons"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="gone" />
+
+    <!-- 처음 불러오는 동안 보이는 회색 자리표시(120ms 넘게 걸릴 때만 보임) -->
+    <com.chan.bnote.ui.common.SkeletonListView
+        android:id="@+id/skeleton_category_sermons"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:visibility="gone" />

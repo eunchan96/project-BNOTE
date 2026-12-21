@@ -3,4 +3,10 @@
     <declare-styleable name="MaxHeightScrollView">
         <attr name="maxHeight" format="dimension" />
     </declare-styleable>
+    <declare-styleable name="EmptyStateView">
+        <attr name="emptyIcon" format="reference" />
+        <attr name="emptyTitle" format="string" />
+        <attr name="emptyHint" format="string" />
+        <attr name="emptyAction" format="string" />
+    </declare-styleable>
 </resources>

@@ -14,12 +14,13 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:padding="14dp"
+            android:paddingTop="12dp"
+            android:paddingBottom="12dp"
+            android:textSize="15sp"
             android:gravity="center"
             android:text="설교노트"
-            android:textStyle="bold"
             android:textColor="@color/brown_text"
-            android:background="?attr/selectableItemBackground"
+            android:background="@drawable/bg_subtab"
             android:clickable="true"
             android:focusable="true" />
 
@@ -28,12 +29,13 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:padding="14dp"
+            android:paddingTop="12dp"
+            android:paddingBottom="12dp"
+            android:textSize="15sp"
             android:gravity="center"
             android:text="적용노트"
-            android:textStyle="bold"
-            android:textColor="@color/bottom_nav_unselected"
-            android:background="?attr/selectableItemBackground"
+            android:textColor="@color/text_secondary"
+            android:background="@drawable/bg_subtab"
             android:clickable="true"
             android:focusable="true" />
     </LinearLayout>
@@ -42,6 +44,14 @@
         android:layout_width="match_parent"
         android:layout_height="1dp"
         android:background="@color/divider_light" />
+
+    <!-- 저장하지 않고 나간 설교 노트(초안)가 있으면 알려 준다. 설교노트 서브탭에서만 보인다. -->
+    <LinearLayout
+        android:id="@+id/container_draft_notice"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:visibility="gone" />
 
     <FrameLayout
         android:layout_width="match_parent"

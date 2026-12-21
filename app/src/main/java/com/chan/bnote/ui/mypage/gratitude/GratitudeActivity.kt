@@ -18,10 +18,13 @@ import com.chan.bnote.R
 import com.chan.bnote.data.BibleDatabase
 import com.chan.bnote.data.DateUtils
 import com.chan.bnote.data.mypage.gratitude.GratitudeNote
+import com.chan.bnote.ui.common.DraftNotice
 import com.chan.bnote.ui.common.HorizontalSwipeInterceptLayout
+import com.chan.bnote.ui.common.SkeletonGate
 import com.chan.bnote.ui.sermon.bycalendar.CalendarDayCell
 import com.chan.bnote.ui.sermon.bycalendar.CalendarGridAdapter
 import com.chan.bnote.ui.sermon.bycalendar.MonthYearPickerBottomSheet
+import com.chan.bnote.ui.sermon.bycalendar.yearAndMonth0
 import kotlinx.coroutines.launch
 import java.util.Calendar
 
@@ -44,6 +47,10 @@ class GratitudeActivity : AppCompatActivity() {
 
 	private lateinit var monthYearText: TextView
 	private lateinit var gridRecycler: RecyclerView
+	private var skeletonGate: SkeletonGate? = null
+
+	/** 처음 불러오는 동안만 스켈레톤을 쓴다(날짜를 바꿀 때마다 목록을 비우면 오히려 깜빡인다). */
+	private var listLoadedOnce = false
 
 	private val addLauncher = registerForActivityResult(
 		ActivityResultContracts.StartActivityForResult()
@@ -63,6 +70,16 @@ class GratitudeActivity : AppCompatActivity() {
 		}
 	}
 
+	/** 검색 화면에서 노트를 고치거나 지우고 돌아오면 달력 점과 목록을 다시 불러온다. */
+	private val searchLauncher = registerForActivityResult(
+		ActivityResultContracts.StartActivityForResult()
+	) { result ->
+		if (result.resultCode == Activity.RESULT_OK) {
+			loadCalendarGrid()
+			loadNotesForSelectedDate()
+		}
+	}
+
 	private var currentYear: Int
 	private var currentMonth0: Int
 	private var selectedDate: Long
@@ -72,6 +89,20 @@ class GratitudeActivity : AppCompatActivity() {
 		currentYear = cal.get(Calendar.YEAR)
 		currentMonth0 = cal.get(Calendar.MONTH)
 		selectedDate = DateUtils.normalizeToDayStart(cal.timeInMillis)
+	}
+
+	override fun onResume() {
+		super.onResume()
+		refreshDraftNotice()
+	}
+
+	/** 저장하지 않고 나간 감사 노트(초안)를 "이어 쓰기 · 지우기" 줄로 알려 준다. */
+	private fun refreshDraftNotice() {
+		DraftNotice.render(
+			this, findViewById(R.id.container_draft_notice), "gratitude:", "감사 노트",
+			intentFor = { key -> AddGratitudeActivity.intentForDraft(this, key) },
+			onChanged = { refreshDraftNotice() }
+		)
 	}
 
 	override fun onCreate(savedInstanceState: Bundle?) {
@@ -86,6 +117,11 @@ class GratitudeActivity : AppCompatActivity() {
 		}
 
 		findViewById<ImageView>(R.id.btn_top_bar_back).setOnClickListener { finish() }
+		findViewById<ImageView>(R.id.btn_gratitude_search).setOnClickListener {
+			searchLauncher.launch(
+				android.content.Intent(this, GratitudeSearchActivity::class.java)
+			)
+		}
 
 		val initialDateMillis = intent.getLongExtra(EXTRA_INITIAL_DATE_MILLIS, -1L)
 		if (initialDateMillis != -1L) {
@@ -97,6 +133,7 @@ class GratitudeActivity : AppCompatActivity() {
 
 		monthYearText = findViewById(R.id.text_month_year)
 		gridRecycler = findViewById(R.id.recycler_calendar_grid)
+		skeletonGate = SkeletonGate(findViewById(R.id.skeleton_gratitude_by_date))
 		gridRecycler.layoutManager = GridLayoutManager(this, 7)
 
 		monthYearText.setOnClickListener {
@@ -109,7 +146,7 @@ class GratitudeActivity : AppCompatActivity() {
 			picker.show(supportFragmentManager, "month_year_picker")
 		}
 
-		findViewById<TextView>(R.id.btn_month_prev).setOnClickListener { moveMonth(-1) }
+		findViewById<View>(R.id.btn_month_prev).setOnClickListener { moveMonth(-1) }
 		findViewById<TextView>(R.id.btn_calendar_today).setOnClickListener {
 			val cal = Calendar.getInstance()
 			currentYear = cal.get(Calendar.YEAR)
@@ -118,7 +155,7 @@ class GratitudeActivity : AppCompatActivity() {
 			loadCalendarGrid()
 			loadNotesForSelectedDate()
 		}
-		findViewById<TextView>(R.id.btn_month_next).setOnClickListener { moveMonth(1) }
+		findViewById<View>(R.id.btn_month_next).setOnClickListener { moveMonth(1) }
 
 		// 설교 캘린더처럼 달력을 좌우로 밀면 이전 · 다음 달, 아래 목록을 밀면 이전 · 다음 날짜로 이동한다.
 		findViewById<HorizontalSwipeInterceptLayout>(R.id.swipe_intercept_calendar).apply {
@@ -190,6 +227,12 @@ class GratitudeActivity : AppCompatActivity() {
 			val cells = buildMonthCells(currentYear, currentMonth0, colorsByDate)
 			gridRecycler.adapter = CalendarGridAdapter(cells, selectedDate) { cell ->
 				selectedDate = cell.dateMillis
+				if (!cell.isCurrentMonth) {
+					// 앞뒤 달의 날짜를 누르면 그 달로 넘어가며 고른다.
+					val (y, m) = cell.yearAndMonth0()
+					currentYear = y
+					currentMonth0 = m
+				}
 				loadCalendarGrid()
 				loadNotesForSelectedDate()
 			}
@@ -269,6 +312,7 @@ class GratitudeActivity : AppCompatActivity() {
 	}
 
 	private fun loadNotesForSelectedDate() {
+		if (!listLoadedOnce) skeletonGate?.start()
 		lifecycleScope.launch {
 			val db = BibleDatabase.getInstance(applicationContext)
 			val notes = db.gratitudeNoteDao().getByDate(selectedDate)
@@ -277,6 +321,9 @@ class GratitudeActivity : AppCompatActivity() {
 	}
 
 	private fun renderList(notes: List<GratitudeNote>) {
+		// 첫 결과가 오면 스켈레톤을 걷는다(이후 날짜를 바꿀 때는 기존 목록을 그대로 두고 바꾼다).
+		listLoadedOnce = true
+		skeletonGate?.stop()
 		val recyclerView = findViewById<RecyclerView>(R.id.recycler_gratitude_by_date)
 		val emptyText = findViewById<TextView>(R.id.text_empty_gratitude_calendar)
 

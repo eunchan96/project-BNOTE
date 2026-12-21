@@ -37,15 +37,17 @@
                 android:orientation="horizontal"
                 android:gravity="center_vertical">
 
-                <TextView
+                <ImageView
                     android:id="@+id/btn_month_prev"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="◀"
-                    android:padding="16dp"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:padding="12dp"
                     android:clickable="true"
                     android:focusable="true"
-                    android:background="?attr/selectableItemBackgroundBorderless" />
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:src="@drawable/ic_chevron_left"
+                    android:tint="@color/text_primary"
+                    android:contentDescription="이전 달" />
 
                 <TextView
                     android:id="@+id/text_month_year"
@@ -60,15 +62,17 @@
                     android:background="?attr/selectableItemBackground"
                     android:textColor="@color/text_primary" />
 
-                <TextView
+                <ImageView
                     android:id="@+id/btn_month_next"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="▶"
-                    android:padding="16dp"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:padding="12dp"
                     android:clickable="true"
                     android:focusable="true"
-                    android:background="?attr/selectableItemBackgroundBorderless" />
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:src="@drawable/ic_chevron_right"
+                    android:tint="@color/text_primary"
+                    android:contentDescription="다음 달" />
             </LinearLayout>
 
             <TextView
@@ -184,10 +188,19 @@
             android:padding="24dp"
             android:gravity="center"
             android:text="이 날짜에 등록된 설교가 없어요"
-            android:textColor="@color/text_hint" />
+            android:textColor="@color/text_hint"
+            android:visibility="gone" />
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/recycler_sermons_by_date"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:visibility="gone" />
+
+        <!-- 처음 불러오는 동안 보이는 회색 자리표시(120ms 넘게 걸릴 때만 보임) -->
+        <com.chan.bnote.ui.common.SkeletonListView
+            android:id="@+id/skeleton_sermons_by_date"
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"

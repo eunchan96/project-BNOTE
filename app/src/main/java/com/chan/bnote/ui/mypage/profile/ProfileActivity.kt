@@ -36,6 +36,7 @@ import com.chan.bnote.ui.mypage.prayer.PrayerRequestActivity
 import com.chan.bnote.ui.sermon.bycalendar.CalendarDayCell
 import com.chan.bnote.ui.sermon.bycalendar.CalendarGridAdapter
 import com.chan.bnote.ui.sermon.bycalendar.MonthYearPickerBottomSheet
+import com.chan.bnote.ui.sermon.bycalendar.yearAndMonth0
 import com.chan.bnote.ui.sermon.detail.SermonDetailActivity
 import kotlinx.coroutines.launch
 import java.util.Calendar
@@ -85,7 +86,7 @@ class ProfileActivity : AppCompatActivity() {
 			}
 			picker.show(supportFragmentManager, "profile_calendar_month_picker")
 		}
-		findViewById<TextView>(R.id.btn_profile_calendar_prev).setOnClickListener {
+		findViewById<View>(R.id.btn_profile_calendar_prev).setOnClickListener {
 			calendarMonth0 -= 1
 			if (calendarMonth0 < 0) {
 				calendarMonth0 = 11; calendarYear -= 1
@@ -98,7 +99,7 @@ class ProfileActivity : AppCompatActivity() {
 			calendarMonth0 = cal.get(Calendar.MONTH)
 			loadActivityCalendar()
 		}
-		findViewById<TextView>(R.id.btn_profile_calendar_next).setOnClickListener {
+		findViewById<View>(R.id.btn_profile_calendar_next).setOnClickListener {
 			calendarMonth0 += 1
 			if (calendarMonth0 > 11) {
 				calendarMonth0 = 0; calendarYear += 1
@@ -294,12 +295,15 @@ class ProfileActivity : AppCompatActivity() {
 
 		val valueView = TextView(this).apply {
 			text = item.value
+			// 세로 LinearLayout에 그냥 넣으면 가로를 꽉 채워서 글자가 왼쪽에 붙으므로 가운데 정렬을 준다.
+			gravity = Gravity.CENTER
 			textSize = 20f
 			setTypeface(typeface, Typeface.BOLD)
 			setTextColor(ContextCompat.getColor(this@ProfileActivity, R.color.brown_text))
 		}
 		val labelView = TextView(this).apply {
 			text = item.label
+			gravity = Gravity.CENTER
 			textSize = 13f
 			setTextColor(ContextCompat.getColor(this@ProfileActivity, R.color.text_secondary))
 			setPadding(0, dp(4), 0, 0)
@@ -420,7 +424,16 @@ class ProfileActivity : AppCompatActivity() {
 
 			val cells = buildActivityMonthCells(calendarYear, calendarMonth0, colorsByDate)
 			findViewById<RecyclerView>(R.id.recycler_profile_calendar_grid).adapter =
-				CalendarGridAdapter(cells, -1L) { cell -> showActivitiesForDate(cell.dateMillis) }
+				CalendarGridAdapter(cells, -1L) { cell ->
+					if (!cell.isCurrentMonth) {
+						// 앞뒤 달의 날짜를 누르면 그 달로 넘어간다.
+						val (y, m) = cell.yearAndMonth0()
+						calendarYear = y
+						calendarMonth0 = m
+						loadActivityCalendar()
+					}
+					showActivitiesForDate(cell.dateMillis)
+				}
 		}
 	}
 

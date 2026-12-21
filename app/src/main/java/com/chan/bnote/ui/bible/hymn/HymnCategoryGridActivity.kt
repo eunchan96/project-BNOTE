@@ -1,5 +1,6 @@
 package com.chan.bnote.ui.bible.hymn
 
+import com.chan.bnote.ui.common.GridColumns
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
@@ -13,7 +14,6 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
-import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.chan.bnote.R
 import com.chan.bnote.data.BibleDatabase
@@ -60,7 +60,7 @@ class HymnCategoryGridActivity : AppCompatActivity() {
 		findViewById<ImageView>(R.id.btn_top_bar_back).setOnClickListener { finish() }
 
 		val recyclerView = findViewById<RecyclerView>(R.id.recycler_hymn_categories)
-		recyclerView.layoutManager = GridLayoutManager(this, 3)
+		GridColumns.autoFit(recyclerView)
 
 		lifecycleScope.launch {
 			val db = BibleDatabase.getInstance(applicationContext)

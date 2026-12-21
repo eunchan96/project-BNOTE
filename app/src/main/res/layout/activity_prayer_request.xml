@@ -43,7 +43,7 @@
             android:textStyle="bold"
             android:textColor="@color/white" />
 
-        <TextView
+        <com.chan.bnote.ui.common.TopIconTextView
             android:id="@+id/btn_manage_prayer"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -94,20 +94,27 @@
         android:layout_height="1dp"
         android:background="@color/divider_light" />
 
-    <TextView
+    <com.chan.bnote.ui.common.EmptyStateView
         android:id="@+id/text_empty_state"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="60dp"
-        android:gravity="center"
-        android:text="아직 기도제목이 없어요.&#10;위 버튼으로 첫 기도제목을 적어보세요."
-        android:textSize="14sp"
-        android:textColor="@color/text_hint"
+        app:emptyIcon="@drawable/ic_prayer"
+        app:emptyTitle="아직 기도제목이 없어요"
+        app:emptyHint="기도하는 것을 적어 두고, 응답받으면 체크해 보세요."
+        app:emptyAction="기도제목 적기"
         android:visibility="gone" />
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/recycler_prayer_requests"
         android:layout_width="match_parent"
-        android:layout_height="match_parent" />
+        android:layout_height="match_parent"
+        android:visibility="gone" />
+
+    <!-- 처음 불러오는 동안 보이는 회색 자리표시(120ms 넘게 걸릴 때만 보임) -->
+    <com.chan.bnote.ui.common.SkeletonListView
+        android:id="@+id/skeleton_prayer_requests"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="gone" />
 
 </LinearLayout>

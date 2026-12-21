@@ -31,6 +31,7 @@ import coil.load
 import com.chan.bnote.R
 import com.chan.bnote.data.BibleDatabase
 import com.chan.bnote.data.DateUtils
+import com.chan.bnote.data.draft.DraftStore
 import com.chan.bnote.data.sermon.Sermon
 import com.chan.bnote.data.sermon.SermonBibleRef
 import com.chan.bnote.data.sermon.SermonLinks
@@ -54,7 +55,6 @@ class AddSermonActivity : AppCompatActivity() {
 		private const val EXTRA_SERMON_ID = "extra_sermon_id"
 		private const val EXTRA_INITIAL_DATE_MILLIS = "extra_initial_date_millis"
 		private const val MAX_PHOTOS = 5
-		private const val AUTO_SAVE_DELAY_MS = 3000L
 
 		// 메모에서 텍스트를 길게 눌러 선택하면 뜨는 메뉴에 추가하는 항목들(적용 작성 화면의 "굵게"와 같은 방식).
 		private const val ID_MENU_BOLD = 2001
@@ -71,6 +71,39 @@ class AddSermonActivity : AppCompatActivity() {
 		): Intent {
 			return Intent(context, AddSermonActivity::class.java).apply {
 				putExtra(EXTRA_INITIAL_DATE_MILLIS, initialDateMillis)
+			}
+		}
+
+		// 교회 주보의 "설교 추가"로 열 때: 미리 채울 값들. 새 설교지만 날짜만으로 연 새 설교 초안과 따로 보관한다.
+		private const val EXTRA_FROM_BULLETIN = "extra_from_bulletin"
+		private const val EXTRA_PREFILL_TITLE = "extra_prefill_title"
+		private const val EXTRA_PREFILL_PREACHER_ID = "extra_prefill_preacher_id"
+		private const val EXTRA_PREFILL_CATEGORY_ID = "extra_prefill_category_id"
+		private const val EXTRA_PREFILL_REF = "extra_prefill_ref"
+
+		/** 초안 열쇠: 주보에서 연 새 설교. */
+		const val BULLETIN_DRAFT_KEY = "sermon:new:bulletin"
+
+		/**
+		 * 교회 주보에서 여는 새 설교 작성 화면. [prefill]이 있으면 날짜 · 제목 · 설교자 · 카테고리 · 본문을 채워서 열고,
+		 * null이면(이어 쓰기) 남아 있는 초안만 불러온다. 저장은 이 화면에서 기존 방식 그대로 한다.
+		 */
+		fun bulletinIntent(
+			context: Context,
+			prefill: com.chan.bnote.data.church.BulletinActions.SermonPrefill?
+		): Intent = Intent(context, AddSermonActivity::class.java).apply {
+			putExtra(EXTRA_FROM_BULLETIN, true)
+			if (prefill != null) {
+				putExtra(EXTRA_INITIAL_DATE_MILLIS, prefill.dateMillis)
+				putExtra(EXTRA_PREFILL_TITLE, prefill.title)
+				prefill.preacherId?.let { putExtra(EXTRA_PREFILL_PREACHER_ID, it) }
+				prefill.categoryId?.let { putExtra(EXTRA_PREFILL_CATEGORY_ID, it) }
+				prefill.ref?.let {
+					putExtra(
+						EXTRA_PREFILL_REF,
+						intArrayOf(it.startBookId, it.startChapter, it.startVerse, it.endBookId, it.endChapter, it.endVerse)
+					)
+				}
 			}
 		}
 
@@ -101,14 +134,10 @@ class AddSermonActivity : AppCompatActivity() {
 	private var originalPhotoPaths: List<String> = emptyList()
 	private var pendingCaptureFile: File? = null
 
-	// 타이핑하다가(또는 앱이 갑자기 죽는 등으로) 내용이 날아가는 걸 막기 위한 자동 저장.
-	// 입력이 멈추고 AUTO_SAVE_DELAY_MS만큼 지나면 조용히(화면 이동 없이) 저장한다.
-	private var autoSaveJob: kotlinx.coroutines.Job? = null
-
 	// persistSermon()은 "기존 설교가 없으면 새로 만들고, 있으면 수정한다"를 코루틴 시작 시점에 판단한다.
-	// 저장이 걸리는 경로가 셋(타이핑 후 디바운스 / 사진 추가 직후 / onPause 즉시 저장)이라,
+	// 저장이 걸리는 경로가 여럿(저장 버튼 · Ctrl+S · onPause 즉시 저장)이라,
 	// 겹치는 타이밍에 두 저장이 동시에 시작되면 둘 다 "기존 설교 없음"으로 보고 각자 새 설교를 하나씩 만들어버릴 수 있었다
-	// (사진 추가 버튼을 눌러 갤러리/카메라가 뜨는 순간 onPause가 불리는데, 그때 마침 디바운스 타이머도 끝나면 두 저장이 동시에 시작됨 — 설교와 사진이 두 벌 생기던 원인).
+	// (예전에 입력 후 3초 자동 저장이 있을 때, 사진 추가로 onPause가 불린 순간 그 타이머도 끝나 설교와 사진이 두 벌 생기던 원인).
 	// 이 Mutex로 persistSermon() 전체를 감싸서, 실제 DB 판단·쓰기는 항상 한 번에 하나씩만 실행되게 한다.
 	private val persistMutex = kotlinx.coroutines.sync.Mutex()
 
@@ -139,7 +168,6 @@ class AddSermonActivity : AppCompatActivity() {
 			}
 		}
 		renderPhotoThumbnails()
-		scheduleAutoSave()
 	}
 
 	private val takePictureLauncher = registerForActivityResult(
@@ -150,7 +178,6 @@ class AddSermonActivity : AppCompatActivity() {
 		if (success && file != null) {
 			photoPaths.add(file.absolutePath)
 			renderPhotoThumbnails()
-			scheduleAutoSave()
 		}
 	}
 
@@ -162,19 +189,104 @@ class AddSermonActivity : AppCompatActivity() {
 		}
 	}
 
+	/** 저장하거나 "그냥 나가기"로 끝낸 뒤에는 초안을 다시 남기지 않는다(finish() 직전 onPause가 불리므로). */
+	private var draftClosed = false
+
 	override fun onPause() {
 		super.onPause()
-		// 화면이 백그라운드로 가는 순간(다른 앱으로 전환, 홈 버튼 등) 바로 한 번 저장을 시도한다 —
-		// 그 사이에 시스템이 프로세스를 종료해버려도 최소한 이 시점까지 쓴 내용은 남아있게 하기
-		// 위함이다. 디바운스(3초 대기)까지 기다리지 않고 즉시 실행한다.
-		val title = editTitle.text.toString().trim()
-		val preacherId = selectedPreacherId
-		if (title.isNotEmpty() && preacherId != null && hasUnsavedContent()) {
-			autoSaveJob?.cancel()
-			lifecycleScope.launch {
-				persistSermon(title, editMemo.text, linkValue(), preacherId)
-			}
+		// 화면이 백그라운드로 가는 순간(다른 앱으로 전환, 홈 버튼, 사진 고르러 갤러리 · 카메라 등) 쓰던 내용을 초안으로 남긴다 —
+		// 그 사이에 시스템이 앱을 종료해버려도 이 시점까지 쓴 내용은 남아있게 하기 위함이다. 설교 목록(DB)에는 넣지 않으므로
+		// 제목 · 설교자가 없어도 남고, 원본은 "저장하기"(또는 Ctrl+S)를 눌러야 바뀐다.
+		// (입력 중에 주기적으로 저장하지는 않는다. 입력 도중 몰래 저장이 돌면 키보드가 기억하던 단어와 실제 글이 어긋나
+		// 글자가 엉키는 일이 있었다.)
+		if (!::editTitle.isInitialized || draftClosed) return
+		saveDraft()
+	}
+
+	private fun currentDraft(): SermonDraft = SermonDraft(
+		title = editTitle.text.toString().trim(),
+		memo = RichTextUtils.toStorageString(editMemo.text),
+		link = linkValue(),
+		dateMillis = selectedDateMillis,
+		categoryId = selectedCategoryId,
+		preacherId = selectedPreacherId,
+		refs = bibleRefs.toList(),
+		photoPaths = photoPaths.toList()
+	)
+
+	/** 교회 주보의 "설교 추가"로 연 새 설교인가(초안을 따로 보관한다). */
+	private val fromBulletin: Boolean by lazy { intent.getBooleanExtra(EXTRA_FROM_BULLETIN, false) }
+
+	/** 이 화면의 초안을 가리키는 열쇠: 아직 저장한 적 없는 새 글이면 "new"(주보에서 연 것은 따로), 아니면 그 설교의 id. */
+	private fun draftKey(): String =
+		if (existingSermon == null && fromBulletin) BULLETIN_DRAFT_KEY else DraftStore.sermonKey(existingSermon?.id)
+
+	/** 주보에서 넘어온 값으로 새 설교 작성 화면을 미리 채운다(초안이 있으면 그 위에 초안이 덮는다). */
+	private fun applyBulletinPrefill() {
+		if (existingSermon != null || !intent.hasExtra(EXTRA_PREFILL_TITLE)) return
+		editTitle.setText(intent.getStringExtra(EXTRA_PREFILL_TITLE).orEmpty())
+		intent.getLongExtra(EXTRA_PREFILL_PREACHER_ID, -1L).takeIf { it != -1L }?.let { selectedPreacherId = it }
+		intent.getLongExtra(EXTRA_PREFILL_CATEGORY_ID, -1L).takeIf { it != -1L }?.let { selectedCategoryId = it }
+		intent.getIntArrayExtra(EXTRA_PREFILL_REF)?.takeIf { it.size == 6 }?.let { n ->
+			bibleRefs.clear()
+			bibleRefs.add(
+				SermonBibleRef(
+					sermonId = 0,
+					startBookId = n[0], startChapter = n[1], startVerse = n[2],
+					endBookId = n[3], endChapter = n[4], endVerse = n[5]
+				)
+			)
+			renderBibleRefBoxes()
 		}
+		updateDateText()
+	}
+
+	/** 쓰기 시작할 때의 원본을 나타내는 문자열(새 글은 "new"). 원본이 바뀌면 초안은 버려진다. */
+	private fun draftBase(): String {
+		if (existingSermon == null) return DraftStore.BASE_NEW
+		return listOf(
+			originalTitle, originalMemo, originalLink, originalDateMillis, originalCategoryId,
+			originalPreacherId, originalRefsSignature, originalPhotoPaths.joinToString(",")
+		).joinToString("\u0001").hashCode().toString()
+	}
+
+	private fun saveDraft() {
+		if (hasUnsavedContent()) {
+			DraftStore.write(this, draftKey(), draftBase(), currentDraft().toJson())
+		} else {
+			DraftStore.delete(this, draftKey())
+		}
+	}
+
+	/** 저장했거나 버리기로 했을 때: 새 글 초안과 이 설교의 초안을 지우고 더는 남기지 않는다. */
+	private fun closeDraft() {
+		draftClosed = true
+		DraftStore.delete(this, draftKey())
+		DraftStore.delete(this, DraftStore.sermonKey(null))
+		existingSermon?.let { DraftStore.delete(this, DraftStore.sermonKey(it.id)) }
+	}
+
+	/** 남아 있는 초안이 있으면 화면에 채운다. 원본(DB)을 다 불러와 기준값이 정해진 뒤에 부른다. */
+	private fun applyDraftIfAny() {
+		val json = DraftStore.read(this, draftKey(), draftBase()) ?: return
+		val draft = SermonDraft.fromJson(json)
+		editTitle.setText(draft.title)
+		editMemo.setText(RichTextUtils.toEditable(draft.memo))
+		links.clear()
+		links.addAll(SermonLinks.split(draft.link))
+		updateLinkButton()
+		selectedDateMillis = draft.dateMillis
+		selectedCategoryId = draft.categoryId
+		selectedPreacherId = draft.preacherId
+		bibleRefs.clear()
+		bibleRefs.addAll(draft.refs)
+		photoPaths.clear()
+		// 앱 안에 복사해 둔 사진 파일 중 지금도 있는 것만 다시 붙인다.
+		photoPaths.addAll(draft.photoPaths.filter { File(it).exists() })
+		updateDateText()
+		renderBibleRefBoxes()
+		renderPhotoThumbnails()
+		Toast.makeText(this, "쓰던 내용을 불러왔어요", Toast.LENGTH_SHORT).show()
 	}
 
 	override fun onCreate(savedInstanceState: Bundle?) {
@@ -292,15 +404,6 @@ class AddSermonActivity : AppCompatActivity() {
 		btnAddLink.setOnClickListener { showLinksDialog() }
 		updateLinkButton()
 
-		val autoSaveWatcher = object : android.text.TextWatcher {
-			override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
-			override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
-			override fun afterTextChanged(s: android.text.Editable?) {
-				scheduleAutoSave()
-			}
-		}
-		editTitle.addTextChangedListener(autoSaveWatcher)
-		editMemo.addTextChangedListener(autoSaveWatcher)
 		btnDate = findViewById(R.id.btn_pick_date)
 		btnPickPreacher = findViewById(R.id.btn_pick_preacher)
 		btnPickCategory = findViewById(R.id.btn_pick_category)
@@ -322,7 +425,6 @@ class AddSermonActivity : AppCompatActivity() {
 					picked.set(year, month, day, 0, 0, 0)
 					selectedDateMillis = DateUtils.normalizeToDayStart(picked.timeInMillis)
 					updateDateText()
-					scheduleAutoSave()
 				},
 				cal.get(Calendar.YEAR), cal.get(Calendar.MONTH), cal.get(Calendar.DAY_OF_MONTH)
 			).show()
@@ -333,7 +435,6 @@ class AddSermonActivity : AppCompatActivity() {
 			picker.onPreacherSelected = { preacher ->
 				selectedPreacherId = preacher.id
 				btnPickPreacher.text = preacher.name
-				scheduleAutoSave()
 			}
 			picker.show(supportFragmentManager, "preacher_picker")
 		}
@@ -343,7 +444,6 @@ class AddSermonActivity : AppCompatActivity() {
 			picker.onCategorySelected = { category ->
 				selectedCategoryId = category?.id
 				btnPickCategory.text = category?.name ?: "카테고리 선택"
-				scheduleAutoSave()
 			}
 			picker.show(supportFragmentManager, "category_picker")
 		}
@@ -389,6 +489,10 @@ class AddSermonActivity : AppCompatActivity() {
 					originalPhotoPaths = photoPaths.toList()
 				}
 			}
+
+			// 교회 주보에서 넘어왔으면 먼저 미리 채우고, 쓰던 내용(초안)이 있으면 그 위에 채운다.
+			applyBulletinPrefill()
+			applyDraftIfAny()
 
 			selectedPreacherId?.let { id ->
 				db.preacherDao().getById(id)?.let { btnPickPreacher.text = it.name }
@@ -509,7 +613,6 @@ class AddSermonActivity : AppCompatActivity() {
 
 	private fun onLinksChanged() {
 		updateLinkButton()
-		scheduleAutoSave()
 	}
 
 	private fun updateLinkButton() {
@@ -566,7 +669,7 @@ class AddSermonActivity : AppCompatActivity() {
 			val thumb = LayoutInflater.from(this)
 				.inflate(R.layout.item_sermon_photo_thumbnail, photoContainer, false)
 			thumb.findViewById<ImageView>(R.id.image_photo_thumbnail).load(File(path))
-			// 빼는 즉시 자동 저장으로 반영되니, 잘못 눌러서 사진이 사라지지 않게 한 번 확인한다.
+			// 잘못 눌러서 사진이 빠지지 않게 한 번 확인한다.
 			thumb.findViewById<ImageView>(R.id.btn_remove_photo).setOnClickListener {
 				MaterialAlertDialogBuilder(this, R.style.ThemeOverlay_BNOTE_Dialog)
 					.setTitle("사진 삭제")
@@ -574,7 +677,6 @@ class AddSermonActivity : AppCompatActivity() {
 					.setPositiveButton("삭제") { _, _ ->
 						photoPaths.remove(path)
 						renderPhotoThumbnails()
-						scheduleAutoSave()
 					}
 					.setNegativeButton("취소", null)
 					.show()
@@ -753,12 +855,10 @@ class AddSermonActivity : AppCompatActivity() {
 				bibleRefs.add(ref)
 			}
 			renderBibleRefBoxes()
-			scheduleAutoSave()
 		}
 		rangePicker.onDeleteRequested = {
 			bibleRefs.remove(existing)
 			renderBibleRefBoxes()
-			scheduleAutoSave()
 		}
 		rangePicker.show(supportFragmentManager, "bible_range_picker")
 	}
@@ -828,15 +928,12 @@ class AddSermonActivity : AppCompatActivity() {
 	private fun applyFormatting(bold: Boolean) {
 		val range = requireSelection() ?: return
 		RichTextUtils.toggleStyle(editMemo.text, range.first, range.second, bold)
-		// setSpan()은 TextWatcher를 안 부르므로(글자 내용 자체는 안 바뀌니까), 여기서 직접 예약한다.
-		scheduleAutoSave()
 	}
 
 	private fun showColorPicker() {
 		val range = requireSelection() ?: return
 		RichTextColorPicker.show(this) { color ->
 			RichTextUtils.applyColor(editMemo.text, range.first, range.second, color)
-			scheduleAutoSave()
 		}
 	}
 
@@ -894,6 +991,7 @@ class AddSermonActivity : AppCompatActivity() {
 		com.chan.bnote.ui.common.UnsavedChangesDialog.show(
 			context = this,
 			onDiscard = {
+				closeDraft()
 				if (existingSermon != null) setResult(Activity.RESULT_OK)
 				finish()
 			}
@@ -915,14 +1013,12 @@ class AddSermonActivity : AppCompatActivity() {
 			Toast.makeText(this, "설교자를 선택해주세요", Toast.LENGTH_SHORT).show()
 			return
 		}
-		// 수동으로(저장 버튼이든 Ctrl+S든) 바로 저장을 실행하는 경우, 뒤이어 자동으로 또 한 번
-		// 저장이 실행되지 않도록 예약해둔 자동 저장은 취소한다.
-		autoSaveJob?.cancel()
 
 		lifecycleScope.launch {
 			val sermonId = persistSermon(title, memo, link, preacherId)
 
 			if (exitAfterSave) {
+				draftClosed = true
 				setResult(Activity.RESULT_OK)
 				if (isNewlyCreated) {
 					// 새로 작성한 설교는 어디서 시작했든(캘린더 등) 그 설교의 상세 화면으로 바로
@@ -1008,22 +1104,12 @@ class AddSermonActivity : AppCompatActivity() {
 		originalRefsSignature = refsSignature(bibleRefs)
 		originalPhotoPaths = photoPaths.toList()
 
-		return sermonId
-	}
+		// 저장했으니 쓰던 내용(초안)은 필요 없다.
+		DraftStore.delete(this, DraftStore.sermonKey(null))
+		DraftStore.delete(this, BULLETIN_DRAFT_KEY)
+		DraftStore.delete(this, DraftStore.sermonKey(sermonId))
 
-	/** 입력이 멈추고 AUTO_SAVE_DELAY_MS만큼 지나면 조용히(화면 이동·안내 없이) 저장한다.
-	 * 제목·설교자처럼 저장에 꼭 필요한 값이 아직 없으면(작성 극초반) 건너뛰고, 저장할 내용이
-	 * 실제로 없으면(원본과 차이 없음) 굳이 다시 안 쓴다. */
-	private fun scheduleAutoSave() {
-		autoSaveJob?.cancel()
-		autoSaveJob = lifecycleScope.launch {
-			kotlinx.coroutines.delay(AUTO_SAVE_DELAY_MS)
-			val title = editTitle.text.toString().trim()
-			val preacherId = selectedPreacherId
-			if (title.isEmpty() || preacherId == null) return@launch
-			if (!hasUnsavedContent()) return@launch
-			persistSermon(title, editMemo.text, linkValue(), preacherId)
-		}
+		return sermonId
 	}
 
 	override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean {
