@@ -96,4 +96,8 @@
         <item name="android:textStyle">bold</item>
         <item name="android:textColor">@color/chip_soft_text</item>
     </style>
+    <style name="BnoteSwitch">
+        <item name="android:thumb">@drawable/switch_thumb</item>
+        <item name="android:track">@drawable/switch_track</item>
+    </style>
 </resources>
