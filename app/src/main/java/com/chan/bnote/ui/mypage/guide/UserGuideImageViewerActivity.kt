@@ -19,7 +19,7 @@ import com.chan.bnote.R
 /** 가이드 항목의 사진을 전체화면으로 보여준다. PhotoViewerActivity와 같은 구조지만, 파일 경로가
  * 아니라 앱에 번들된 drawable 리소스 이름(예: "guide_bible_search")을 받는다는 점만 다르다.
  * 사진을 한 번 탭하면 뒤로가기 버튼·카운터가 숨고, 다시 탭하면 나타나는 것도 같다. */
-class UserGuideImageViewerActivity : AppCompatActivity() {
+class UserGuideImageViewerActivity : AppCompatActivity(), com.chan.bnote.ui.common.FullWidthScreen {
 
 	companion object {
 		private const val EXTRA_RES_NAMES = "extra_res_names"
