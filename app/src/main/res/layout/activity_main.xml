@@ -50,7 +50,7 @@
                 android:padding="8dp"
                 android:text="창세기 1장"
                 android:textColor="@color/white"
-                android:textSize="17sp"
+                android:textSize="18sp"
                 android:textStyle="bold"
                 android:maxLines="1"
                 android:background="?attr/selectableItemBackgroundBorderless"
