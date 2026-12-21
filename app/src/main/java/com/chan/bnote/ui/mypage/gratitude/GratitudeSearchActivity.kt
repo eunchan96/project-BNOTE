@@ -137,7 +137,14 @@ class GratitudeSearchActivity : AppCompatActivity() {
 				return@launch
 			}
 
-			val rows = GratitudeRowBuilder.build(applicationContext, db, notes)
+			val rows = GratitudeRowBuilder.build(applicationContext, db, notes, trimmedKeyword)
+
+			if (rows.isEmpty()) {
+				emptyText.text = "검색 결과가 없어요"
+				emptyText.visibility = View.VISIBLE
+				recyclerView.visibility = View.GONE
+				return@launch
+			}
 
 			emptyText.visibility = View.GONE
 			recyclerView.visibility = View.VISIBLE
