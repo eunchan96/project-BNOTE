@@ -144,7 +144,8 @@ class ChurchBulletinActivity : AppCompatActivity() {
 
 	private val currentId: String? get() = selectedId ?: list?.firstOrNull()?.id
 	private val currentIndex: Int get() = list?.indexOfFirst { it.id == currentId } ?: -1
-	private val canOlder: Boolean get() = currentIndex >= 0 && ((currentIndex + 1 < (list?.size ?: 0)) || cursor != null)
+	private val canOlder: Boolean
+		get() = currentIndex >= 0 && ((currentIndex + 1 < (list?.size ?: 0)) || cursor != null)
 	private val canNewer: Boolean get() = currentIndex > 0
 
 	/** 날짜 줄과 본문을 현재 상태에 맞게 다시 그린다. 보고 있는 주보가 그대로면 본문은 다시 받지 않는다. */
@@ -245,11 +246,19 @@ class ChurchBulletinActivity : AppCompatActivity() {
 			setPadding(0, px(4), 0, px(16))
 		}
 		scroll.addView(body)
-		root.addView(scroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+		root.addView(
+			scroll,
+			LinearLayout.LayoutParams(
+				ViewGroup.LayoutParams.MATCH_PARENT,
+				ViewGroup.LayoutParams.WRAP_CONTENT
+			)
+		)
 
 		var lastMonth = ""
 		for (b in items) {
-			val month = "${b.serviceDate.substring(0, 4).toInt()}년 ${b.serviceDate.substring(5, 7).toInt()}월"
+			val month = "${b.serviceDate.substring(0, 4).toInt()}년 ${
+				b.serviceDate.substring(5, 7).toInt()
+			}월"
 			if (month != lastMonth) {
 				lastMonth = month
 				body.addView(TextView(this).apply {
@@ -265,8 +274,18 @@ class ChurchBulletinActivity : AppCompatActivity() {
 				text = shortServiceDate(b.serviceDate)
 				textSize = 15f
 				if (selected) setTypeface(typeface, Typeface.BOLD)
-				setTextColor(ContextCompat.getColor(context, if (selected) R.color.brown_text else R.color.text_primary))
-				if (selected) setBackgroundColor(ContextCompat.getColor(context, R.color.ripple_brown))
+				setTextColor(
+					ContextCompat.getColor(
+						context,
+						if (selected) R.color.brown_text else R.color.text_primary
+					)
+				)
+				if (selected) setBackgroundColor(
+					ContextCompat.getColor(
+						context,
+						R.color.ripple_brown
+					)
+				)
 				setPadding(px(16), px(12), px(16), px(12))
 				isClickable = true
 				isFocusable = true
@@ -359,6 +378,7 @@ class ChurchBulletinActivity : AppCompatActivity() {
 			this.alpha = alpha
 			layoutParams = LinearLayout.LayoutParams(widthPx, dp(heightDp))
 		}
+
 		fun group(rows: LinearLayout.() -> Unit) = LinearLayout(this).apply {
 			orientation = LinearLayout.VERTICAL
 			layoutParams = LinearLayout.LayoutParams(
@@ -379,9 +399,13 @@ class ChurchBulletinActivity : AppCompatActivity() {
 						ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
 					).apply { topMargin = dp(16) }
 					addView(bar(nameWidth, 16))
-					addView(bar((screenWidth * percent / 100f).toInt().coerceAtMost(screenWidth - nameWidth - dp(16)), 16, 0.7f).apply {
-						(layoutParams as LinearLayout.LayoutParams).marginStart = dp(16)
-					})
+					addView(
+						bar(
+							(screenWidth * percent / 100f).toInt()
+								.coerceAtMost(screenWidth - nameWidth - dp(16)), 16, 0.7f
+						).apply {
+							(layoutParams as LinearLayout.LayoutParams).marginStart = dp(16)
+						})
 				})
 			}
 		})
@@ -396,8 +420,9 @@ class ChurchBulletinActivity : AppCompatActivity() {
 					addView(bar(nameWidth, 48))
 					addView(LinearLayout(context).apply {
 						orientation = LinearLayout.VERTICAL
-						layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
-							.apply { marginStart = dp(16) }
+						layoutParams =
+							LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+								.apply { marginStart = dp(16) }
 						addView(bar(ViewGroup.LayoutParams.MATCH_PARENT, 16, 0.7f))
 						addView(bar((screenWidth * 0.5f).toInt(), 16, 0.7f).apply {
 							(layoutParams as LinearLayout.LayoutParams).topMargin = dp(8)
@@ -432,7 +457,8 @@ class ChurchBulletinActivity : AppCompatActivity() {
 
 		if (order != null) views.add(buildOrderSection(order))
 		if (torah.isNotEmpty()) views.add(buildTorahSection(torah).also {
-			if (order != null) (it.layoutParams as LinearLayout.LayoutParams).topMargin = (1.6f * emPx).toInt()
+			if (order != null) (it.layoutParams as LinearLayout.LayoutParams).topMargin =
+				(1.6f * emPx).toInt()
 		})
 		if (order == null && torah.isEmpty()) {
 			views.add(plainText("예배 순서를 찾지 못했어요. 아래에서 홈페이지 주보를 확인해 주세요.").apply {
@@ -443,8 +469,8 @@ class ChurchBulletinActivity : AppCompatActivity() {
 
 		// 설교 추가 · 암송에 추가는 맨 아래에 두 칸을 같은 폭으로 나란히, 그 아래에 주보 보러 가기.
 		val canAddSermon = order != null &&
-			order.rows.any { normalizeLabel(it.label) == "말씀선포" } &&
-			BulletinActions.sermonTitleOf(bulletin).isNotEmpty()
+				order.rows.any { normalizeLabel(it.label) == "말씀선포" } &&
+				BulletinActions.sermonTitleOf(bulletin).isNotEmpty()
 		val torahRef = torah.firstOrNull {
 			normalizeLabel(it.title) == "토라&토브" && BulletinReferences.memorizableRange(it.reference) != null
 		}?.reference
@@ -454,13 +480,23 @@ class ChurchBulletinActivity : AppCompatActivity() {
 				layoutParams = LinearLayout.LayoutParams(
 					ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
 				).apply { topMargin = dp(32) }
-				if (canAddSermon) addView(bottomButton("설교 추가", R.drawable.bg_book_button, R.color.brown_text) { addSermon(bulletin) })
-				if (torahRef != null) addView(bottomButton("암송에 추가", R.drawable.bg_book_button, R.color.brown_text) { addToMemorization(torahRef) })
+				if (canAddSermon) addView(
+					bottomButton(
+						"설교 추가",
+						R.drawable.bg_book_button,
+						R.color.brown_text
+					) { addSermon(bulletin) })
+				if (torahRef != null) addView(
+					bottomButton(
+						"암송에 추가",
+						R.drawable.bg_book_button,
+						R.color.brown_text
+					) { addToMemorization(torahRef) })
 			})
 		}
 
 		views.add(bottomButton("주보 보러 가기", R.drawable.bg_save_button, R.color.white) {
-			startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("$SITE/${bulletin.serviceDate}")))
+			openSite("$SITE/${bulletin.serviceDate}")
 		}.apply {
 			(layoutParams as LinearLayout.LayoutParams).apply {
 				width = ViewGroup.LayoutParams.MATCH_PARENT
@@ -474,29 +510,66 @@ class ChurchBulletinActivity : AppCompatActivity() {
 		return views
 	}
 
+	/**
+	 * 홈페이지 주소를 연다. 이 홈페이지를 앱으로 설치(웹앱)해 둔 폰이면 그 앱으로, 아니면 브라우저로 연다.
+	 * 웹앱은 브라우저가 아니라 그 주소 범위만 받는 앱으로 등록되므로, 이 주소를 열 수 있는 앱 중 "브라우저가 아닌 것"이
+	 * 있으면 그 앱을 직접 지정한다(브라우저는 모든 https 주소를 받는 앱이라 구분된다).
+	 */
+	private fun openSite(url: String) {
+		val view = Intent(Intent.ACTION_VIEW, Uri.parse(url)).addCategory(Intent.CATEGORY_BROWSABLE)
+		try {
+			val flags = android.content.pm.PackageManager.MATCH_ALL
+			val browserProbe = Intent(Intent.ACTION_VIEW, Uri.parse("https://")).addCategory(Intent.CATEGORY_BROWSABLE)
+			val browsers = packageManager.queryIntentActivities(browserProbe, flags).map { it.activityInfo.packageName }.toSet()
+			val appPackage = packageManager.queryIntentActivities(view, flags)
+				.map { it.activityInfo.packageName }
+				.firstOrNull { it !in browsers }
+			if (appPackage != null) {
+				startActivity(Intent(view).setPackage(appPackage))
+				return
+			}
+		} catch (e: Exception) {
+			// 앱을 찾지 못하면 아래에서 브라우저로 연다.
+		}
+		try {
+			startActivity(view)
+		} catch (e: Exception) {
+			Toast.makeText(this, "주보를 열 수 있는 앱이 없어요", Toast.LENGTH_SHORT).show()
+		}
+	}
+
 	/** 하단 버튼: 감사 노트 편집 화면의 "항목 추가 / 순서 변경"처럼 같은 폭으로 나란히(위 두 칸은 weight 1). */
-	private fun bottomButton(label: String, background: Int, textColor: Int, onClick: () -> Unit): TextView =
+	private fun bottomButton(
+		label: String,
+		background: Int,
+		textColor: Int,
+		onClick: () -> Unit
+	): TextView =
 		TextView(this).apply {
 			text = label
 			textSize = 15f
-			setTypeface(typeface, if (background == R.drawable.bg_save_button) Typeface.BOLD else Typeface.NORMAL)
+			setTypeface(
+				typeface,
+				if (background == R.drawable.bg_save_button) Typeface.BOLD else Typeface.NORMAL
+			)
 			gravity = Gravity.CENTER
 			setTextColor(ContextCompat.getColor(context, textColor))
 			setBackgroundResource(background)
 			setPadding(dp(8), dp(13), dp(8), dp(13))
 			isClickable = true
 			isFocusable = true
-			layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
-				marginStart = dp(4)
-				marginEnd = dp(4)
-			}
+			layoutParams =
+				LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
+					marginStart = dp(4)
+					marginEnd = dp(4)
+				}
 			setOnClickListener { onClick() }
 		}
 
 	// ---- 색 ----
 
 	/** 홈페이지 주보의 색(paper.module.css "classic") + 다크 모드에서 읽히는 톤(웹 앱 bulletin.module.css와 같은 값). */
-	private class Palette(dark: Boolean) {
+	private class Palette(private val dark: Boolean) {
 		private fun c(light: String, night: String) = Color.parseColor(if (dark) night else light)
 		val ink = c("#3D342B", "#E6DDD6")
 		val name = c("#4A4036", "#E6DDD6")
@@ -515,7 +588,8 @@ class ChurchBulletinActivity : AppCompatActivity() {
 	}
 
 	private val palette: Palette by lazy {
-		val night = resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK
+		val night =
+			resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK
 		Palette(night == android.content.res.Configuration.UI_MODE_NIGHT_YES)
 	}
 
@@ -529,7 +603,12 @@ class ChurchBulletinActivity : AppCompatActivity() {
 		setTextColor(Color.WHITE)
 		letterSpacing = 0.42f
 		background = BandDrawable(palette.c1, palette.c2, palette.c3)
-		setPadding((0.9f * emPx).toInt(), (0.28f * emPx).toInt(), (0.9f * emPx).toInt(), (0.28f * emPx).toInt())
+		setPadding(
+			(0.9f * emPx).toInt(),
+			(0.28f * emPx).toInt(),
+			(0.9f * emPx).toInt(),
+			(0.28f * emPx).toInt()
+		)
 		layoutParams = LinearLayout.LayoutParams(
 			ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
 		).apply { bottomMargin = emPx.toInt() }
@@ -581,7 +660,8 @@ class ChurchBulletinActivity : AppCompatActivity() {
 		container.addView(plainText(line.label).apply {
 			setTextColor(palette.name)
 			setPadding(0, vPad, (0.4f * emPx).toInt(), vPad)
-			layoutParams = LinearLayout.LayoutParams((6f * emPx).toInt(), ViewGroup.LayoutParams.MATCH_PARENT)
+			layoutParams =
+				LinearLayout.LayoutParams((6f * emPx).toInt(), ViewGroup.LayoutParams.MATCH_PARENT)
 		})
 		container.addView(View(this).apply {
 			setBackgroundColor(palette.line)
@@ -619,11 +699,17 @@ class ChurchBulletinActivity : AppCompatActivity() {
 		val gap = (0.3f * emPx).toInt()
 		container.addView(plainText(if (standing) "\u2191\uFE0E" else "").apply {
 			gravity = Gravity.CENTER
-			layoutParams = LinearLayout.LayoutParams((1.2f * emPx).toInt(), ViewGroup.LayoutParams.WRAP_CONTENT)
+			layoutParams = LinearLayout.LayoutParams(
+				(1.2f * emPx).toInt(),
+				ViewGroup.LayoutParams.WRAP_CONTENT
+			)
 		})
 		container.addView(SpreadTextView(this).apply {
 			setSpreadText(name, emPx, palette.ink)
-			layoutParams = LinearLayout.LayoutParams((6.2f * emPx).toInt(), ViewGroup.LayoutParams.WRAP_CONTENT)
+			layoutParams = LinearLayout.LayoutParams(
+				(6.2f * emPx).toInt(),
+				ViewGroup.LayoutParams.WRAP_CONTENT
+			)
 				.apply { marginStart = gap }
 		})
 
@@ -634,6 +720,7 @@ class ChurchBulletinActivity : AppCompatActivity() {
 			layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
 				.apply { marginStart = gap }
 		}
+
 		fun dots() = View(this).apply {
 			setBackgroundResource(R.drawable.bg_church_dots)
 			backgroundTintList = android.content.res.ColorStateList.valueOf(palette.dot)
@@ -661,7 +748,10 @@ class ChurchBulletinActivity : AppCompatActivity() {
 		if (squashed.length <= 6) {
 			container.addView(SpreadTextView(this).apply {
 				setSpreadText(squashed, emPx, palette.ink)
-				layoutParams = LinearLayout.LayoutParams((6.2f * emPx).toInt(), ViewGroup.LayoutParams.WRAP_CONTENT)
+				layoutParams = LinearLayout.LayoutParams(
+					(6.2f * emPx).toInt(),
+					ViewGroup.LayoutParams.WRAP_CONTENT
+				)
 					.apply { marginStart = (0.7f * emPx).toInt() }
 			})
 		} else {
@@ -699,8 +789,16 @@ class ChurchBulletinActivity : AppCompatActivity() {
 			val head = LinearLayout(this).apply {
 				orientation = LinearLayout.VERTICAL
 				gravity = Gravity.CENTER
-				setPadding((0.3f * emPx).toInt(), (0.45f * emPx).toInt(), (0.3f * emPx).toInt(), (0.45f * emPx).toInt())
-				layoutParams = LinearLayout.LayoutParams((7f * emPx).toInt(), ViewGroup.LayoutParams.MATCH_PARENT)
+				setPadding(
+					(0.3f * emPx).toInt(),
+					(0.45f * emPx).toInt(),
+					(0.3f * emPx).toInt(),
+					(0.45f * emPx).toInt()
+				)
+				layoutParams = LinearLayout.LayoutParams(
+					(7f * emPx).toInt(),
+					ViewGroup.LayoutParams.MATCH_PARENT
+				)
 			}
 			head.addView(plainText("< ${BulletinPresentation.displayTitle(item.title)} >").apply {
 				setTextColor(palette.tName)
@@ -723,14 +821,20 @@ class ChurchBulletinActivity : AppCompatActivity() {
 				setTextColor(palette.goldInk)
 				// 구절 줄 사이는 촘촘하게(웹 앱은 1.75지만 안드로이드 화면에서는 너무 넓어 보여 줄였다).
 				setLineSpacing(0f, 1.3f)
-				setPadding((0.7f * emPx).toInt(), (0.45f * emPx).toInt(), (0.7f * emPx).toInt(), (0.45f * emPx).toInt())
+				setPadding(
+					(0.7f * emPx).toInt(),
+					(0.45f * emPx).toInt(),
+					(0.7f * emPx).toInt(),
+					(0.45f * emPx).toInt()
+				)
 				layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
 			})
 			section.addView(row)
 			if (index < items.lastIndex) {
 				section.addView(View(this).apply {
 					setBackgroundColor(palette.line)
-					layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(1))
+					layoutParams =
+						LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(1))
 				})
 			}
 		}
@@ -744,7 +848,8 @@ class ChurchBulletinActivity : AppCompatActivity() {
 	private class BandDrawable(c1: Int, c2: Int, c3: Int) : Drawable() {
 		private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
 		private val path = Path()
-		private val stops = listOf(Triple(0f, 0.66f, c1), Triple(0.66f, 0.80f, c2), Triple(0.80f, 1f, c3))
+		private val stops =
+			listOf(Triple(0f, 0.66f, c1), Triple(0.66f, 0.80f, c2), Triple(0.80f, 1f, c3))
 
 		override fun draw(canvas: Canvas) {
 			val w = bounds.width().toFloat()
@@ -825,7 +930,12 @@ class ChurchBulletinActivity : AppCompatActivity() {
 			val ref = BulletinReferences.parseScripture(text)
 			if (ref != null) {
 				val spannable = SpannableString(text)
-				spannable.setSpan(underlineSpan { openBible(ref) }, 0, text.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+				spannable.setSpan(
+					underlineSpan { openBible(ref) },
+					0,
+					text.length,
+					Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+				)
 				view.text = spannable
 				enableLinks(view)
 			}
@@ -838,7 +948,12 @@ class ChurchBulletinActivity : AppCompatActivity() {
 		val view = plainText(text)
 		val ref = BulletinReferences.parseScripture(text) ?: return view
 		val spannable = SpannableString(text)
-		spannable.setSpan(underlineSpan { openBible(ref) }, 0, text.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+		spannable.setSpan(
+			underlineSpan { openBible(ref) },
+			0,
+			text.length,
+			Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+		)
 		view.text = spannable
 		enableLinks(view)
 		return view
@@ -866,10 +981,17 @@ class ChurchBulletinActivity : AppCompatActivity() {
 	private fun addSermon(bulletin: Bulletin) {
 		lifecycleScope.launch {
 			try {
-				val prefill = BulletinActions.buildSermonPrefill(this@ChurchBulletinActivity, bulletin)
-				startActivity(AddSermonActivity.bulletinIntent(this@ChurchBulletinActivity, prefill))
+				val prefill =
+					BulletinActions.buildSermonPrefill(this@ChurchBulletinActivity, bulletin)
+				startActivity(
+					AddSermonActivity.bulletinIntent(
+						this@ChurchBulletinActivity,
+						prefill
+					)
+				)
 			} catch (e: Exception) {
-				Toast.makeText(this@ChurchBulletinActivity, "설교를 추가하지 못했어요", Toast.LENGTH_SHORT).show()
+				Toast.makeText(this@ChurchBulletinActivity, "설교를 추가하지 못했어요", Toast.LENGTH_SHORT)
+					.show()
 			}
 		}
 	}
@@ -881,14 +1003,28 @@ class ChurchBulletinActivity : AppCompatActivity() {
 		picker.onGroupSelected = { group ->
 			lifecycleScope.launch {
 				try {
-					val id = BulletinActions.addScriptureToMemorization(this@ChurchBulletinActivity, group.id, range)
+					val id = BulletinActions.addScriptureToMemorization(
+						this@ChurchBulletinActivity,
+						group.id,
+						range
+					)
 					if (id == null) {
-						Toast.makeText(this@ChurchBulletinActivity, "이미 등록된 구절이에요", Toast.LENGTH_SHORT).show()
+						Toast.makeText(
+							this@ChurchBulletinActivity,
+							"이미 등록된 구절이에요",
+							Toast.LENGTH_SHORT
+						).show()
 					} else {
-						startActivity(MemorizationVerseDetailActivity.createIntent(this@ChurchBulletinActivity, id))
+						startActivity(
+							MemorizationVerseDetailActivity.createIntent(
+								this@ChurchBulletinActivity,
+								id
+							)
+						)
 					}
 				} catch (e: Exception) {
-					Toast.makeText(this@ChurchBulletinActivity, "암송에 추가하지 못했어요", Toast.LENGTH_SHORT).show()
+					Toast.makeText(this@ChurchBulletinActivity, "암송에 추가하지 못했어요", Toast.LENGTH_SHORT)
+						.show()
 				}
 			}
 		}
