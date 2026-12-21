@@ -30,6 +30,7 @@ class PreacherManageAdapter(
 		val dragHandle: TextView = view.findViewById(R.id.text_drag_handle)
 		val name: TextView = view.findViewById(R.id.text_preacher_name)
 		val count: TextView = view.findViewById(R.id.text_preacher_count)
+		val chevron: View = view.findViewById(R.id.icon_row_chevron)
 		val editBtn: ImageView = view.findViewById(R.id.btn_edit_preacher)
 		val deleteBtn: ImageView = view.findViewById(R.id.btn_delete_preacher)
 	}
@@ -45,6 +46,7 @@ class PreacherManageAdapter(
 		val row = rows[position]
 		holder.name.text = row.preacher.name
 		holder.count.visibility = if (isEditMode) View.GONE else View.VISIBLE
+		holder.chevron.visibility = if (isEditMode) View.GONE else View.VISIBLE
 		holder.count.text = "${row.count}개"
 
 		holder.editBtn.visibility = if (isEditMode) View.VISIBLE else View.GONE
