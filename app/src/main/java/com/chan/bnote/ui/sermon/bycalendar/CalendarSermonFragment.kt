@@ -15,6 +15,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.chan.bnote.R
 import com.chan.bnote.data.AppSettings
 import com.chan.bnote.data.BibleDatabase
+import com.chan.bnote.ui.common.SkeletonGate
 import com.chan.bnote.data.DateUtils
 import com.chan.bnote.data.sermon.Sermon
 import com.chan.bnote.ui.FabAddHandler
@@ -70,8 +71,15 @@ class CalendarSermonFragment : Fragment(), SermonSortableFragment, FabAddHandler
 		return inflater.inflate(R.layout.fragment_sermon_calendar, container, false)
 	}
 
+	private var skeletonGate: SkeletonGate? = null
+
+	/** 처음 불러오는 동안만 스켈레톤을 쓴다(날짜를 바꿀 때마다 목록을 비우면 오히려 깜빡인다). */
+	private var listLoadedOnce = false
+
 	override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
 		super.onViewCreated(view, savedInstanceState)
+
+		skeletonGate = SkeletonGate(view.findViewById(R.id.skeleton_sermons_by_date))
 
 		monthYearText = view.findViewById(R.id.text_month_year)
 		gridRecycler = view.findViewById(R.id.recycler_calendar_grid)
@@ -280,6 +288,7 @@ class CalendarSermonFragment : Fragment(), SermonSortableFragment, FabAddHandler
 	}
 
 	private fun loadSermonsForSelectedDate() {
+		if (!listLoadedOnce) skeletonGate?.start()
 		lifecycleScope.launch {
 			val db = BibleDatabase.getInstance(requireContext().applicationContext)
 			val sermons = db.sermonDao().getByDate(selectedDate)
@@ -311,6 +320,9 @@ class CalendarSermonFragment : Fragment(), SermonSortableFragment, FabAddHandler
 	}
 
 	private fun renderList(sermons: List<Sermon>) {
+		// 첫 결과가 오면 스켈레톤을 걷는다(이후 날짜를 바꿀 때는 기존 목록을 그대로 두고 바꾼다).
+		listLoadedOnce = true
+		skeletonGate?.stop()
 		val recyclerView = view?.findViewById<RecyclerView>(R.id.recycler_sermons_by_date) ?: return
 		val emptyText = view?.findViewById<TextView>(R.id.text_empty_calendar) ?: return
 

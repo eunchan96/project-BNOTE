@@ -19,6 +19,7 @@ import com.chan.bnote.data.BibleDatabase
 import com.chan.bnote.data.DateUtils
 import com.chan.bnote.data.mypage.gratitude.GratitudeNote
 import com.chan.bnote.ui.common.HorizontalSwipeInterceptLayout
+import com.chan.bnote.ui.common.SkeletonGate
 import com.chan.bnote.ui.sermon.bycalendar.CalendarDayCell
 import com.chan.bnote.ui.sermon.bycalendar.CalendarGridAdapter
 import com.chan.bnote.ui.sermon.bycalendar.MonthYearPickerBottomSheet
@@ -44,6 +45,10 @@ class GratitudeActivity : AppCompatActivity() {
 
 	private lateinit var monthYearText: TextView
 	private lateinit var gridRecycler: RecyclerView
+	private var skeletonGate: SkeletonGate? = null
+
+	/** 처음 불러오는 동안만 스켈레톤을 쓴다(날짜를 바꿀 때마다 목록을 비우면 오히려 깜빡인다). */
+	private var listLoadedOnce = false
 
 	private val addLauncher = registerForActivityResult(
 		ActivityResultContracts.StartActivityForResult()
@@ -112,6 +117,7 @@ class GratitudeActivity : AppCompatActivity() {
 
 		monthYearText = findViewById(R.id.text_month_year)
 		gridRecycler = findViewById(R.id.recycler_calendar_grid)
+		skeletonGate = SkeletonGate(findViewById(R.id.skeleton_gratitude_by_date))
 		gridRecycler.layoutManager = GridLayoutManager(this, 7)
 
 		monthYearText.setOnClickListener {
@@ -284,6 +290,7 @@ class GratitudeActivity : AppCompatActivity() {
 	}
 
 	private fun loadNotesForSelectedDate() {
+		if (!listLoadedOnce) skeletonGate?.start()
 		lifecycleScope.launch {
 			val db = BibleDatabase.getInstance(applicationContext)
 			val notes = db.gratitudeNoteDao().getByDate(selectedDate)
@@ -292,6 +299,9 @@ class GratitudeActivity : AppCompatActivity() {
 	}
 
 	private fun renderList(notes: List<GratitudeNote>) {
+		// 첫 결과가 오면 스켈레톤을 걷는다(이후 날짜를 바꿀 때는 기존 목록을 그대로 두고 바꾼다).
+		listLoadedOnce = true
+		skeletonGate?.stop()
 		val recyclerView = findViewById<RecyclerView>(R.id.recycler_gratitude_by_date)
 		val emptyText = findViewById<TextView>(R.id.text_empty_gratitude_calendar)
 

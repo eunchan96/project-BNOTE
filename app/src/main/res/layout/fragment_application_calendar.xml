@@ -189,10 +189,19 @@
             android:padding="24dp"
             android:gravity="center"
             android:text="이 날짜에 등록된 적용이 없어요"
-            android:textColor="@color/text_hint" />
+            android:textColor="@color/text_hint"
+            android:visibility="gone" />
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/recycler_applications_by_date"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:visibility="gone" />
+
+        <!-- 처음 불러오는 동안 보이는 회색 자리표시(120ms 넘게 걸릴 때만 보임) -->
+        <com.chan.bnote.ui.common.SkeletonListView
+            android:id="@+id/skeleton_applications_by_date"
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"
