@@ -50,4 +50,5 @@
     <color name="red_letter">#C97B6E</color>
     <color name="chip_soft_bg">#332A26</color>
     <color name="chip_soft_text">#D7C2B6</color>
+    <color name="calendar_selected_bg">#59795548</color>
 </resources>

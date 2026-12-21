@@ -191,6 +191,12 @@ class CalendarSermonFragment : Fragment(), SermonSortableFragment, FabAddHandler
 			val cells = buildMonthCells(currentYear, currentMonth0, colorsByDate)
 			gridRecycler.adapter = CalendarGridAdapter(cells, selectedDate) { cell ->
 				selectedDate = cell.dateMillis
+				if (!cell.isCurrentMonth) {
+					// 앞뒤 달의 날짜를 누르면 그 달로 넘어가며 고른다.
+					val (y, m) = cell.yearAndMonth0()
+					currentYear = y
+					currentMonth0 = m
+				}
 				loadCalendarGrid() // 선택 표시 갱신을 위해 그리드 다시 그림
 				loadSermonsForSelectedDate()
 			}

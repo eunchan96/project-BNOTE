@@ -73,4 +73,6 @@
     <color name="notice_type_tip_text">#4E7D52</color>
     <color name="notice_type_general_bg">#E6EBEF</color>
     <color name="notice_type_general_text">#57656F</color>
+    <!-- 달력에서 고른 날 칸 배경(웹 앱: 갈색 15%, 다크모드 35%) -->
+    <color name="calendar_selected_bg">#26795548</color>
 </resources>

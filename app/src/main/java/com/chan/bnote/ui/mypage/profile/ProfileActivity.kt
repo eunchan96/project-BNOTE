@@ -36,6 +36,7 @@ import com.chan.bnote.ui.mypage.prayer.PrayerRequestActivity
 import com.chan.bnote.ui.sermon.bycalendar.CalendarDayCell
 import com.chan.bnote.ui.sermon.bycalendar.CalendarGridAdapter
 import com.chan.bnote.ui.sermon.bycalendar.MonthYearPickerBottomSheet
+import com.chan.bnote.ui.sermon.bycalendar.yearAndMonth0
 import com.chan.bnote.ui.sermon.detail.SermonDetailActivity
 import kotlinx.coroutines.launch
 import java.util.Calendar
@@ -423,7 +424,16 @@ class ProfileActivity : AppCompatActivity() {
 
 			val cells = buildActivityMonthCells(calendarYear, calendarMonth0, colorsByDate)
 			findViewById<RecyclerView>(R.id.recycler_profile_calendar_grid).adapter =
-				CalendarGridAdapter(cells, -1L) { cell -> showActivitiesForDate(cell.dateMillis) }
+				CalendarGridAdapter(cells, -1L) { cell ->
+					if (!cell.isCurrentMonth) {
+						// 앞뒤 달의 날짜를 누르면 그 달로 넘어간다.
+						val (y, m) = cell.yearAndMonth0()
+						calendarYear = y
+						calendarMonth0 = m
+						loadActivityCalendar()
+					}
+					showActivitiesForDate(cell.dateMillis)
+				}
 		}
 	}
 
