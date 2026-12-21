@@ -1,5 +1,6 @@
 package com.chan.bnote.ui.bible.scrap
 
+import com.chan.bnote.ui.common.GridColumns
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
@@ -9,7 +10,6 @@ import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
-import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.chan.bnote.R
@@ -58,7 +58,7 @@ class ScrapActivity : AppCompatActivity() {
 		btnManageGroups = findViewById(R.id.btn_manage_groups)
 		btnAddGroup = findViewById(R.id.btn_add_group)
 
-		groupRecycler.layoutManager = GridLayoutManager(this, 3)
+		GridColumns.autoFit(groupRecycler)
 		verseRecycler.layoutManager = LinearLayoutManager(this)
 		verseRecycler.addItemDecoration(InsetDividerDecoration(this))
 

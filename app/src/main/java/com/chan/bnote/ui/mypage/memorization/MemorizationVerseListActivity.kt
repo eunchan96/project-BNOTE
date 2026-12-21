@@ -1,5 +1,6 @@
 package com.chan.bnote.ui.mypage.memorization
 
+import com.chan.bnote.ui.common.GridColumns
 import android.os.Bundle
 import android.view.View
 import android.widget.EditText
@@ -13,7 +14,6 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
-import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.chan.bnote.R
@@ -58,7 +58,7 @@ class MemorizationVerseListActivity : AppCompatActivity() {
 		verseRecycler = findViewById(R.id.recycler_group_verses)
 		detailGroupNameText = findViewById(R.id.text_detail_group_name)
 
-		groupRecycler.layoutManager = GridLayoutManager(this, 3)
+		GridColumns.autoFit(groupRecycler)
 		verseRecycler.layoutManager = LinearLayoutManager(this)
 		verseRecycler.addItemDecoration(InsetDividerDecoration(this))
 
