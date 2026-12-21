@@ -22,6 +22,7 @@ class EmptyStateView @JvmOverloads constructor(
 ) : LinearLayout(context, attrs) {
 
 	private val actionButton: TextView
+	private val titleView: TextView
 
 	init {
 		orientation = VERTICAL
@@ -49,14 +50,15 @@ class EmptyStateView @JvmOverloads constructor(
 			addView(circle)
 		}
 
-		addView(TextView(context).apply {
+		titleView = TextView(context).apply {
 			text = titleText
 			textSize = 16f
 			gravity = Gravity.CENTER
 			setTextColor(ContextCompat.getColor(context, R.color.text_primary))
 			layoutParams = LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT)
 				.apply { topMargin = dp(16) }
-		})
+		}
+		addView(titleView)
 
 		if (!hintText.isNullOrEmpty()) {
 			addView(TextView(context).apply {
@@ -85,6 +87,11 @@ class EmptyStateView @JvmOverloads constructor(
 				.apply { topMargin = dp(20) }
 		}
 		addView(actionButton)
+	}
+
+	/** 제목을 상황에 따라 바꿔야 할 때(예: 알림 필터별 문구). */
+	fun setTitle(text: CharSequence) {
+		titleView.text = text
 	}
 
 	/** 아래 버튼을 눌렀을 때의 동작. 버튼 글(emptyAction)이 레이아웃에 있어야 버튼이 보인다. */

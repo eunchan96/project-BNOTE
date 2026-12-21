@@ -1,5 +1,6 @@
 package com.chan.bnote.ui.bible.scrap
 
+import com.chan.bnote.ui.common.EmptyStateView
 import com.chan.bnote.ui.common.GridColumns
 import android.content.Intent
 import android.os.Bundle
@@ -66,6 +67,7 @@ class ScrapActivity : AppCompatActivity() {
 		findViewById<ImageView>(R.id.btn_back_from_detail).setOnClickListener { showGroupListScreen() }
 		btnManageGroups.setOnClickListener { toggleGroupManageMode() }
 		btnAddGroup.setOnClickListener { showAddGroupDialog() }
+		findViewById<EmptyStateView>(R.id.text_group_list_empty).setOnActionClick { showAddGroupDialog() }
 		editModeToggle.setOnClickListener { toggleEditMode() }
 
 		onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
@@ -127,7 +129,7 @@ class ScrapActivity : AppCompatActivity() {
 				ScrapGroupRow(group, db.scrapDao().getScrapsByGroup(group.id).size)
 			}
 
-			findViewById<TextView>(R.id.text_group_list_empty).visibility =
+			findViewById<View>(R.id.text_group_list_empty).visibility =
 				if (groups.isEmpty()) View.VISIBLE else View.GONE
 
 			groupRecycler.adapter = ScrapGroupRowAdapter(
@@ -201,7 +203,7 @@ class ScrapActivity : AppCompatActivity() {
 			val db = BibleDatabase.getInstance(applicationContext)
 			val scraps = db.scrapDao().getScrapsByGroup(group.id)
 
-			findViewById<TextView>(R.id.text_detail_empty).visibility =
+			findViewById<View>(R.id.text_detail_empty).visibility =
 				if (scraps.isEmpty()) View.VISIBLE else View.GONE
 
 			verseRecycler.adapter = ScrapVerseAdapter(

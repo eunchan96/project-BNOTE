@@ -1,5 +1,6 @@
 package com.chan.bnote.ui.mypage.memorization
 
+import com.chan.bnote.ui.common.EmptyStateView
 import com.chan.bnote.ui.common.GridColumns
 import android.os.Bundle
 import android.view.View
@@ -71,6 +72,8 @@ class MemorizationVerseListActivity : AppCompatActivity() {
 		btnAddGroup = findViewById(R.id.btn_add_group)
 		btnManageGroups.setOnClickListener { toggleGroupManageMode() }
 		btnAddGroup.setOnClickListener { showAddGroupDialog() }
+		findViewById<EmptyStateView>(R.id.text_group_list_empty).setOnActionClick { showAddGroupDialog() }
+		findViewById<EmptyStateView>(R.id.text_detail_empty).setOnActionClick { showAddPicker() }
 		findViewById<TextView>(R.id.btn_add_verse).setOnClickListener { showAddPicker() }
 		findViewById<TextView>(R.id.btn_practice_group).setOnClickListener {
 			val group = selectedGroup ?: return@setOnClickListener
@@ -131,7 +134,7 @@ class MemorizationVerseListActivity : AppCompatActivity() {
 				MemorizationGroupRow(group, db.memorizationVerseDao().getByGroup(group.id).size)
 			}
 
-			findViewById<TextView>(R.id.text_group_list_empty).visibility =
+			findViewById<View>(R.id.text_group_list_empty).visibility =
 				if (groups.isEmpty()) View.VISIBLE else View.GONE
 
 			groupRecycler.adapter = MemorizationGroupRowAdapter(
@@ -214,7 +217,7 @@ class MemorizationVerseListActivity : AppCompatActivity() {
 			val db = BibleDatabase.getInstance(applicationContext)
 			val verses = db.memorizationVerseDao().getByGroup(group.id)
 
-			findViewById<TextView>(R.id.text_detail_empty).visibility =
+			findViewById<View>(R.id.text_detail_empty).visibility =
 				if (verses.isEmpty()) View.VISIBLE else View.GONE
 
 			verseRecycler.adapter = MemorizationVerseAdapter(
