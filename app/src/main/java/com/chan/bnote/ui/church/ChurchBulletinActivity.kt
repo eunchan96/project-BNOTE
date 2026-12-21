@@ -4,6 +4,7 @@ import android.content.Intent
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
+import android.graphics.Path
 import android.graphics.PixelFormat
 import android.graphics.Typeface
 import android.graphics.drawable.Drawable
@@ -64,8 +65,6 @@ class ChurchBulletinActivity : AppCompatActivity() {
 		private const val WIDE_DP = 520
 
 		// 홈페이지 주보의 색(paper.module.css "classic"). 글자색은 앱의 라이트/다크를 따른다.
-		private const val RED = "#E0261B"
-		private const val GREEN = "#0B7D38"
 	}
 
 	private var list: List<BulletinSummary>? = null
@@ -76,7 +75,6 @@ class ChurchBulletinActivity : AppCompatActivity() {
 	private var detailJob: Job? = null
 
 	private lateinit var barDate: View
-	private lateinit var dividerDate: View
 	private lateinit var textDate: TextView
 	private lateinit var btnOlder: ImageView
 	private lateinit var btnNewer: ImageView
@@ -106,7 +104,6 @@ class ChurchBulletinActivity : AppCompatActivity() {
 		findViewById<ImageView>(R.id.btn_top_bar_back).setOnClickListener { finish() }
 
 		barDate = findViewById(R.id.bar_church_date)
-		dividerDate = findViewById(R.id.divider_church_date)
 		textDate = findViewById(R.id.text_church_date)
 		btnOlder = findViewById(R.id.btn_church_older)
 		btnNewer = findViewById(R.id.btn_church_newer)
@@ -158,7 +155,6 @@ class ChurchBulletinActivity : AppCompatActivity() {
 		textMessage.visibility = View.GONE
 		if (current.isEmpty()) {
 			barDate.visibility = View.GONE
-			dividerDate.visibility = View.GONE
 			scrollPaper.visibility = View.GONE
 			emptyView.visibility = View.VISIBLE
 			// 제목은 상황에 따라 바꾼다.
@@ -166,7 +162,6 @@ class ChurchBulletinActivity : AppCompatActivity() {
 			return
 		}
 		barDate.visibility = View.VISIBLE
-		dividerDate.visibility = View.VISIBLE
 		val index = currentIndex
 		textDate.text = if (index >= 0) formatServiceDate(current[index].serviceDate) else "날짜 선택"
 		btnOlder.alpha = if (canOlder && !moreBusy) 1f else 0.3f
@@ -320,11 +315,12 @@ class ChurchBulletinActivity : AppCompatActivity() {
 		textMessage.visibility = View.GONE
 		detailJob = lifecycleScope.launch {
 			val saved = BulletinStore.getSavedBulletin(this@ChurchBulletinActivity, id)
-			if (saved != null) showPaper(saved)
+			if (saved != null) showPaper(saved) else showSkeleton()
 			val fresh = BulletinStore.fetchBulletin(this@ChurchBulletinActivity, id)
 			if (fresh != null) {
 				showPaper(fresh)
 			} else if (saved == null) {
+				stopSkeleton()
 				scrollPaper.visibility = View.GONE
 				textMessage.visibility = View.VISIBLE
 				textMessage.text = "주보를 불러오지 못했어요. 인터넷 연결을 확인해 주세요."
@@ -332,7 +328,96 @@ class ChurchBulletinActivity : AppCompatActivity() {
 		}
 	}
 
+	private var skeletonAnimator: android.animation.ValueAnimator? = null
+
+	override fun onDestroy() {
+		skeletonAnimator?.cancel()
+		super.onDestroy()
+	}
+
+	private fun stopSkeleton() {
+		skeletonAnimator?.cancel()
+		skeletonAnimator = null
+		containerPaper.alpha = 1f
+	}
+
+	/**
+	 * 불러오는 동안의 자리 표시: 띠 제목 · 이름 | 값 줄들 · 토라&토브(웹 앱 BulletinSkeleton과 같은 모양). 상단바와 날짜 줄은
+	 * 이미 있으므로 본문 모양만 그리고, 천천히 깜빡인다.
+	 */
+	private fun showSkeleton() {
+		stopSkeleton()
+		textMessage.visibility = View.GONE
+		scrollPaper.visibility = View.VISIBLE
+		containerPaper.removeAllViews()
+
+		fun bar(widthPx: Int, heightDp: Int, alpha: Float = 1f) = View(this).apply {
+			background = android.graphics.drawable.GradientDrawable().apply {
+				cornerRadius = dp(4).toFloat()
+				setColor(ContextCompat.getColor(context, R.color.skeleton_bar))
+			}
+			this.alpha = alpha
+			layoutParams = LinearLayout.LayoutParams(widthPx, dp(heightDp))
+		}
+		fun group(rows: LinearLayout.() -> Unit) = LinearLayout(this).apply {
+			orientation = LinearLayout.VERTICAL
+			layoutParams = LinearLayout.LayoutParams(
+				ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+			).apply { bottomMargin = dp(24) }
+			rows()
+		}
+
+		val nameWidth = (5.5f * emPx).toInt()
+		val screenWidth = resources.displayMetrics.widthPixels - dp(40)
+		containerPaper.addView(group {
+			addView(bar(ViewGroup.LayoutParams.MATCH_PARENT, 36))
+			for (percent in listOf(48, 62, 40, 70, 54, 44, 66, 58)) {
+				addView(LinearLayout(context).apply {
+					orientation = LinearLayout.HORIZONTAL
+					gravity = Gravity.CENTER_VERTICAL
+					layoutParams = LinearLayout.LayoutParams(
+						ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+					).apply { topMargin = dp(16) }
+					addView(bar(nameWidth, 16))
+					addView(bar((screenWidth * percent / 100f).toInt().coerceAtMost(screenWidth - nameWidth - dp(16)), 16, 0.7f).apply {
+						(layoutParams as LinearLayout.LayoutParams).marginStart = dp(16)
+					})
+				})
+			}
+		})
+		containerPaper.addView(group {
+			addView(bar(ViewGroup.LayoutParams.MATCH_PARENT, 36))
+			repeat(2) {
+				addView(LinearLayout(context).apply {
+					orientation = LinearLayout.HORIZONTAL
+					layoutParams = LinearLayout.LayoutParams(
+						ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+					).apply { topMargin = dp(16) }
+					addView(bar(nameWidth, 48))
+					addView(LinearLayout(context).apply {
+						orientation = LinearLayout.VERTICAL
+						layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+							.apply { marginStart = dp(16) }
+						addView(bar(ViewGroup.LayoutParams.MATCH_PARENT, 16, 0.7f))
+						addView(bar((screenWidth * 0.5f).toInt(), 16, 0.7f).apply {
+							(layoutParams as LinearLayout.LayoutParams).topMargin = dp(8)
+						})
+					})
+				})
+			}
+		})
+
+		skeletonAnimator = android.animation.ValueAnimator.ofFloat(1f, 0.55f).apply {
+			duration = 800
+			repeatMode = android.animation.ValueAnimator.REVERSE
+			repeatCount = android.animation.ValueAnimator.INFINITE
+			addUpdateListener { containerPaper.alpha = it.animatedValue as Float }
+			start()
+		}
+	}
+
 	private fun showPaper(bulletin: Bulletin) {
+		stopSkeleton()
 		textMessage.visibility = View.GONE
 		scrollPaper.visibility = View.VISIBLE
 		containerPaper.removeAllViews()
@@ -345,7 +430,7 @@ class ChurchBulletinActivity : AppCompatActivity() {
 		val order = BulletinPresentation.worshipOrderOf(bulletin)
 		val torah = BulletinPresentation.torahItemsOf(bulletin)
 
-		if (order != null) views.add(buildOrderSection(bulletin, order))
+		if (order != null) views.add(buildOrderSection(order))
 		if (torah.isNotEmpty()) views.add(buildTorahSection(torah).also {
 			if (order != null) (it.layoutParams as LinearLayout.LayoutParams).topMargin = (1.6f * emPx).toInt()
 		})
@@ -356,89 +441,135 @@ class ChurchBulletinActivity : AppCompatActivity() {
 			})
 		}
 
-		views.add(TextView(this).apply {
-			text = "주보 보러 가기"
-			textSize = 15f
-			setTypeface(typeface, Typeface.BOLD)
-			gravity = Gravity.CENTER
-			setTextColor(ContextCompat.getColor(context, R.color.brown_text))
-			setBackgroundResource(R.drawable.bg_editor_field)
-			setPadding(0, dp(14), 0, dp(14))
-			isClickable = true
-			isFocusable = true
-			layoutParams = LinearLayout.LayoutParams(
-				ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
-			).apply { topMargin = dp(32); bottomMargin = dp(32) }
-			setOnClickListener {
-				startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("$SITE/${bulletin.serviceDate}")))
+		// 설교 추가 · 암송에 추가는 맨 아래에 두 칸을 같은 폭으로 나란히, 그 아래에 주보 보러 가기.
+		val canAddSermon = order != null &&
+			order.rows.any { normalizeLabel(it.label) == "말씀선포" } &&
+			BulletinActions.sermonTitleOf(bulletin).isNotEmpty()
+		val torahRef = torah.firstOrNull {
+			normalizeLabel(it.title) == "토라&토브" && BulletinReferences.memorizableRange(it.reference) != null
+		}?.reference
+		if (canAddSermon || torahRef != null) {
+			views.add(LinearLayout(this).apply {
+				orientation = LinearLayout.HORIZONTAL
+				layoutParams = LinearLayout.LayoutParams(
+					ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+				).apply { topMargin = dp(32) }
+				if (canAddSermon) addView(bottomButton("설교 추가", R.drawable.bg_book_button, R.color.brown_text) { addSermon(bulletin) })
+				if (torahRef != null) addView(bottomButton("암송에 추가", R.drawable.bg_book_button, R.color.brown_text) { addToMemorization(torahRef) })
+			})
+		}
+
+		views.add(bottomButton("주보 보러 가기", R.drawable.bg_save_button, R.color.white) {
+			startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("$SITE/${bulletin.serviceDate}")))
+		}.apply {
+			(layoutParams as LinearLayout.LayoutParams).apply {
+				width = ViewGroup.LayoutParams.MATCH_PARENT
+				weight = 0f
+				topMargin = dp(if (canAddSermon || torahRef != null) 8 else 32)
+				bottomMargin = dp(32)
+				marginStart = 0
+				marginEnd = 0
 			}
 		})
 		return views
 	}
 
+	/** 하단 버튼: 감사 노트 편집 화면의 "항목 추가 / 순서 변경"처럼 같은 폭으로 나란히(위 두 칸은 weight 1). */
+	private fun bottomButton(label: String, background: Int, textColor: Int, onClick: () -> Unit): TextView =
+		TextView(this).apply {
+			text = label
+			textSize = 15f
+			setTypeface(typeface, if (background == R.drawable.bg_save_button) Typeface.BOLD else Typeface.NORMAL)
+			gravity = Gravity.CENTER
+			setTextColor(ContextCompat.getColor(context, textColor))
+			setBackgroundResource(background)
+			setPadding(dp(8), dp(13), dp(8), dp(13))
+			isClickable = true
+			isFocusable = true
+			layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
+				marginStart = dp(4)
+				marginEnd = dp(4)
+			}
+			setOnClickListener { onClick() }
+		}
+
+	// ---- 색 ----
+
+	/** 홈페이지 주보의 색(paper.module.css "classic") + 다크 모드에서 읽히는 톤(웹 앱 bulletin.module.css와 같은 값). */
+	private class Palette(dark: Boolean) {
+		private fun c(light: String, night: String) = Color.parseColor(if (dark) night else light)
+		val ink = c("#3D342B", "#E6DDD6")
+		val name = c("#4A4036", "#E6DDD6")
+		val sub = c("#5A4D3E", "#B9ABA0")
+		val line = c("#CFC6B8", "#4A423D")
+		val dot = c("#8F8476", "#77695F")
+		val tName = c("#5D4037", "#7A5F55")
+		val tRef = c("#7A5545", "#B58F7E")
+		val c1 = c("#795548", "#6D4C41")
+		val c2 = c("#A1887F", "#5A4038")
+		val c3 = c("#D7CCC8", "#3E2F2A")
+		val red = c("#E0261B", "#FF8A7A")
+		val green = c("#0B7D38", "#7FD18F")
+		val goldInk = c("#5D4037", "#DCD0C7")
+		val intro = c("#6D4C41", "#CDB8AC")
+	}
+
+	private val palette: Palette by lazy {
+		val night = resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK
+		Palette(night == android.content.res.Configuration.UI_MODE_NIGHT_YES)
+	}
+
 	// ---- 예배 순서 ----
 
-	private fun buildOrderSection(bulletin: Bulletin, order: BulletinItem.Worship): View {
+	/** 색 띠 제목(예배 순서 · 토라&토브): 흰 굵은 글씨, 넓은 글자 간격, 사선으로 나뉜 세 가지 갈색. */
+	private fun bandTitle(title: String): TextView = TextView(this).apply {
+		text = title
+		setTextSize(TypedValue.COMPLEX_UNIT_PX, emPx * 1.2f)
+		setTypeface(typeface, Typeface.BOLD)
+		setTextColor(Color.WHITE)
+		letterSpacing = 0.42f
+		background = BandDrawable(palette.c1, palette.c2, palette.c3)
+		setPadding((0.9f * emPx).toInt(), (0.28f * emPx).toInt(), (0.9f * emPx).toInt(), (0.28f * emPx).toInt())
+		layoutParams = LinearLayout.LayoutParams(
+			ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+		).apply { bottomMargin = emPx.toInt() }
+	}
+
+	private fun buildOrderSection(order: BulletinItem.Worship): View {
 		val section = LinearLayout(this).apply {
 			orientation = LinearLayout.VERTICAL
 			layoutParams = LinearLayout.LayoutParams(
 				ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
 			)
 		}
+		section.addView(bandTitle(if (order.title.trim() == "예배 순서") "주일 하늘보좌 예배" else order.title))
 
-		// 날개 두 개 달린 제목. 날개 그림은 모양만 쓰고 앱의 갈색으로 칠한다.
-		section.addView(LinearLayout(this).apply {
-			orientation = LinearLayout.HORIZONTAL
-			gravity = Gravity.CENTER
-			layoutParams = LinearLayout.LayoutParams(
-				ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
-			).apply { bottomMargin = emPx.toInt() }
-			fun wing(res: Int) = ImageView(context).apply {
-				setImageResource(res)
-				imageTintList = ContextCompat.getColorStateList(context, R.color.brown_text)
-				scaleType = ImageView.ScaleType.FIT_CENTER
-				layoutParams = LinearLayout.LayoutParams((2.15f * emPx).toInt(), (1.5f * emPx).toInt())
-			}
-			addView(wing(R.drawable.church_wing_left))
-			addView(TextView(context).apply {
-				text = if (order.title.trim() == "예배 순서") "주일 하늘보좌 예배" else order.title
-				setTextSize(TypedValue.COMPLEX_UNIT_PX, emPx * 1.36f)
-				setTypeface(typeface, Typeface.BOLD)
-				setTextColor(ContextCompat.getColor(context, R.color.brown_text))
-				gravity = Gravity.CENTER
-				setPadding((0.6f * emPx).toInt(), 0, (0.6f * emPx).toInt(), 0)
-				setLineSpacing(0f, 1.2f)
-			})
-			addView(wing(R.drawable.church_wing_right))
-		})
-
-		val sermonTitle = BulletinActions.sermonTitleOf(bulletin)
 		for (row in order.rows) {
 			if (row.full) {
 				section.addView(plainText(row.label.replace(Regex("^\\s*↑\\s*"), "")).apply {
 					gravity = Gravity.CENTER
-					setTextColor(ContextCompat.getColor(context, R.color.brown_text))
+					setTextColor(palette.intro)
 					setLineSpacing(0f, 1.85f)
 					layoutParams = LinearLayout.LayoutParams(
 						ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
 					).apply { bottomMargin = (0.6f * emPx).toInt() }
 				})
 			} else {
-				val sermon = normalizeLabel(row.label) == "말씀선포" && sermonTitle.isNotEmpty()
-				section.addView(if (isWide) wideRow(row, bulletin, sermon) else narrowRow(row, bulletin, sermon))
+				section.addView(if (isWide) wideRow(row) else narrowRow(row))
 			}
 		}
 		return section
 	}
 
+	/** 성경봉독은 빨강, 말씀 선포는 초록(굵게). */
 	private fun emphColor(row: WorshipRow): Int? = when (normalizeLabel(row.label)) {
-		"성경봉독" -> Color.parseColor(RED)
-		"말씀선포" -> Color.parseColor(GREEN)
+		"성경봉독" -> palette.red
+		"말씀선포" -> palette.green
 		else -> null
 	}
 
 	/** 좁은 화면: 이름 | 값 (2열, 좌측 정렬). 이름 칸 오른쪽의 세로선은 줄 사이에 틈이 없어 한 줄로 이어진다. */
-	private fun narrowRow(row: WorshipRow, bulletin: Bulletin, sermon: Boolean): View {
+	private fun narrowRow(row: WorshipRow): View {
 		val line = BulletinPresentation.orderLine(row)
 		val vPad = (0.4f * emPx).toInt()
 		val container = LinearLayout(this).apply {
@@ -448,11 +579,12 @@ class ChurchBulletinActivity : AppCompatActivity() {
 			)
 		}
 		container.addView(plainText(line.label).apply {
+			setTextColor(palette.name)
 			setPadding(0, vPad, (0.4f * emPx).toInt(), vPad)
 			layoutParams = LinearLayout.LayoutParams((6f * emPx).toInt(), ViewGroup.LayoutParams.MATCH_PARENT)
 		})
 		container.addView(View(this).apply {
-			setBackgroundColor(ContextCompat.getColor(context, R.color.divider_light))
+			setBackgroundColor(palette.line)
 			layoutParams = LinearLayout.LayoutParams(dp(1), ViewGroup.LayoutParams.MATCH_PARENT)
 		})
 		val valueCell = LinearLayout(this).apply {
@@ -464,24 +596,15 @@ class ChurchBulletinActivity : AppCompatActivity() {
 		if (line.sub.isNotEmpty()) {
 			valueCell.addView(plainText(line.sub).apply {
 				setTextSize(TypedValue.COMPLEX_UNIT_PX, emPx * 0.88f)
-				setTextColor(ContextCompat.getColor(context, R.color.text_secondary))
+				setTextColor(palette.sub)
 			})
 		}
 		container.addView(valueCell)
-		if (sermon) {
-			container.addView(actionButton("설교 추가") { addSermon(bulletin) }.apply {
-				(layoutParams as LinearLayout.LayoutParams).apply {
-					gravity = Gravity.TOP
-					topMargin = vPad
-					marginStart = (0.3f * emPx).toInt()
-				}
-			})
-		}
 		return container
 	}
 
 	/** 넓은 화면: 홈페이지처럼 3열(↑ 이름 ···· 내용 ···· 맡은 이). */
-	private fun wideRow(row: WorshipRow, bulletin: Bulletin, sermon: Boolean): View {
+	private fun wideRow(row: WorshipRow): View {
 		val emph = emphColor(row)
 		val standing = row.label.trim().startsWith("↑")
 		val name = row.label.replace(Regex("^\\s*↑\\s*"), "").replace(Regex("\\s+"), "")
@@ -499,7 +622,7 @@ class ChurchBulletinActivity : AppCompatActivity() {
 			layoutParams = LinearLayout.LayoutParams((1.2f * emPx).toInt(), ViewGroup.LayoutParams.WRAP_CONTENT)
 		})
 		container.addView(SpreadTextView(this).apply {
-			setSpreadText(name, emPx, ContextCompat.getColor(context, R.color.text_primary))
+			setSpreadText(name, emPx, palette.ink)
 			layoutParams = LinearLayout.LayoutParams((6.2f * emPx).toInt(), ViewGroup.LayoutParams.WRAP_CONTENT)
 				.apply { marginStart = gap }
 		})
@@ -513,6 +636,7 @@ class ChurchBulletinActivity : AppCompatActivity() {
 		}
 		fun dots() = View(this).apply {
 			setBackgroundResource(R.drawable.bg_church_dots)
+			backgroundTintList = android.content.res.ColorStateList.valueOf(palette.dot)
 			// 점선은 가속 그리기에서 안 보이는 기기가 있어 소프트웨어로 그린다.
 			setLayerType(View.LAYER_TYPE_SOFTWARE, null)
 			layoutParams = LinearLayout.LayoutParams(0, dp(2), 1f).apply {
@@ -528,11 +652,6 @@ class ChurchBulletinActivity : AppCompatActivity() {
 					ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
 				)
 			})
-			if (sermon) {
-				leader.addView(actionButton("설교 추가") { addSermon(bulletin) }.apply {
-					(layoutParams as LinearLayout.LayoutParams).marginStart = (0.5f * emPx).toInt()
-				})
-			}
 			leader.addView(dots())
 		}
 		container.addView(leader)
@@ -541,16 +660,19 @@ class ChurchBulletinActivity : AppCompatActivity() {
 		val squashed = person.replace(Regex("\\s+"), "")
 		if (squashed.length <= 6) {
 			container.addView(SpreadTextView(this).apply {
-				setSpreadText(squashed, emPx, ContextCompat.getColor(context, R.color.text_primary))
+				setSpreadText(squashed, emPx, palette.ink)
 				layoutParams = LinearLayout.LayoutParams((6.2f * emPx).toInt(), ViewGroup.LayoutParams.WRAP_CONTENT)
 					.apply { marginStart = (0.7f * emPx).toInt() }
 			})
 		} else {
+			// "원추옥, 백선남"처럼 긴 맡은 이는 내용만큼 칸을 넓혀 한 줄로 보인다(너무 길면 11em에서 줄이 바뀐다).
 			container.addView(plainText(person).apply {
 				gravity = Gravity.END
 				setLineSpacing(0f, 1.3f)
-				layoutParams = LinearLayout.LayoutParams((6.2f * emPx).toInt(), ViewGroup.LayoutParams.WRAP_CONTENT)
-					.apply { marginStart = (0.7f * emPx).toInt() }
+				maxWidth = (11f * emPx).toInt()
+				layoutParams = LinearLayout.LayoutParams(
+					ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
+				).apply { marginStart = (0.7f * emPx).toInt() }
 			})
 		}
 		return container
@@ -565,18 +687,7 @@ class ChurchBulletinActivity : AppCompatActivity() {
 				ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
 			)
 		}
-		section.addView(TextView(this).apply {
-			text = "토라&토브"
-			setTextSize(TypedValue.COMPLEX_UNIT_PX, emPx * 1.2f)
-			setTypeface(typeface, Typeface.BOLD)
-			setTextColor(Color.WHITE)
-			letterSpacing = 0.42f
-			background = BandDrawable()
-			setPadding((0.9f * emPx).toInt(), (0.28f * emPx).toInt(), (0.9f * emPx).toInt(), (0.28f * emPx).toInt())
-			layoutParams = LinearLayout.LayoutParams(
-				ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
-			).apply { bottomMargin = emPx.toInt() }
-		})
+		section.addView(bandTitle("토라&토브"))
 
 		items.forEachIndexed { index, item ->
 			val row = LinearLayout(this).apply {
@@ -592,40 +703,33 @@ class ChurchBulletinActivity : AppCompatActivity() {
 				layoutParams = LinearLayout.LayoutParams((7f * emPx).toInt(), ViewGroup.LayoutParams.MATCH_PARENT)
 			}
 			head.addView(plainText("< ${BulletinPresentation.displayTitle(item.title)} >").apply {
-				setTextColor(Color.parseColor(GREEN))
+				setTextColor(palette.tName)
 				setTypeface(typeface, Typeface.BOLD)
 				gravity = Gravity.CENTER
 			})
 			if (item.reference.isNotEmpty()) {
 				head.addView(scriptureText(item.reference).apply {
-					setTextColor(Color.parseColor(RED))
+					setTextColor(palette.tRef)
 					setTypeface(typeface, Typeface.BOLD)
 					gravity = Gravity.CENTER
 				})
 			}
-			if (normalizeLabel(item.title) == "토라&토브" && BulletinReferences.memorizableRange(item.reference) != null) {
-				head.addView(actionButton("암송에 추가") { addToMemorization(item.reference) }.apply {
-					(layoutParams as LinearLayout.LayoutParams).apply {
-						topMargin = (0.25f * emPx).toInt()
-						gravity = Gravity.CENTER_HORIZONTAL
-					}
-				})
-			}
 			row.addView(head)
 			row.addView(View(this).apply {
-				setBackgroundColor(ContextCompat.getColor(context, R.color.divider_light))
+				setBackgroundColor(palette.line)
 				layoutParams = LinearLayout.LayoutParams(dp(1), ViewGroup.LayoutParams.MATCH_PARENT)
 			})
 			row.addView(plainText(item.body.trim()).apply {
-				setTextColor(ContextCompat.getColor(context, R.color.chip_soft_text))
-				setLineSpacing(0f, 1.75f)
+				setTextColor(palette.goldInk)
+				// 구절 줄 사이는 촘촘하게(웹 앱은 1.75지만 안드로이드 화면에서는 너무 넓어 보여 줄였다).
+				setLineSpacing(0f, 1.3f)
 				setPadding((0.7f * emPx).toInt(), (0.45f * emPx).toInt(), (0.7f * emPx).toInt(), (0.45f * emPx).toInt())
 				layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
 			})
 			section.addView(row)
 			if (index < items.lastIndex) {
 				section.addView(View(this).apply {
-					setBackgroundColor(ContextCompat.getColor(context, R.color.divider_light))
+					setBackgroundColor(palette.line)
 					layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(1))
 				})
 			}
@@ -633,23 +737,37 @@ class ChurchBulletinActivity : AppCompatActivity() {
 		return section
 	}
 
-	/** 색 띠: 짙은 갈색 66% · 중간 갈색 14% · 연한 갈색 20%(홈페이지의 띠 모양). */
-	private class BandDrawable : Drawable() {
-		private val paint = Paint()
-		private val stops = listOf(
-			0.66f to Color.parseColor("#795548"),
-			0.14f to Color.parseColor("#A1887F"),
-			0.20f to Color.parseColor("#D7CCC8")
-		)
+	/**
+	 * 색 띠: 짙은 갈색 66% · 중간 갈색 14% · 연한 갈색 20%가 사선으로 나뉜다(웹 앱의 linear-gradient(115deg, …)와 같은 방향).
+	 * 띠가 낮고 길어서 경계선이 위쪽이 오른쪽으로 기운 "/" 모양이 된다.
+	 */
+	private class BandDrawable(c1: Int, c2: Int, c3: Int) : Drawable() {
+		private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+		private val path = Path()
+		private val stops = listOf(Triple(0f, 0.66f, c1), Triple(0.66f, 0.80f, c2), Triple(0.80f, 1f, c3))
 
 		override fun draw(canvas: Canvas) {
-			var left = bounds.left.toFloat()
-			for ((fraction, color) in stops) {
-				val right = left + bounds.width() * fraction
+			val w = bounds.width().toFloat()
+			val h = bounds.height().toFloat()
+			if (w <= 0f || h <= 0f) return
+			// 115도 그라디언트: 방향 (sin, -cos) = (0.906, 0.423). 등고선은 y가 커질수록 x가 0.423/0.906만큼 왼쪽으로 간다.
+			val gx = Math.sin(Math.toRadians(115.0)).toFloat()
+			val gy = (-Math.cos(Math.toRadians(115.0))).toFloat()
+			val length = w * gx + h * gy
+			fun xAt(fraction: Float, y: Float) = (fraction * length - y * gy) / gx
+			canvas.save()
+			canvas.clipRect(bounds)
+			for ((startFraction, endFraction, color) in stops) {
+				path.reset()
+				path.moveTo(bounds.left + xAt(startFraction, 0f), bounds.top.toFloat())
+				path.lineTo(bounds.left + xAt(endFraction, 0f), bounds.top.toFloat())
+				path.lineTo(bounds.left + xAt(endFraction, h), bounds.bottom.toFloat())
+				path.lineTo(bounds.left + xAt(startFraction, h), bounds.bottom.toFloat())
+				path.close()
 				paint.color = color
-				canvas.drawRect(left, bounds.top.toFloat(), right, bounds.bottom.toFloat(), paint)
-				left = right
+				canvas.drawPath(path, paint)
 			}
+			canvas.restore()
 		}
 
 		override fun setAlpha(alpha: Int) {}
@@ -664,34 +782,18 @@ class ChurchBulletinActivity : AppCompatActivity() {
 	private fun plainText(text: CharSequence): TextView = TextView(this).apply {
 		this.text = text
 		setTextSize(TypedValue.COMPLEX_UNIT_PX, emPx)
-		setTextColor(ContextCompat.getColor(context, R.color.text_primary))
+		setTextColor(palette.ink)
 		setLineSpacing(0f, 1.4f)
 		layoutParams = LinearLayout.LayoutParams(
 			ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
 		)
 	}
 
-	private fun actionButton(label: String, onClick: () -> Unit): TextView = TextView(this).apply {
-		text = label
-		setTextSize(TypedValue.COMPLEX_UNIT_PX, emPx * 0.88f)
-		setTextColor(Color.parseColor("#7B5548"))
-		gravity = Gravity.CENTER
-		minimumHeight = (2f * emPx).toInt()
-		setPadding((0.7f * emPx).toInt(), 0, (0.7f * emPx).toInt(), 0)
-		setBackgroundResource(R.drawable.bg_church_action)
-		isClickable = true
-		isFocusable = true
-		maxLines = 1
-		layoutParams = LinearLayout.LayoutParams(
-			ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
-		)
-		setOnClickListener { onClick() }
-	}
-
 	private fun underlineSpan(onClick: () -> Unit) = object : ClickableSpan() {
 		override fun onClick(widget: View) = onClick()
 		override fun updateDrawState(ds: TextPaint) {
 			ds.isUnderlineText = true
+			ds.isFakeBoldText = true
 		}
 	}
 
@@ -701,7 +803,10 @@ class ChurchBulletinActivity : AppCompatActivity() {
 	 */
 	private fun linkedText(row: WorshipRow, text: String, color: Int?): TextView {
 		val view = plainText(text)
-		if (color != null) view.setTextColor(color)
+		if (color != null) {
+			view.setTextColor(color)
+			view.setTypeface(view.typeface, Typeface.BOLD)
+		}
 		val hymns = BulletinReferences.parseHymnNumbers(row.label, text)
 		if (hymns.isNotEmpty()) {
 			val spannable = SpannableString(text)
