@@ -243,7 +243,7 @@ class SettingsActivity : AppCompatActivity() {
 			switchCopySecondary.isChecked = !switchCopySecondary.isChecked
 		}
 
-		findViewById<TextView>(R.id.btn_copy_reference_style).setOnClickListener {
+		findViewById<View>(R.id.btn_copy_reference_style).setOnClickListener {
 			com.chan.bnote.ui.bible.CopyFormatPickerBottomSheet()
 				.show(supportFragmentManager, "copy_format_picker")
 		}
@@ -258,10 +258,10 @@ class SettingsActivity : AppCompatActivity() {
 
 		setupAutoBackupUi()
 
-		findViewById<TextView>(R.id.menu_user_guide).setOnClickListener {
+		findViewById<View>(R.id.menu_user_guide).setOnClickListener {
 			startActivity(Intent(this, UserGuideActivity::class.java))
 		}
-		findViewById<TextView>(R.id.menu_app_info).setOnClickListener {
+		findViewById<View>(R.id.menu_app_info).setOnClickListener {
 			startActivity(Intent(this, AppInfoActivity::class.java))
 		}
 
