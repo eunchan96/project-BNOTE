@@ -74,6 +74,39 @@ class AddSermonActivity : AppCompatActivity() {
 			}
 		}
 
+		// 교회 주보의 "설교 추가"로 열 때: 미리 채울 값들. 새 설교지만 날짜만으로 연 새 설교 초안과 따로 보관한다.
+		private const val EXTRA_FROM_BULLETIN = "extra_from_bulletin"
+		private const val EXTRA_PREFILL_TITLE = "extra_prefill_title"
+		private const val EXTRA_PREFILL_PREACHER_ID = "extra_prefill_preacher_id"
+		private const val EXTRA_PREFILL_CATEGORY_ID = "extra_prefill_category_id"
+		private const val EXTRA_PREFILL_REF = "extra_prefill_ref"
+
+		/** 초안 열쇠: 주보에서 연 새 설교. */
+		const val BULLETIN_DRAFT_KEY = "sermon:new:bulletin"
+
+		/**
+		 * 교회 주보에서 여는 새 설교 작성 화면. [prefill]이 있으면 날짜 · 제목 · 설교자 · 카테고리 · 본문을 채워서 열고,
+		 * null이면(이어 쓰기) 남아 있는 초안만 불러온다. 저장은 이 화면에서 기존 방식 그대로 한다.
+		 */
+		fun bulletinIntent(
+			context: Context,
+			prefill: com.chan.bnote.data.church.BulletinActions.SermonPrefill?
+		): Intent = Intent(context, AddSermonActivity::class.java).apply {
+			putExtra(EXTRA_FROM_BULLETIN, true)
+			if (prefill != null) {
+				putExtra(EXTRA_INITIAL_DATE_MILLIS, prefill.dateMillis)
+				putExtra(EXTRA_PREFILL_TITLE, prefill.title)
+				prefill.preacherId?.let { putExtra(EXTRA_PREFILL_PREACHER_ID, it) }
+				prefill.categoryId?.let { putExtra(EXTRA_PREFILL_CATEGORY_ID, it) }
+				prefill.ref?.let {
+					putExtra(
+						EXTRA_PREFILL_REF,
+						intArrayOf(it.startBookId, it.startChapter, it.startVerse, it.endBookId, it.endChapter, it.endVerse)
+					)
+				}
+			}
+		}
+
 		/** 기존 설교 수정용 Intent. */
 		fun editIntent(context: Context, sermonId: Long): Intent {
 			return Intent(context, AddSermonActivity::class.java).apply {
@@ -181,8 +214,32 @@ class AddSermonActivity : AppCompatActivity() {
 		photoPaths = photoPaths.toList()
 	)
 
-	/** 이 화면의 초안을 가리키는 열쇠: 아직 저장한 적 없는 새 글이면 "new", 아니면 그 설교의 id. */
-	private fun draftKey(): String = DraftStore.sermonKey(existingSermon?.id)
+	/** 교회 주보의 "설교 추가"로 연 새 설교인가(초안을 따로 보관한다). */
+	private val fromBulletin: Boolean by lazy { intent.getBooleanExtra(EXTRA_FROM_BULLETIN, false) }
+
+	/** 이 화면의 초안을 가리키는 열쇠: 아직 저장한 적 없는 새 글이면 "new"(주보에서 연 것은 따로), 아니면 그 설교의 id. */
+	private fun draftKey(): String =
+		if (existingSermon == null && fromBulletin) BULLETIN_DRAFT_KEY else DraftStore.sermonKey(existingSermon?.id)
+
+	/** 주보에서 넘어온 값으로 새 설교 작성 화면을 미리 채운다(초안이 있으면 그 위에 초안이 덮는다). */
+	private fun applyBulletinPrefill() {
+		if (existingSermon != null || !intent.hasExtra(EXTRA_PREFILL_TITLE)) return
+		editTitle.setText(intent.getStringExtra(EXTRA_PREFILL_TITLE).orEmpty())
+		intent.getLongExtra(EXTRA_PREFILL_PREACHER_ID, -1L).takeIf { it != -1L }?.let { selectedPreacherId = it }
+		intent.getLongExtra(EXTRA_PREFILL_CATEGORY_ID, -1L).takeIf { it != -1L }?.let { selectedCategoryId = it }
+		intent.getIntArrayExtra(EXTRA_PREFILL_REF)?.takeIf { it.size == 6 }?.let { n ->
+			bibleRefs.clear()
+			bibleRefs.add(
+				SermonBibleRef(
+					sermonId = 0,
+					startBookId = n[0], startChapter = n[1], startVerse = n[2],
+					endBookId = n[3], endChapter = n[4], endVerse = n[5]
+				)
+			)
+			renderBibleRefBoxes()
+		}
+		updateDateText()
+	}
 
 	/** 쓰기 시작할 때의 원본을 나타내는 문자열(새 글은 "new"). 원본이 바뀌면 초안은 버려진다. */
 	private fun draftBase(): String {
@@ -204,6 +261,7 @@ class AddSermonActivity : AppCompatActivity() {
 	/** 저장했거나 버리기로 했을 때: 새 글 초안과 이 설교의 초안을 지우고 더는 남기지 않는다. */
 	private fun closeDraft() {
 		draftClosed = true
+		DraftStore.delete(this, draftKey())
 		DraftStore.delete(this, DraftStore.sermonKey(null))
 		existingSermon?.let { DraftStore.delete(this, DraftStore.sermonKey(it.id)) }
 	}
@@ -432,7 +490,8 @@ class AddSermonActivity : AppCompatActivity() {
 				}
 			}
 
-			// 쓰던 내용(초안)이 있으면 원본 위에 채운다.
+			// 교회 주보에서 넘어왔으면 먼저 미리 채우고, 쓰던 내용(초안)이 있으면 그 위에 채운다.
+			applyBulletinPrefill()
 			applyDraftIfAny()
 
 			selectedPreacherId?.let { id ->
@@ -1047,6 +1106,7 @@ class AddSermonActivity : AppCompatActivity() {
 
 		// 저장했으니 쓰던 내용(초안)은 필요 없다.
 		DraftStore.delete(this, DraftStore.sermonKey(null))
+		DraftStore.delete(this, BULLETIN_DRAFT_KEY)
 		DraftStore.delete(this, DraftStore.sermonKey(sermonId))
 
 		return sermonId

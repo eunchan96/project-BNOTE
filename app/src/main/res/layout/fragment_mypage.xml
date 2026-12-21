@@ -314,12 +314,42 @@
                         android:maxLines="2" />
                 </com.chan.bnote.ui.common.SquareLinearLayout>
 
-                <View
+                <!-- 교회 주보: 프로필 교회가 "꿈꾸는좋은교회"일 때만 보인다(아니면 빈 칸으로 자리만 차지한다). -->
+                <com.chan.bnote.ui.common.SquareLinearLayout
+                    android:id="@+id/menu_church"
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
                     android:layout_weight="1"
                     android:layout_marginStart="4dp"
-                    android:layout_marginEnd="4dp" />
+                    android:layout_marginEnd="4dp"
+                    android:orientation="vertical"
+                    android:gravity="center"
+                    android:paddingStart="4dp"
+                    android:paddingEnd="4dp"
+                    android:paddingTop="16dp"
+                    android:paddingBottom="14dp"
+                    android:background="@drawable/bg_book_button"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:visibility="invisible">
+
+                    <ImageView
+                        android:layout_width="32dp"
+                        android:layout_height="32dp"
+                        android:src="@drawable/ic_paper"
+                        app:tint="@color/brown_text"
+                        android:contentDescription="@null" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:text="교회 주보"
+                        android:textSize="14sp"
+                        android:textColor="@color/text_primary"
+                        android:gravity="center"
+                        android:maxLines="2" />
+                </com.chan.bnote.ui.common.SquareLinearLayout>
             </LinearLayout>
 
         </LinearLayout>

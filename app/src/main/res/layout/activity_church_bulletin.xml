@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/church_bulletin_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/surface_background">
+
+    <include layout="@layout/include_activity_top_bar" />
+
+    <!-- < 2026년 12월 13일 주일 ⌄ > : 앞뒤 주보로, 날짜를 누르면 날짜 목록 -->
+    <LinearLayout
+        android:id="@+id/bar_church_date"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center"
+        android:paddingStart="8dp"
+        android:paddingEnd="8dp"
+        android:paddingTop="4dp"
+        android:paddingBottom="4dp"
+        android:visibility="gone">
+
+        <ImageView
+            android:id="@+id/btn_church_older"
+            android:layout_width="36dp"
+            android:layout_height="40dp"
+            android:padding="6dp"
+            android:src="@drawable/ic_chevron_left"
+            app:tint="@color/brown_text"
+            android:contentDescription="이전 주보"
+            android:clickable="true"
+            android:focusable="true" />
+
+        <TextView
+            android:id="@+id/text_church_date"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:paddingStart="8dp"
+            android:paddingEnd="4dp"
+            android:paddingTop="10dp"
+            android:paddingBottom="10dp"
+            android:text="날짜 선택"
+            android:textSize="17sp"
+            android:textStyle="bold"
+            android:textColor="@color/text_primary"
+            android:drawableEnd="@drawable/ic_chevron_down"
+            android:drawableTint="@color/text_hint"
+            android:clickable="true"
+            android:focusable="true" />
+
+        <ImageView
+            android:id="@+id/btn_church_newer"
+            android:layout_width="36dp"
+            android:layout_height="40dp"
+            android:padding="6dp"
+            android:src="@drawable/ic_chevron_right"
+            app:tint="@color/brown_text"
+            android:contentDescription="다음 주보"
+            android:clickable="true"
+            android:focusable="true" />
+    </LinearLayout>
+
+    <View
+        android:id="@+id/divider_church_date"
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/divider_light"
+        android:visibility="gone" />
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <ScrollView
+            android:id="@+id/scroll_church_paper"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:id="@+id/container_church_paper"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="20dp" />
+        </ScrollView>
+
+        <TextView
+            android:id="@+id/text_church_message"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:padding="24dp"
+            android:gravity="center"
+            android:textSize="14sp"
+            android:textColor="@color/text_secondary"
+            android:visibility="gone" />
+
+        <com.chan.bnote.ui.common.EmptyStateView
+            android:id="@+id/empty_church"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:emptyIcon="@drawable/ic_paper"
+            app:emptyTitle="게시된 주보가 없어요"
+            android:visibility="gone" />
+    </FrameLayout>
+</LinearLayout>

@@ -83,6 +83,8 @@ dependencies {
 	implementation(libs.androidx.constraintlayout)
 	implementation(libs.androidx.splashscreen)
 	testImplementation(libs.junit)
+	// 주보 파서 시험이 org.json을 쓴다(JVM 단위 시험에서는 안드로이드 org.json이 빈 껍데기라 실제 구현을 따로 넣는다).
+	testImplementation("org.json:json:20231013")
 	androidTestImplementation(libs.androidx.junit)
 	androidTestImplementation(libs.androidx.espresso.core)
 

@@ -194,6 +194,9 @@
             android:name=".ui.knowledge.ParableDetailActivity"
             android:exported="false" />
         <activity
+            android:name=".ui.church.ChurchBulletinActivity"
+            android:exported="false" />
+        <activity
             android:name=".ui.mypage.prayer.PrayerRequestActivity"
             android:configChanges="keyboard|keyboardHidden|navigation"
             android:exported="false" />

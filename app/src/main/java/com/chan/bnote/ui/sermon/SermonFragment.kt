@@ -104,7 +104,11 @@ class SermonFragment : Fragment(), TopBarActionHandler {
 				context, container, "sermon:", "설교 노트",
 				intentFor = { key ->
 					val id = key.removePrefix("sermon:").toLongOrNull()
-					if (id == null) AddSermonActivity.createIntent(context) else AddSermonActivity.editIntent(context, id)
+					when {
+						key == AddSermonActivity.BULLETIN_DRAFT_KEY -> AddSermonActivity.bulletinIntent(context, null)
+						id == null -> AddSermonActivity.createIntent(context)
+						else -> AddSermonActivity.editIntent(context, id)
+					}
 				},
 				onChanged = { refreshDraftNotice() }
 			)

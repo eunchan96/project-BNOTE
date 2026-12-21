@@ -62,7 +62,29 @@ class MyPageFragment : Fragment(), TopBarActionHandler {
 			second.removeView(card)
 			first.addView(card)
 		}
+		// 둘째 줄에는 교회 주보 칸만 남는다(맨 왼쪽). 다른 칸과 폭이 같도록 빈 칸 4개로 자리를 채우고,
+		// 주보 칸을 보일 때(꿈꾸는좋은교회)만 이 줄을 보인다(updateChurchCell).
+		val density = resources.displayMetrics.density
+		repeat(4) {
+			second.addView(View(requireContext()).apply {
+				layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f).apply {
+					marginStart = (4 * density).toInt()
+					marginEnd = (4 * density).toInt()
+				}
+			})
+		}
 		second.visibility = View.GONE
+	}
+
+	/**
+	 * 교회 주보 칸은 프로필의 교회가 "꿈꾸는좋은교회"일 때만 보인다(변형 이름은 인정 안 함). 좁은 화면에서는 둘째 줄의
+	 * 세 번째 칸이고(안 보일 때는 빈 칸으로 자리만 차지), 폭이 넓어 5칸이 한 줄이면 아래 줄 맨 왼쪽에 놓인다.
+	 */
+	private fun updateChurchCell(view: View, show: Boolean) {
+		val cell = view.findViewById<View>(R.id.menu_church) ?: return
+		val wide = resources.getBoolean(R.bool.mypage_menu_single_row)
+		cell.visibility = if (show) View.VISIBLE else if (wide) View.GONE else View.INVISIBLE
+		if (wide) view.findViewById<View>(R.id.row_menu_second).visibility = if (show) View.VISIBLE else View.GONE
 	}
 
 	override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -85,6 +107,9 @@ class MyPageFragment : Fragment(), TopBarActionHandler {
 		}
 		view.findViewById<View>(R.id.menu_memorization).setOnClickListener {
 			startActivity(Intent(requireContext(), MemorizationVerseListActivity::class.java))
+		}
+		view.findViewById<View>(R.id.menu_church).setOnClickListener {
+			startActivity(Intent(requireContext(), com.chan.bnote.ui.church.ChurchBulletinActivity::class.java))
 		}
 		view.findViewById<View>(R.id.menu_gratitude).setOnClickListener {
 			startActivity(
@@ -124,6 +149,7 @@ class MyPageFragment : Fragment(), TopBarActionHandler {
 			view.findViewById<TextView>(R.id.text_profile_name).setNameWithPosition(
 				ProfileDisplay.nameText(profile), ProfileDisplay.positionText(profile)
 			)
+			updateChurchCell(view, com.chan.bnote.data.church.isDreamingChurch(profile?.church))
 			view.findViewById<TextView>(R.id.text_profile_meta).text =
 				ProfileDisplay.thumbnailMetaText(profile)
 			view.findViewById<ImageView>(R.id.img_profile_photo)
