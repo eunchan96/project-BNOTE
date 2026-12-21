@@ -10,149 +10,180 @@
 
     <include layout="@layout/include_activity_top_bar" />
 
-    <LinearLayout
+    <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:gravity="center_horizontal"
-        android:paddingTop="32dp"
-        android:paddingBottom="8dp">
+        android:layout_height="0dp"
+        android:layout_weight="1">
 
-        <ImageView
-            android:layout_width="64dp"
-            android:layout_height="64dp"
-            android:src="@drawable/ic_book_open"
-            app:tint="@color/brown_text"
-            android:contentDescription="앱 아이콘" />
-
-        <TextView
-            android:layout_width="wrap_content"
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:text="BNOTE"
-            android:textSize="20sp"
-            android:textStyle="bold"
-            android:textColor="@color/text_primary" />
+            android:orientation="vertical"
+            android:paddingBottom="32dp">
 
-        <TextView
-            android:id="@+id/text_version"
-            android:layout_width="wrap_content"
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:textSize="13sp"
-            android:textColor="@color/text_hint"
-            tools:text="버전 1.0 (1)" />
-    </LinearLayout>
+            android:orientation="vertical"
+            android:gravity="center_horizontal"
+            android:paddingTop="32dp"
+            android:paddingBottom="24dp">
 
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:layout_marginTop="16dp"
-        android:background="@color/divider_light" />
+            <ImageView
+                android:layout_width="64dp"
+                android:layout_height="64dp"
+                android:src="@drawable/ic_book_open"
+                app:tint="@color/chip_soft_text"
+                android:contentDescription="앱 아이콘" />
 
-    <TextView
-        android:id="@+id/menu_version_history"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:padding="18dp"
-        android:text="업데이트 내역"
-        android:textSize="16sp"
-        android:textColor="@color/text_primary"
-        android:background="?attr/selectableItemBackground"
-        android:clickable="true"
-        android:focusable="true" />
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="BNOTE"
+                android:textSize="20sp"
+                android:textStyle="bold"
+                android:textColor="@color/text_primary" />
 
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:background="@color/divider_light" />
+            <TextView
+                android:id="@+id/text_version"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:textSize="13sp"
+                android:textColor="@color/text_hint"
+                tools:text="버전 1.0 (1)" />
+        </LinearLayout>
 
-    <TextView
-        android:id="@+id/menu_check_update"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:padding="18dp"
-        android:text="새 버전 확인"
-        android:textSize="16sp"
-        android:textColor="@color/text_primary"
-        android:background="?attr/selectableItemBackground"
-        android:clickable="true"
-        android:focusable="true" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="16dp"
+            android:layout_marginEnd="16dp"
+            android:paddingTop="4dp"
+            android:paddingBottom="4dp"
+            android:orientation="vertical"
+            android:background="@drawable/bg_settings_card"
+            android:clipToOutline="true">
 
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:background="@color/divider_light" />
+            <TextView
+                android:id="@+id/menu_version_history"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="54dp"
+                android:gravity="center_vertical"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:text="업데이트 내역"
+                android:textSize="16sp"
+                android:textColor="@color/text_primary"
+                android:drawableEnd="@drawable/ic_chevron_right"
+                android:drawableTint="@color/text_hint"
+                android:drawablePadding="8dp"
+                android:background="?attr/selectableItemBackground"
+                android:clickable="true"
+                android:focusable="true" />
 
-    <TextView
-        android:id="@+id/menu_seed_reconciliation"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:padding="18dp"
-        android:text="본문 수정 확인 필요"
-        android:textSize="16sp"
-        android:textColor="#E53935"
-        android:background="?attr/selectableItemBackground"
-        android:visibility="gone"
-        android:clickable="true"
-        android:focusable="true" />
+            <TextView
+                android:id="@+id/menu_check_update"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="54dp"
+                android:gravity="center_vertical"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:text="새 버전 확인"
+                android:textSize="16sp"
+                android:textColor="@color/text_primary"
+                android:drawableEnd="@drawable/ic_refresh_row"
+                android:drawableTint="@color/text_hint"
+                android:drawablePadding="8dp"
+                android:background="?attr/selectableItemBackground"
+                android:clickable="true"
+                android:focusable="true" />
 
-    <View
-        android:id="@+id/divider_seed_reconciliation"
-        android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:background="@color/divider_light"
-        android:visibility="gone" />
+            <TextView
+                android:id="@+id/menu_seed_reconciliation"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="54dp"
+                android:gravity="center_vertical"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:text="본문 수정 확인 필요"
+                android:textSize="16sp"
+                android:textColor="#E53935"
+                android:drawableEnd="@drawable/ic_chevron_right"
+                android:drawableTint="@color/text_hint"
+                android:drawablePadding="8dp"
+                android:background="?attr/selectableItemBackground"
+            android:visibility="gone"
+                android:clickable="true"
+                android:focusable="true" />
 
-    <TextView
-        android:id="@+id/menu_open_source"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:padding="18dp"
-        android:text="오픈소스 라이선스"
-        android:textSize="16sp"
-        android:textColor="@color/text_primary"
-        android:background="?attr/selectableItemBackground"
-        android:clickable="true"
-        android:focusable="true" />
+            <View
+                android:id="@+id/divider_seed_reconciliation"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:visibility="gone" />
 
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:background="@color/divider_light" />
+            <TextView
+                android:id="@+id/menu_open_source"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="54dp"
+                android:gravity="center_vertical"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:text="오픈소스 라이선스"
+                android:textSize="16sp"
+                android:textColor="@color/text_primary"
+                android:drawableEnd="@drawable/ic_chevron_right"
+                android:drawableTint="@color/text_hint"
+                android:drawablePadding="8dp"
+                android:background="?attr/selectableItemBackground"
+                android:clickable="true"
+                android:focusable="true" />
 
-    <TextView
-        android:id="@+id/menu_github"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:padding="18dp"
-        android:text="GitHub"
-        android:textSize="16sp"
-        android:textColor="@color/text_primary"
-        android:background="?attr/selectableItemBackground"
-        android:clickable="true"
-        android:focusable="true" />
+            <TextView
+                android:id="@+id/menu_github"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="54dp"
+                android:gravity="center_vertical"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:text="GitHub"
+                android:textSize="16sp"
+                android:textColor="@color/text_primary"
+                android:drawableEnd="@drawable/ic_chevron_right"
+                android:drawableTint="@color/text_hint"
+                android:drawablePadding="8dp"
+                android:background="?attr/selectableItemBackground"
+                android:clickable="true"
+                android:focusable="true" />
 
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:background="@color/divider_light" />
+            <TextView
+                android:id="@+id/menu_contact"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="54dp"
+                android:gravity="center_vertical"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:text="문의하기"
+                android:textSize="16sp"
+                android:textColor="@color/text_primary"
+                android:drawableEnd="@drawable/ic_chevron_right"
+                android:drawableTint="@color/text_hint"
+                android:drawablePadding="8dp"
+                android:background="?attr/selectableItemBackground"
+                android:clickable="true"
+                android:focusable="true" />
 
-    <TextView
-        android:id="@+id/menu_contact"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:padding="18dp"
-        android:text="문의하기"
-        android:textSize="16sp"
-        android:textColor="@color/text_primary"
-        android:background="?attr/selectableItemBackground"
-        android:clickable="true"
-        android:focusable="true" />
+        </LinearLayout>
 
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:background="@color/divider_light" />
+        </LinearLayout>
+    </ScrollView>
 
 </LinearLayout>

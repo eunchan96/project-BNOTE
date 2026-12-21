@@ -733,6 +733,15 @@
                     android:clickable="true"
                     android:focusable="true">
 
+                    <ImageView
+                        android:layout_width="32dp"
+                        android:layout_height="32dp"
+                        android:layout_marginEnd="12dp"
+                        android:padding="7dp"
+                        android:src="@drawable/ic_row_guide"
+                        android:background="@drawable/bg_row_icon"
+                        android:importantForAccessibility="no" />
+
                     <TextView
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
@@ -761,6 +770,15 @@
                     android:background="?attr/selectableItemBackground"
                     android:clickable="true"
                     android:focusable="true">
+
+                    <ImageView
+                        android:layout_width="32dp"
+                        android:layout_height="32dp"
+                        android:layout_marginEnd="12dp"
+                        android:padding="7dp"
+                        android:src="@drawable/ic_row_info"
+                        android:background="@drawable/bg_row_icon"
+                        android:importantForAccessibility="no" />
 
                     <TextView
                         android:layout_width="0dp"
