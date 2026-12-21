@@ -1,6 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<shape xmlns:android="http://schemas.android.com/apk/res/android"
-    android:shape="oval">
-    <solid android:color="#FFFFFF" />
-    <size android:width="20dp" android:height="20dp" />
-</shape>
+<!-- 시스템 Switch는 흰 원 박스를 트랙 높이만큼 세로로 늘려 그린다. 위아래 여백(4dp)을 layer-list 항목의
+     여백으로 주면 원이 찌그러지지 않고 20dp 원 그대로 가운데에 놓인다. 좌우 여백은 트랙 padding이 맡는다. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:top="4dp"
+        android:bottom="4dp">
+        <shape android:shape="oval">
+            <solid android:color="#FFFFFF" />
+            <size android:width="20dp" android:height="20dp" />
+        </shape>
+    </item>
+</layer-list>
