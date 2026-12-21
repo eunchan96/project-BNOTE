@@ -10,7 +10,6 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.chan.bnote.R
@@ -52,21 +51,12 @@ class UserGuideDetailActivity : AppCompatActivity() {
 		}
 
 		val container = findViewById<LinearLayout>(R.id.container_guide_detail)
-		for ((index, item) in category.items.withIndex()) {
-			if (index > 0) {
-				val divider = View(this).apply {
-					layoutParams =
-						LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(1))
-					setBackgroundColor(
-						ContextCompat.getColor(this@UserGuideDetailActivity, R.color.divider_light)
-					)
-				}
-				container.addView(divider)
-			}
-
+		for (item in category.items) {
 			val row = LayoutInflater.from(this)
 				.inflate(R.layout.item_guide_category, container, false)
 			row.findViewById<TextView>(R.id.text_category_name).text = item.title
+			// 분류 안의 항목 목록에는 아이콘을 쓰지 않는다(분류 첫 화면에서만 쓴다).
+			row.findViewById<View>(R.id.img_category_icon).visibility = View.GONE
 			row.setOnClickListener {
 				startActivity(
 					UserGuideItemDetailActivity.createIntent(this, category.id, item.title)

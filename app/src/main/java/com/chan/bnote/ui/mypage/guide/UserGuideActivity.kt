@@ -105,22 +105,8 @@ class UserGuideActivity : AppCompatActivity() {
 			return
 		}
 
-		for ((index, match) in matches.withIndex()) {
+		for (match in matches) {
 			val (category, item) = match
-			if (index > 0) {
-				val divider = View(this).apply {
-					layoutParams =
-						LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(1))
-					setBackgroundColor(
-						ContextCompat.getColor(
-							this@UserGuideActivity,
-							R.color.divider_light
-						)
-					)
-				}
-				searchResultsContainer.addView(divider)
-			}
-
 			val row = LayoutInflater.from(this)
 				.inflate(R.layout.item_guide_search_result, searchResultsContainer, false)
 			row.findViewById<TextView>(R.id.text_result_title).text = item.title
@@ -140,24 +126,20 @@ class UserGuideActivity : AppCompatActivity() {
 
 	private fun renderCategoryList() {
 		categoryListContainer.removeAllViews()
-		for ((index, category) in UserGuideContent.categories.withIndex()) {
-			if (index > 0) {
-				val divider = View(this).apply {
-					layoutParams =
-						LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(1))
-					setBackgroundColor(
-						ContextCompat.getColor(
-							this@UserGuideActivity,
-							R.color.divider_light
-						)
-					)
-				}
-				categoryListContainer.addView(divider)
-			}
-
+		for (category in UserGuideContent.categories) {
 			val row = LayoutInflater.from(this)
 				.inflate(R.layout.item_guide_category, categoryListContainer, false)
 			row.findViewById<TextView>(R.id.text_category_name).text = category.name
+			row.findViewById<ImageView>(R.id.img_category_icon).setImageResource(
+				when (category.id) {
+					"bible" -> R.drawable.ic_book
+					"hymn_appendix" -> R.drawable.ic_music
+					"sermon" -> R.drawable.ic_mic
+					"application" -> R.drawable.ic_check_circle
+					"mypage" -> R.drawable.ic_person
+					else -> R.drawable.ic_tune
+				}
+			)
 			row.setOnClickListener {
 				startActivity(UserGuideDetailActivity.createIntent(this, category.id))
 			}
