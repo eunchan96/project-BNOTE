@@ -44,6 +44,10 @@
                     android:clipToOutline="true">
                     <TextView
                         android:id="@+id/menu_hymn"
+                        android:minHeight="54dp"
+                        android:gravity="center_vertical"
+                        android:drawableEnd="@drawable/ic_chevron_right"
+                        android:drawableTint="@color/text_hint"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:padding="16dp"
@@ -65,8 +69,9 @@
                         android:focusable="true">
 
                         <TextView
-                            android:layout_width="wrap_content"
+                            android:layout_width="0dp"
                             android:layout_height="wrap_content"
+                            android:layout_weight="1"
                             android:text="부록"
                             android:textSize="16sp" />
 
@@ -74,8 +79,8 @@
                             android:id="@+id/icon_appendix_toggle"
                             android:layout_width="20dp"
                             android:layout_height="20dp"
-                            android:layout_marginStart="4dp"
-                            android:src="@drawable/ic_chevron_down"
+                            android:layout_marginStart="8dp"
+                            android:src="@drawable/ic_chevron_right"
                             app:tint="@color/text_hint" />
                     </LinearLayout>
 
@@ -89,6 +94,10 @@
 
                     <TextView
                         android:id="@+id/menu_bible_knowledge"
+                        android:minHeight="54dp"
+                        android:gravity="center_vertical"
+                        android:drawableEnd="@drawable/ic_chevron_right"
+                        android:drawableTint="@color/text_hint"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:padding="16dp"
@@ -113,6 +122,10 @@
                     android:clipToOutline="true">
                     <TextView
                         android:id="@+id/menu_scrap"
+                        android:minHeight="54dp"
+                        android:gravity="center_vertical"
+                        android:drawableEnd="@drawable/ic_chevron_right"
+                        android:drawableTint="@color/text_hint"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:padding="16dp"
@@ -125,6 +138,10 @@
 
                     <TextView
                         android:id="@+id/menu_highlight"
+                        android:minHeight="54dp"
+                        android:gravity="center_vertical"
+                        android:drawableEnd="@drawable/ic_chevron_right"
+                        android:drawableTint="@color/text_hint"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:padding="16dp"
@@ -137,6 +154,10 @@
 
                     <TextView
                         android:id="@+id/menu_memo"
+                        android:minHeight="54dp"
+                        android:gravity="center_vertical"
+                        android:drawableEnd="@drawable/ic_chevron_right"
+                        android:drawableTint="@color/text_hint"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:padding="16dp"

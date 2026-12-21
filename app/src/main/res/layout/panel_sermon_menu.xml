@@ -32,6 +32,10 @@
             android:clipToOutline="true">
             <TextView
                 android:id="@+id/menu_by_book"
+                android:minHeight="54dp"
+                android:gravity="center_vertical"
+                android:drawableEnd="@drawable/ic_chevron_right"
+                android:drawableTint="@color/text_hint"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:padding="16dp"
@@ -55,6 +59,10 @@
             android:clipToOutline="true">
             <TextView
                 android:id="@+id/menu_category_manage"
+                android:minHeight="54dp"
+                android:gravity="center_vertical"
+                android:drawableEnd="@drawable/ic_chevron_right"
+                android:drawableTint="@color/text_hint"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:padding="16dp"
@@ -66,6 +74,10 @@
 
             <TextView
                 android:id="@+id/menu_preacher_manage"
+                android:minHeight="54dp"
+                android:gravity="center_vertical"
+                android:drawableEnd="@drawable/ic_chevron_right"
+                android:drawableTint="@color/text_hint"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:padding="16dp"
@@ -89,6 +101,10 @@
             android:clipToOutline="true">
             <TextView
                 android:id="@+id/menu_application_category_manage"
+                android:minHeight="54dp"
+                android:gravity="center_vertical"
+                android:drawableEnd="@drawable/ic_chevron_right"
+                android:drawableTint="@color/text_hint"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:padding="16dp"

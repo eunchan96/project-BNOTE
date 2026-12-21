@@ -13,6 +13,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
 import androidx.fragment.app.DialogFragment
 import com.chan.bnote.R
+import com.chan.bnote.ui.common.ExpandCollapse
 import com.chan.bnote.ui.common.ListRows
 import com.chan.bnote.ui.common.RightPanelSize
 
@@ -111,9 +112,8 @@ class BibleMenuDialogFragment(
 
 		appendixToggle.setOnClickListener {
 			val expanding = appendixContainer.visibility != View.VISIBLE
-			appendixContainer.visibility = if (expanding) View.VISIBLE else View.GONE
-			appendixToggleIcon.animate().rotation(if (expanding) 180f else 0f).setDuration(150)
-				.start()
+			ExpandCollapse.set(appendixContainer, expanding)
+			appendixToggleIcon.animate().rotation(if (expanding) 90f else 0f).setDuration(200).start()
 		}
 
 		view.findViewById<Switch>(R.id.switch_reading_plan).apply {
