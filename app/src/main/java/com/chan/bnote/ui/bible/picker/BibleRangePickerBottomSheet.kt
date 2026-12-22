@@ -228,6 +228,7 @@ class BibleRangePickerBottomSheet : FixedBottomSheetDialogFragment() {
 		recyclerView.visibility = View.GONE
 
 		bookGridContainer.removeAllViews()
+		val bookButtons = mutableListOf<TextView>()
 		// 한 줄에 몇 권을 보여줄지(글꼴이 크거나 화면이 좁으면 3권)
 		val gridColumns = BookGrid.columns(requireContext())
 		for (group in BibleBookGroups.groupsOf(gridColumns)) {
@@ -271,6 +272,7 @@ class BibleRangePickerBottomSheet : FixedBottomSheetDialogFragment() {
 					}
 				}
 				row.addView(button)
+				bookButtons.add(button)
 			}
 			// 행이 다 안 차면(구약 마지막 줄 등) 남는 칸만큼 빈 스페이서를 넣어서 늘어나지 않게 한다.
 			repeat(gridColumns - group.size) {
@@ -284,6 +286,21 @@ class BibleRangePickerBottomSheet : FixedBottomSheetDialogFragment() {
 				})
 			}
 			bookGridContainer.addView(row)
+		}
+
+		// 키보드 좌우 화살표: 한 줄의 끝에서 오른쪽을 누르면 다음 줄 첫 권으로, 줄의 처음에서 왼쪽을 누르면
+		// 윗줄 마지막 권으로 이어 간다. 맨 처음·맨 끝에서는 포커스가 다른 곳으로 빠지지 않게 그대로 둔다.
+		bookButtons.forEachIndexed { index, button ->
+			button.setOnKeyListener { _, keyCode, event ->
+				if (event.action != android.view.KeyEvent.ACTION_DOWN) return@setOnKeyListener false
+				val step = when (keyCode) {
+					android.view.KeyEvent.KEYCODE_DPAD_RIGHT -> 1
+					android.view.KeyEvent.KEYCODE_DPAD_LEFT -> -1
+					else -> return@setOnKeyListener false
+				}
+				bookButtons.getOrNull(index + step)?.requestFocus()
+				true
+			}
 		}
 	}
 
@@ -365,7 +382,10 @@ class BibleRangePickerBottomSheet : FixedBottomSheetDialogFragment() {
 		// 같은 장 안에서 직접 두 번 탭: 첫 탭 = 시작, 두 번째 탭 = 끝(순서 상관없이 작은 쪽이 시작).
 		if (startVerse == -1) {
 			startVerse = selectedVerse
-			(recyclerView.adapter as? GridNumberAdapter)?.updateSelection(setOf(startVerse))
+			val adapter = recyclerView.adapter as? GridNumberAdapter
+			adapter?.updateSelection(setOf(startVerse))
+			// 끝 절을 고르려고 키보드 화살표를 누르면, 맨 위가 아니라 방금 누른 절에서 이어서 움직인다.
+			adapter?.focusValue(recyclerView, startVerse)
 			updateHeader()
 		} else {
 			val finalStart = minOf(startVerse, selectedVerse)
