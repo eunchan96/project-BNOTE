@@ -14,6 +14,7 @@ import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -401,7 +402,10 @@ class AddSermonActivity : AppCompatActivity() {
 			override fun onDestroyActionMode(mode: android.view.ActionMode?) {}
 		}
 		btnAddLink = findViewById(R.id.btn_add_link)
-		btnAddLink.setOnClickListener { showLinksDialog() }
+		btnAddLink.setOnClickListener {
+			releaseTextFocus()
+			showLinksDialog()
+		}
 		updateLinkButton()
 
 		btnDate = findViewById(R.id.btn_pick_date)
@@ -417,6 +421,7 @@ class AddSermonActivity : AppCompatActivity() {
 		renderBibleRefBoxes()
 
 		btnDate.setOnClickListener {
+			releaseTextFocus()
 			val cal = Calendar.getInstance().apply { timeInMillis = selectedDateMillis }
 			DatePickerDialog(
 				this,
@@ -431,6 +436,7 @@ class AddSermonActivity : AppCompatActivity() {
 		}
 
 		btnPickPreacher.setOnClickListener {
+			releaseTextFocus()
 			val picker = PreacherPickerBottomSheet()
 			picker.onPreacherSelected = { preacher ->
 				selectedPreacherId = preacher.id
@@ -440,6 +446,7 @@ class AddSermonActivity : AppCompatActivity() {
 		}
 
 		btnPickCategory.setOnClickListener {
+			releaseTextFocus()
 			val picker = CategoryPickerBottomSheet()
 			picker.onCategorySelected = { category ->
 				selectedCategoryId = category?.id
@@ -448,7 +455,10 @@ class AddSermonActivity : AppCompatActivity() {
 			picker.show(supportFragmentManager, "category_picker")
 		}
 
-		btnAddPhoto.setOnClickListener { showPhotoSourceMenu() }
+		btnAddPhoto.setOnClickListener {
+			releaseTextFocus()
+			showPhotoSourceMenu()
+		}
 
 		findViewById<TextView>(R.id.btn_save_sermon).setOnClickListener {
 			save(editTitle.text.toString().trim(), editMemo.text, linkValue())
@@ -685,7 +695,49 @@ class AddSermonActivity : AppCompatActivity() {
 		}
 	}
 
+	/**
+	 * 제목·메모 칸에 커서가 있는 채로 다른 박스(날짜 · 설교자 · 카테고리 · 본문 · 사진 · 링크)를 누르면,
+	 * 커서를 거두고 키보드도 내린다. 커서를 그대로 두면 창이 닫힐 때 화면이 커서 위치(메모 아래쪽)로 다시
+	 * 내려가 버린다. 포커스를 그냥 비우면 안드로이드가 첫 입력칸(제목)으로 되돌려 주므로, 그 순간만
+	 * 하위 뷰가 포커스를 받지 못하게 막는다.
+	 */
+	private fun releaseTextFocus() {
+		val focused = currentFocus as? EditText ?: return
+		val root = findViewById<ViewGroup>(R.id.add_sermon_root)
+		val previous = root.descendantFocusability
+		root.descendantFocusability = ViewGroup.FOCUS_BLOCK_DESCENDANTS
+		focused.clearFocus()
+		root.descendantFocusability = previous
+		(getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager)
+			.hideSoftInputFromWindow(focused.windowToken, 0)
+	}
+
+	/** 본문 박스들 중 눌러서 쓸 수 있는 것(박스 · "+" 버튼)을 화면 순서대로 모은다. */
+	private fun refFocusables(): List<View> {
+		val result = mutableListOf<View>()
+		fun collect(group: ViewGroup) {
+			for (i in 0 until group.childCount) {
+				val child = group.getChildAt(i)
+				if (child is ViewGroup) collect(child) else if (child.isFocusable) result.add(child)
+			}
+		}
+		collect(flexboxRefs)
+		return result
+	}
+
 	private fun renderBibleRefBoxes() {
+		// 박스를 전부 다시 만들면 키보드로 포커스를 두고 있던 박스가 사라져서, 그다음 Tab · 화살표가 엉뚱한
+		// 곳(맨 위)부터 시작한다. 포커스가 있던 순번을 기억했다가 다시 만든 뒤 같은 순번에 돌려준다.
+		val focusedBefore = flexboxRefs.findFocus()
+		val focusedIndex = if (focusedBefore != null) refFocusables().indexOf(focusedBefore) else -1
+		renderBibleRefBoxesInner()
+		if (focusedIndex != -1) {
+			val boxes = refFocusables()
+			boxes.getOrNull(minOf(focusedIndex, boxes.size - 1))?.requestFocus()
+		}
+	}
+
+	private fun renderBibleRefBoxesInner() {
 		flexboxRefs.removeAllViews()
 
 		if (bibleRefs.isEmpty()) {
@@ -845,6 +897,7 @@ class AddSermonActivity : AppCompatActivity() {
 	}
 
 	private fun openBibleRangePicker(existing: SermonBibleRef?) {
+		releaseTextFocus()
 		val rangePicker = BibleRangePickerBottomSheet()
 		rangePicker.existingRef = existing
 		rangePicker.onRangeSelected = { ref ->
