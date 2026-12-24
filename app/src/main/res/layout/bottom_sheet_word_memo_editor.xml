@@ -15,14 +15,32 @@
         android:paddingEnd="8dp"
         android:paddingTop="12dp">
 
-        <TextView
+        <!-- 제목에 고른 단어를 넣고("‘천지’ 메모"), 그 아래에 어느 절인지 작게 보여준다. -->
+        <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="단어 메모"
-            android:textSize="17sp"
-            android:textStyle="bold"
-            android:textColor="@color/text_primary" />
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/text_sheet_title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="단어 메모"
+                android:textSize="17sp"
+                android:textStyle="bold"
+                android:textColor="@color/text_primary"
+                android:maxLines="2"
+                android:ellipsize="end" />
+
+            <TextView
+                android:id="@+id/text_word_reference"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:textSize="13sp"
+                android:textColor="@color/text_secondary" />
+        </LinearLayout>
 
         <ImageView
             android:id="@+id/btn_add_memo_box"
@@ -36,39 +54,17 @@
             android:focusable="true" />
     </LinearLayout>
 
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:layout_marginTop="12dp"
-        android:background="@color/divider_light" />
-
     <com.chan.bnote.ui.common.MaxHeightScrollView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         app:maxHeight="420dp">
 
         <LinearLayout
+            android:id="@+id/container_memo_boxes"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="16dp">
-
-            <TextView
-                android:id="@+id/text_selected_word"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:background="@color/surface_background"
-                android:padding="10dp"
-                android:layout_marginBottom="8dp"
-                android:textSize="14sp"
-                android:textColor="@color/text_primary" />
-
-            <LinearLayout
-                android:id="@+id/container_memo_boxes"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical" />
-        </LinearLayout>
+            android:padding="16dp" />
     </com.chan.bnote.ui.common.MaxHeightScrollView>
 
     <TextView

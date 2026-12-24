@@ -53,11 +53,6 @@
         android:textColor="@color/text_secondary"
         tools:text="태초에 하나님이 천지를 창조하시니라" />
 
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:background="@color/divider_light" />
-
     <!-- 메모 박스가 몇 개 없어도 420dp를 다 채우던 문제 — wrap_content로 바꿔서 내용만큼만
          차지하게 하고, 박스가 많아져서 화면을 넘어갈 때만 스크롤되게 maxHeight를 걸어둔다. -->
     <com.chan.bnote.ui.common.MaxHeightScrollView
