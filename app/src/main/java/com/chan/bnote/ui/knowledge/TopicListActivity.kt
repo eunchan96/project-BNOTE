@@ -59,19 +59,8 @@ class TopicListActivity : AppCompatActivity() {
 					)
 				}
 			}
+			if (container.childCount > 0) container.addView(ListRows.insetDivider(this))
 			container.addView(row)
-
-			val divider = android.view.View(this).apply {
-				layoutParams =
-					LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(1))
-				setBackgroundColor(
-					ContextCompat.getColor(
-						this@TopicListActivity,
-						R.color.divider_light
-					)
-				)
-			}
-			container.addView(divider)
 		}
 	}
 

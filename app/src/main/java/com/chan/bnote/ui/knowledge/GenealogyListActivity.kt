@@ -77,18 +77,8 @@ class GenealogyListActivity : AppCompatActivity() {
 		}
 		row.addView(titleView)
 		row.addView(countView)
+		if (container.childCount > 0) container.addView(ListRows.insetDivider(this))
 		container.addView(row)
-
-		val divider = android.view.View(this).apply {
-			layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(1))
-			setBackgroundColor(
-				ContextCompat.getColor(
-					this@GenealogyListActivity,
-					R.color.divider_light
-				)
-			)
-		}
-		container.addView(divider)
 	}
 
 	private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()

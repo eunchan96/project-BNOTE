@@ -12,18 +12,26 @@
 
     <include layout="@layout/include_activity_top_bar" />
 
+    <!-- 성경 배경지식 첫 화면과 같은 카드 묶음 모양 -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical">
+        android:layout_margin="16dp"
+        android:paddingTop="4dp"
+        android:paddingBottom="4dp"
+        android:orientation="vertical"
+        android:background="@drawable/bg_settings_card"
+        android:clipToOutline="true">
 
         <LinearLayout
             android:id="@+id/menu_category_distance_length"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:minHeight="54dp"
             android:orientation="horizontal"
             android:gravity="center_vertical"
-            android:padding="18dp"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
             android:background="?attr/selectableItemBackground"
             android:clickable="true"
             android:focusable="true">
@@ -43,18 +51,15 @@
                 app:tint="@color/text_hint" />
         </LinearLayout>
 
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:background="@color/divider_light" />
-
         <LinearLayout
             android:id="@+id/menu_category_weight"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:minHeight="54dp"
             android:orientation="horizontal"
             android:gravity="center_vertical"
-            android:padding="18dp"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
             android:background="?attr/selectableItemBackground"
             android:clickable="true"
             android:focusable="true">
@@ -74,18 +79,15 @@
                 app:tint="@color/text_hint" />
         </LinearLayout>
 
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:background="@color/divider_light" />
-
         <LinearLayout
             android:id="@+id/menu_category_volume"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:minHeight="54dp"
             android:orientation="horizontal"
             android:gravity="center_vertical"
-            android:padding="18dp"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
             android:background="?attr/selectableItemBackground"
             android:clickable="true"
             android:focusable="true">
@@ -105,18 +107,15 @@
                 app:tint="@color/text_hint" />
         </LinearLayout>
 
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:background="@color/divider_light" />
-
         <LinearLayout
             android:id="@+id/menu_category_currency"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:minHeight="54dp"
             android:orientation="horizontal"
             android:gravity="center_vertical"
-            android:padding="18dp"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
             android:background="?attr/selectableItemBackground"
             android:clickable="true"
             android:focusable="true">
@@ -136,18 +135,15 @@
                 app:tint="@color/text_hint" />
         </LinearLayout>
 
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:background="@color/divider_light" />
-
         <LinearLayout
             android:id="@+id/menu_category_time"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:minHeight="54dp"
             android:orientation="horizontal"
             android:gravity="center_vertical"
-            android:padding="18dp"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
             android:background="?attr/selectableItemBackground"
             android:clickable="true"
             android:focusable="true">
@@ -166,11 +162,6 @@
                 android:src="@drawable/ic_chevron_right"
                 app:tint="@color/text_hint" />
         </LinearLayout>
-
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:background="@color/divider_light" />
 
     </LinearLayout>
 

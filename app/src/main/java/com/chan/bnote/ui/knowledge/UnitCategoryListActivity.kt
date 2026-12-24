@@ -179,6 +179,10 @@ class UnitCategoryListActivity : AppCompatActivity() {
 		}
 		row.addView(titleView)
 		row.addView(summaryView)
+		// 같은 분류 안의 줄 사이에만 구분선(다른 목록 화면과 같은 모양). 분류 제목 바로 아래에는 넣지 않는다.
+		if (container.getChildAt(container.childCount - 1) is LinearLayout) {
+			container.addView(ListRows.insetDivider(this))
+		}
 		container.addView(row)
 	}
 
