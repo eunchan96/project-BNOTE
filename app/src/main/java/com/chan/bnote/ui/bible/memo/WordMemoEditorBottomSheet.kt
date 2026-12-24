@@ -72,6 +72,11 @@ class WordMemoEditorBottomSheet : FixedBottomSheetDialogFragment() {
 	private val groups = mutableListOf<Group>()
 	private var isSaving = false
 
+	override fun hasUnsavedChanges(): Boolean = boxes.any {
+		val text = it.editText.text.toString().trim()
+		text != (it.existing?.text ?: "").trim() || (it.checkbox.isChecked && text.isNotEmpty())
+	}
+
 	override fun onCreateView(
 		inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?
 	): View {

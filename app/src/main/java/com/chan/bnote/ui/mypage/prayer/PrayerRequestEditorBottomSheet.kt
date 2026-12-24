@@ -21,6 +21,12 @@ class PrayerRequestEditorBottomSheet : FixedBottomSheetDialogFragment() {
 	var existing: PrayerRequest? = null
 	var onChanged: (() -> Unit)? = null
 
+	override fun hasUnsavedChanges(): Boolean {
+		val text = view?.findViewById<EditText>(R.id.edit_prayer_content)?.text?.toString()?.trim()
+			?: return false
+		return text != existing?.content.orEmpty().trim()
+	}
+
 	override fun onCreateView(
 		inflater: LayoutInflater,
 		container: ViewGroup?,
