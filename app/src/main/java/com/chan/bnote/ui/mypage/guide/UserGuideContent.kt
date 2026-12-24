@@ -825,8 +825,7 @@ object UserGuideContent {
 					images = listOf(
 						GuideImage("guide_settings_daily_notification", "매일 말씀 알림 토글"),
 						GuideImage("guide_settings_daily_notification_permission", "알림 권한 허용"),
-						GuideImage("guide_settings_daily_notification_time", "알림 시각 설정"),
-						GuideImage("guide_settings_daily_notification_shade", "도착한 오늘의 말씀 알림")
+						GuideImage("guide_settings_daily_notification_time", "알림 시각 설정")
 					)
 				),
 				GuideItem(
