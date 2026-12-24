@@ -1,6 +1,5 @@
 package com.chan.bnote.ui.knowledge
 
-import android.graphics.Typeface
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
@@ -11,14 +10,13 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
 import com.chan.bnote.R
+import com.chan.bnote.ui.common.CardRows
 import com.chan.bnote.data.knowledge.BibleFigure
 import com.chan.bnote.data.knowledge.BibleFigureRepository
-import com.chan.bnote.ui.common.ListRows
 import kotlinx.coroutines.launch
 
 class BibleFigureListActivity : AppCompatActivity() {
@@ -84,72 +82,17 @@ class BibleFigureListActivity : AppCompatActivity() {
 		emptyText.visibility = View.GONE
 
 		val grouped = figures.groupBy { it.category }
-		val orderedCategories = categoryOrder.filter { grouped.containsKey(it) } +
+		val ordered = categoryOrder.filter { grouped.containsKey(it) } +
 				grouped.keys.filter { it !in categoryOrder }
 
-		for (category in orderedCategories) {
-			addHeader(category)
-			grouped[category]?.forEach { figure -> addRow(figure) }
-		}
-	}
-
-	private fun addHeader(category: String) {
-		val header = TextView(this).apply {
-			text = category
-			textSize = 13f
-			setTypeface(typeface, Typeface.BOLD)
-			setTextColor(
-				ContextCompat.getColor(
-					this@BibleFigureListActivity,
-					R.color.brown_text
-				)
-			)
-			setPadding(dp(16), dp(16), dp(16), dp(6))
-		}
-		container.addView(header)
-	}
-
-	private fun addRow(figure: BibleFigure) {
-		val row = LinearLayout(this).apply {
-			orientation = LinearLayout.VERTICAL
-			setPadding(dp(16), dp(10), dp(16), dp(10))
-			background = ListRows.rippleBackground(this@BibleFigureListActivity)
-			isClickable = true
-			isFocusable = true
-			setOnClickListener {
-				startActivity(
-					BibleFigureDetailActivity.createIntent(
-						this@BibleFigureListActivity,
-						figure.id
-					)
-				)
+		for (group in ordered) {
+			CardRows.addSectionTitle(container, group)
+			val card = CardRows.addCard(container)
+			grouped[group]?.forEach { entry ->
+				CardRows.addRow(card, entry.name, entry.summary) {
+					startActivity(BibleFigureDetailActivity.createIntent(this, entry.id))
+				}
 			}
 		}
-		val nameView = TextView(this).apply {
-			text = figure.name
-			textSize = 15f
-			setTypeface(typeface, Typeface.BOLD)
-			setTextColor(ContextCompat.getColor(this@BibleFigureListActivity, R.color.text_primary))
-		}
-		val summaryView = TextView(this).apply {
-			text = figure.summary
-			textSize = 13f
-			setTextColor(
-				ContextCompat.getColor(
-					this@BibleFigureListActivity,
-					R.color.text_secondary
-				)
-			)
-			setPadding(0, dp(2), 0, 0)
-		}
-		row.addView(nameView)
-		row.addView(summaryView)
-		// 같은 분류 안의 줄 사이에만 구분선(다른 목록 화면과 같은 모양). 분류 제목 바로 아래에는 넣지 않는다.
-		if (container.getChildAt(container.childCount - 1) is LinearLayout) {
-			container.addView(ListRows.insetDivider(this))
-		}
-		container.addView(row)
 	}
-
-	private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 }
