@@ -346,7 +346,8 @@ object UserGuideContent {
 							"💡 작성 중 뒤로가기를 누르면, 저장 안 된 내용이 있을 때만 나갈지 · 계속 쓸지 물어봐요.",
 					images = listOf(
 						GuideImage("guide_sermon_add_button", "+ 버튼"),
-						GuideImage("guide_sermon_add_form", "작성 화면")
+						GuideImage("guide_sermon_add_form", "작성 화면"),
+						GuideImage("guide_sermon_draft", "설교 노트 이어 쓰기")
 					)
 				),
 				GuideItem(
@@ -522,7 +523,10 @@ object UserGuideContent {
 							"・ 제목 · 카테고리 · 본문은 안 적어도 저장돼요. 목록에서는 카테고리가 없으면 미분류로, 제목이 없으면 \"OO월 OO일 적용\"으로 나와요.\n" +
 							"・ 쓰던 내용: 화면을 벗어나면(다른 앱 전환, 홈 버튼 등) 초안으로 남아요. 앱이 꺼져도 설교 탭 \"적용노트\"의 \"저장하지 않은 적용이 있어요 · 이어 쓰기\"로 계속 쓸 수 있고, \"저장하기\"를 눌러야 적용 목록에 남아요.\n" +
 							"💡 작성 중 뒤로가기를 누르면 저장 안 된 내용이 있을 때만 나가기/취소를 물어봐요.",
-					images = listOf(GuideImage("guide_application_write", "적용 작성 화면"))
+					images = listOf(
+						GuideImage("guide_application_write", "적용 작성 화면"),
+						GuideImage("guide_application_draft", "적용 이어 쓰기")
+					)
 				),
 				GuideItem(
 					"본문 선택 · 장만 선택",
@@ -624,7 +628,13 @@ object UserGuideContent {
 							"・ 이동: 밑줄 그어진 글자를 누르면 이동해요. 찬송 줄의 \"114장\"은 그 찬송으로, 성경봉독과 나의 묵상 · 토라&토브의 본문은 그 성경 본문으로 열려요. 본문을 읽지 못하는 줄은 밑줄 없이 글자만 보여요.\n" +
 							"・ 설교 추가: 맨 아래 왼쪽의 \"설교 추가\"를 누르면 날짜, 제목(말씀 제목), 설교자, 본문(성경봉독)을 채운 새 설교노트 화면이 열려요. 주일이면 \"주일 낮예배\" 카테고리도 골라져 있어요. 설교자가 설교자 목록에 없으면 새로 만들어요. 저장하기 전에 고칠 수 있어요.\n" +
 							"・ 암송에 추가: 맨 아래 오른쪽의 \"암송에 추가\"를 누르고 그룹을 고르면 \"토라&토브\"의 본문이 암송 구절로 들어가요(나의 묵상은 본문 보기만 있어요). 설교 제목이 없거나 암송할 수 없는 본문이면 그 버튼은 나오지 않아요.\n" +
-							"💡 교회 홈페이지의 공개 주보를 받아와서 인터넷이 연결돼 있을 때만 새로 불러와요. 열어 본 최근 주보는 저장돼 있어 인터넷이 없어도 볼 수 있어요."
+							"💡 교회 홈페이지의 공개 주보를 받아와서 인터넷이 연결돼 있을 때만 새로 불러와요. 열어 본 최근 주보는 저장돼 있어 인터넷이 없어도 볼 수 있어요.",
+					images = listOf(
+						GuideImage("guide_mypage_church_menu", "마이페이지의 교회 주보 칸"),
+						GuideImage("guide_mypage_church_bulletin", "교회 주보 화면"),
+						GuideImage("guide_mypage_church_date_list", "주보 날짜 선택"),
+						GuideImage("guide_mypage_church_actions", "설교 추가 · 암송에 추가 · 주보 보러 가기")
+					)
 				),
 				GuideItem(
 					"내 정보",
@@ -733,7 +743,9 @@ object UserGuideContent {
 					images = listOf(
 						GuideImage("guide_mypage_gratitude_view", "감사 노트 보기"),
 						GuideImage("guide_mypage_gratitude_write", "감사 노트 쓰기"),
-						GuideImage("guide_mypage_gratitude_reorder", "감사 노트 순서 변경")
+						GuideImage("guide_mypage_gratitude_reorder", "감사 노트 순서 변경"),
+						GuideImage("guide_mypage_gratitude_search", "감사 노트 검색"),
+						GuideImage("guide_mypage_gratitude_draft", "감사 노트 이어 쓰기")
 					)
 				)
 			)
@@ -747,7 +759,10 @@ object UserGuideContent {
 					"설정 맨 위 \"성경 읽기\" 구역의 +/- 버튼으로 글자 크기와 자동스크롤 속도를 조절해요.\n" +
 							"・ 글자 크기는 성경 본문뿐 아니라 스크랩 · 북마크 같은 구절 목록과 알림 · 설교노트 상세 · 사용 가이드 글에도 함께 적용돼요(성경 본문보다 조금 작게 보여요).\n" +
 							"・ 자동스크롤 속도는 1(가장 느림)~10(가장 빠름) 중에서 고르고, 기본은 5예요.",
-					images = listOf(GuideImage("guide_settings", "글자 크기 · 자동스크롤 속도 줄"))
+					images = listOf(
+						GuideImage("guide_settings", "글자 크기 · 자동스크롤 속도 줄"),
+						GuideImage("guide_settings_font_size", "글자를 키운 성경 화면")
+					)
 				),
 				GuideItem(
 					"다크모드 · 화면 켜짐 유지",
@@ -764,13 +779,19 @@ object UserGuideContent {
 					"성경 탭 스크롤바 표시",
 					"켜두면 성경 탭 오른쪽에 지금 읽는 위치를 알려주는 가는 스크롤바가 나타나고, 끄면 안 보여요.\n" +
 							"💡 기본은 켜짐이에요.",
-					images = listOf(GuideImage("guide_settings", "화면 · 읽기 설정"))
+					images = listOf(
+						GuideImage("guide_settings", "화면 · 읽기 설정"),
+						GuideImage("guide_settings_scrollbar", "성경 탭 스크롤바")
+					)
 				),
 				GuideItem(
 					"예수님 말씀 붉은 글씨",
 					"켜두면 개역개정 본문에서 예수님의 말씀이 붉은 글씨로 보이고, 끄면 다른 글자와 같은 색으로 나와요.\n" +
 							"・ 형광펜을 칠한 곳에서도 붉은 글씨가 보여요.\n" +
-							"💡 기본은 켜짐이에요."
+							"💡 기본은 켜짐이에요.",
+					images = listOf(
+						GuideImage("guide_settings_red_letter", "붉은 글씨로 보이는 예수님 말씀")
+					)
 				),
 				GuideItem(
 					"복사 시 함께보기 포함 · 구절 표기 방식",
@@ -804,7 +825,8 @@ object UserGuideContent {
 					images = listOf(
 						GuideImage("guide_settings_daily_notification", "매일 말씀 알림 토글"),
 						GuideImage("guide_settings_daily_notification_permission", "알림 권한 허용"),
-						GuideImage("guide_settings_daily_notification_time", "알림 시각 설정")
+						GuideImage("guide_settings_daily_notification_time", "알림 시각 설정"),
+						GuideImage("guide_settings_daily_notification_shade", "도착한 오늘의 말씀 알림")
 					)
 				),
 				GuideItem(
@@ -867,7 +889,8 @@ object UserGuideContent {
 							"💡 업데이트 전에는 내보내기로, 업데이트 후에는 불러오기로 데이터를 지키는 걸 추천해요.",
 					images = listOf(
 						GuideImage("guide_settings_export", "데이터 불러오기"),
-						GuideImage("guide_settings_import_folder", "불러올 백업 파일 선택")
+						GuideImage("guide_settings_import_folder", "불러올 백업 파일 선택"),
+						GuideImage("guide_settings_import_confirm", "불러오기 확인 창")
 					)
 				),
 				GuideItem(
@@ -880,7 +903,8 @@ object UserGuideContent {
 							"💡 \"예\"를 누르든 \"아니요\"를 누르든, 다음 확인은 그때부터 다시 고른 주기만큼 지나야 떠요.",
 					images = listOf(
 						GuideImage("guide_settings_auto_export_folder", "저장할 위치 선택"),
-						GuideImage("guide_settings_auto_export", "자동 내보내기 설정")
+						GuideImage("guide_settings_auto_export", "자동 내보내기 설정"),
+						GuideImage("guide_settings_auto_export_prompt", "주기가 지나면 뜨는 확인 창")
 					)
 				),
 				GuideItem(
