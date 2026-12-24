@@ -574,7 +574,7 @@ class AddSermonActivity : AppCompatActivity() {
 
 	/**
 	 * 링크 하나를 넣거나([index]가 null) 고치는 창. 고칠 때는 "삭제"도 있다.
-	 * 저장 · 삭제한 뒤에는 링크 목록 창으로 돌아가서 이어서 고칠 수 있게 한다.
+	 * 추가 · 저장 · 삭제한 뒤에는 창을 닫는다. 목록은 "링크 추가"를 눌렀을 때만 띄운다.
 	 */
 	private fun showLinkEditDialog(index: Int?) {
 		// 다른 이름 입력 창(설교자 · 그룹 등)과 같은 테두리 입력칸(DialogStyle).
@@ -597,7 +597,6 @@ class AddSermonActivity : AppCompatActivity() {
 			builder.setNeutralButton("삭제") { _, _ ->
 				links.removeAt(index)
 				onLinksChanged()
-				if (links.isNotEmpty()) showLinksDialog()
 			}
 		}
 		val dialog = builder.show()
@@ -613,7 +612,6 @@ class AddSermonActivity : AppCompatActivity() {
 					if (index == null) links.add(link) else links[index] = link
 					onLinksChanged()
 					dialog.dismiss()
-					showLinksDialog()
 				}
 			}
 		}
