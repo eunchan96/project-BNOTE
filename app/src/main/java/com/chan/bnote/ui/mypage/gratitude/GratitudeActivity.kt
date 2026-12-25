@@ -17,6 +17,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.chan.bnote.R
 import com.chan.bnote.data.BibleDatabase
 import com.chan.bnote.data.DateUtils
+import com.chan.bnote.data.draft.DraftStore
 import com.chan.bnote.data.mypage.gratitude.GratitudeNote
 import com.chan.bnote.ui.common.DraftNotice
 import com.chan.bnote.ui.common.HorizontalSwipeInterceptLayout
@@ -25,6 +26,7 @@ import com.chan.bnote.ui.sermon.bycalendar.CalendarDayCell
 import com.chan.bnote.ui.sermon.bycalendar.CalendarGridAdapter
 import com.chan.bnote.ui.sermon.bycalendar.MonthYearPickerBottomSheet
 import com.chan.bnote.ui.sermon.bycalendar.yearAndMonth0
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.launch
 import java.util.Calendar
 
@@ -311,6 +313,27 @@ class GratitudeActivity : AppCompatActivity() {
 		return cells
 	}
 
+	/** 목록의 노트를 길게 누르면 삭제를 묻는다. */
+	private fun confirmDelete(note: GratitudeNote) {
+		MaterialAlertDialogBuilder(this, R.style.ThemeOverlay_BNOTE_Dialog)
+			.setTitle("감사 노트 삭제")
+			.setMessage("이 감사 노트를 삭제할까요?")
+			.setPositiveButton("삭제") { _, _ ->
+				lifecycleScope.launch {
+					val db = BibleDatabase.getInstance(applicationContext)
+					db.gratitudeEntryDao().deleteByNote(note.id)
+					db.gratitudeNoteDao().delete(note)
+					// 고치다 만 초안이 남아 있으면 지운 노트를 "이어 쓰기"로 띄우게 되므로 함께 지운다.
+					DraftStore.delete(applicationContext, "gratitude:${note.id}")
+					loadCalendarGrid()
+					loadNotesForSelectedDate()
+					refreshDraftNotice()
+				}
+			}
+			.setNegativeButton("취소", null)
+			.show()
+	}
+
 	private fun loadNotesForSelectedDate() {
 		if (!listLoadedOnce) skeletonGate?.start()
 		lifecycleScope.launch {
@@ -340,7 +363,7 @@ class GratitudeActivity : AppCompatActivity() {
 		lifecycleScope.launch {
 			val db = BibleDatabase.getInstance(applicationContext)
 			val rows = GratitudeRowBuilder.build(applicationContext, db, notes)
-			recyclerView.adapter = GratitudeRowAdapter(rows) { note ->
+			recyclerView.adapter = GratitudeRowAdapter(rows, onLongClick = ::confirmDelete) { note ->
 				editLauncher.launch(
 					AddGratitudeActivity.editIntent(
 						this@GratitudeActivity,
