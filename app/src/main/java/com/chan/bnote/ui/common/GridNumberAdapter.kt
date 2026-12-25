@@ -3,6 +3,7 @@ package com.chan.bnote.ui.common
 import android.view.KeyEvent
 import android.view.LayoutInflater
 import android.view.ViewGroup
+import android.view.ViewTreeObserver
 import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
@@ -76,21 +77,28 @@ class GridNumberAdapter(
 	}
 
 	/**
-	 * [value]가 적힌 칸에 포커스를 둔다. 손(터치)으로 칸을 누르면 그 칸은 포커스를 받지 않아서, 이어서 키보드
-	 * 화살표를 누르면 맨 위 칸부터 시작해 버린다. 누른 칸에서 이어 가도록 터치 직후에 이 칸으로 포커스를 옮긴다.
+	 * [value]가 적힌 칸에서 키보드 이동이 이어지게 한다. 손(터치)으로 칸을 누르면 그 칸은 포커스를 받지
+	 * 않아서, 이어서 화살표를 누르면 맨 위 칸부터 시작해 버린다. 그렇다고 터치하는 순간 포커스를 주면
+	 * 화면이 움직이므로, 터치 중이면 화살표를 처음 눌러 터치 상태가 풀릴 때 옮긴다.
 	 */
 	fun focusValue(recycler: RecyclerView, value: Int) {
 		val position = items.indexOf(value)
 		if (position == -1) return
-		val holder = recycler.findViewHolderForAdapterPosition(position)
-		if (holder != null) {
-			holder.itemView.requestFocusFromTouch()
+		if (!recycler.isInTouchMode) {
+			focusPosition(recycler, position)
 			return
 		}
-		recycler.scrollToPosition(position)
-		recycler.post {
-			recycler.findViewHolderForAdapterPosition(position)?.itemView?.requestFocusFromTouch()
-		}
+		recycler.viewTreeObserver.addOnTouchModeChangeListener(object :
+			ViewTreeObserver.OnTouchModeChangeListener {
+			override fun onTouchModeChanged(isInTouchMode: Boolean) {
+				if (isInTouchMode) return
+				recycler.viewTreeObserver.removeOnTouchModeChangeListener(this)
+				// 기본 포커스가 먼저 잡힌 뒤에 옮긴다. 그사이 다른 화면(장·책)으로 바뀌었으면 두지 않는다.
+				recycler.post {
+					if (recycler.adapter === this@GridNumberAdapter) focusPosition(recycler, position)
+				}
+			}
+		})
 	}
 
 	override fun getItemCount(): Int = items.size
