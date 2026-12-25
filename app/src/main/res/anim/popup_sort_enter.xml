@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 정렬 창: 버튼 쪽(오른쪽 위)에서 위아래로 펼치고 접는다. -->
+<set xmlns:android="http://schemas.android.com/apk/res/android"
+    android:interpolator="@android:interpolator/decelerate_quad">
+    <scale
+        android:duration="180"
+        android:fromXScale="1"
+        android:toXScale="1"
+        android:fromYScale="0.3"
+        android:toYScale="1"
+        android:pivotX="100%"
+        android:pivotY="0%" />
+    <alpha
+        android:duration="180"
+        android:fromAlpha="0"
+        android:toAlpha="1" />
+</set>

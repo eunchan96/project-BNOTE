@@ -50,6 +50,7 @@ object SortButtonHelper {
 			isOutsideTouchable = true
 			isFocusable = true
 			elevation = 8f
+			animationStyle = R.style.Animation_BNOTE_SortPopup
 		}
 
 		target.getSortOptions().forEach { (code, label) ->
