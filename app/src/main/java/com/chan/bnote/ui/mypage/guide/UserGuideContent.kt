@@ -413,7 +413,7 @@ object UserGuideContent {
 							"💡 편집 바의 서식 버튼은 메모 칸에 커서가 있을 때만 보여요.\n" +
 							"💡 블루투스 · 물리 키보드에서는 Ctrl+B(굵게) · Ctrl+U(밑줄)로도 바로 적용할 수 있어요.",
 					images = listOf(
-						GuideImage("guide_sermon_keyboard_bar", "편집 도구"),
+						GuideImage("guide_sermon_keyboard_format", "편집 도구"),
 						GuideImage("guide_sermon_keyboard_bar_collapsed", "편집 도구 접기"),
 						GuideImage("guide_sermon_memo_format", "메모 서식 적용")
 					)
@@ -427,7 +427,7 @@ object UserGuideContent {
 							"💡 블루투스 · 물리 키보드에서는 Ctrl+Z(실행 취소) · Ctrl+Shift+Z(다시 실행)로도 할 수 있어요.\n" +
 							"💡 글자 입력 · 삭제만 되돌려지고, 굵게 · 밑줄 · 색 같은 서식 변경은 되돌려지지 않아요.",
 					images = listOf(
-						GuideImage("guide_sermon_keyboard_bar", "실행 취소 · 다시 실행"),
+						GuideImage("guide_sermon_keyboard_undo", "실행 취소 · 다시 실행"),
 						GuideImage("guide_sermon_keyboard_bar_collapsed", "편집 도구 접기")
 					)
 				),
@@ -619,7 +619,7 @@ object UserGuideContent {
 							"・ 연결된 적용의 상세 화면에는 상단바에 \"[설교]\"라고 나오고, 그 아래 \"설교 : 제목\"을 누르면 그 설교 상세 화면으로 이동해요.",
 					images = listOf(
 						GuideImage("guide_application_link_sermon", "적용하러 가기 버튼"),
-						GuideImage("guide_application_linked_sermon", "설교와 연결된 적용 상세 화면")
+						GuideImage("guide_application_linked_sermon", "설교와 연결된 적용 화면")
 					)
 				),
 				GuideItem(
@@ -650,49 +650,6 @@ object UserGuideContent {
 			id = "mypage",
 			name = "마이페이지",
 			items = listOf(
-				GuideItem(
-					"알림(공지사항)",
-					"마이페이지 상단바의 종 아이콘을 누르면 새 버전 소식, 오류 안내, 사용 팁 같은 알림을 볼 수 있어요.\n" +
-					"## 새 알림 확인\n" +
-							"・ 빨간 점: 안 읽은 알림이 있으면 종 아이콘과 하단바 마이페이지 아이콘에 빨간 점이 떠요. 다 읽으면 사라져요.\n" +
-							"・ 종류별로 보기: 목록 위쪽 칩으로 전체 · 안 읽음 · 업데이트 · 오류(성경 본문 오류와 기능 오류) · 안내 · 사용 팁별로 걸러 볼 수 있어요. 안 읽음 칩에는 안 읽은 개수가 붙어요.\n" +
-					"## 정리하기\n" +
-							"・ 읽음 · 삭제: \"모두 읽음\"으로 한 번에 읽음 처리하고, 알림을 길게 누르거나 관리(목록과 연필 모양) 버튼을 누르면 여러 개를 골라 읽음 처리 · 삭제할 수 있어요(삭제는 이 기기에서만). 다 했으면 같은 자리의 \"완료\"를 눌러요.\n" +
-					"## 알림 읽기\n" +
-							"・ 알림 상세: 본문의 링크는 눌러서 열 수 있고, 사진은 누르면 크게 볼 수 있어요. 맨 아래 \"이전 알림 · 다음 알림\"으로 위 · 아래 알림으로 바로 넘어가요(걸러 보던 중이면 그 안에서).\n" +
-							"・ 오류 안내: 문의하기 안내가 있는 알림에는 아래에 \"문의하기\" 버튼이 있어서 바로 이메일이나 오픈채팅으로 문의할 수 있어요.\n" +
-							"・ 본문 오류 표시: 성경 본문 오류 안내가 있는 장을 열면 상단바 위치 표시 옆에 노란 경고(⚠) 아이콘이 떠요. 누르면 그 안내가 열리고, 오류를 고친 버전으로 업데이트하면 사라져요(번역본이 적힌 안내는 그 번역본을 볼 때만 떠요).\n" +
-							"・ 업데이트 알림: 업데이트 방법 안내와 \"새 버전 받기\" 버튼이 있어요(언제 눌러도 가장 최신 버전을 받아요). 나중에 덧붙인 내용은 아래 \"추가 안내\"에 보여요.\n" +
-							"💡 앱을 켤 때마다(켜 둔 채 잠깐 나갔다 오면 5분에 한 번), 그리고 하루 한 번 새 알림을 확인해요. 아래로 당기면 바로 새로 불러와요. 인터넷이 연결돼 있을 때만 받아와요.",
-					images = listOf(
-						GuideImage("guide_mypage_notice_dot_bottom", "하단바 빨간 점"),
-						GuideImage("guide_mypage_notice_dot_top", "상단바 빨간 점"),
-						GuideImage("guide_mypage_notice_list", "알림 목록"),
-						GuideImage("guide_mypage_notice_detail", "알림 상세"),
-						GuideImage("guide_mypage_notice_list_read", "알림 목록 읽음 처리"),
-						GuideImage("guide_mypage_notice_list_read_all", "알림 목록 모두 읽음 처리"),
-						GuideImage("guide_mypage_notice_list_manage", "알림 목록 관리")
-					)
-				),
-				GuideItem(
-					"교회 주보",
-					"내 정보에 교회를 \"꿈꾸는좋은교회\"로 등록하면 마이페이지에 \"교회 주보\" 칸이 생겨요.\n" +
-							"・ 바로 보기: \"교회 주보\"를 누르면 가장 최근 주보가 바로 열려요. 예배 순서와 토라&토브(나의 묵상 포함)만 가져와 보여줘요.\n" +
-							"・ 다른 주보: 화면 위쪽(상단바 아래)의 < > 로 이전 · 다음 주보로 가고, 날짜를 누르면 날짜 목록에서 골라요(목록 아래 \"더 보기\"로 지난 주보를 더 불러와요).\n" +
-							"・ 홈페이지에서 보기: 맨 아래 \"주보 보러 가기\"를 누르면 교회 홈페이지(towbchurch.com)의 그날 주보가 열려요. 좋은 소식 · 봉사위원 등은 거기서 봐요.\n" +
-							"・ 이동: 밑줄 그어진 글자를 누르면 이동해요. 찬송 줄의 \"114장\"은 그 찬송으로, 성경봉독과 나의 묵상 · 토라&토브의 본문은 그 성경 본문으로 열려요. 본문을 읽지 못하는 줄은 밑줄 없이 글자만 보여요.\n" +
-							"・ 설교 추가: 맨 아래 왼쪽의 \"설교 추가\"를 누르면 날짜, 제목(말씀 제목), 설교자, 본문(성경봉독)을 채운 새 설교노트 화면이 열려요. 주일이면 \"주일 낮예배\" 카테고리도 골라져 있어요. 설교자가 설교자 목록에 없으면 새로 만들어요. 저장하기 전에 고칠 수 있어요.\n" +
-							"・ 암송에 추가: 맨 아래 오른쪽의 \"암송에 추가\"를 누르고 그룹을 고르면 \"토라&토브\"의 본문이 암송 구절로 들어가요(나의 묵상은 본문 보기만 있어요). 설교 제목이 없거나 암송할 수 없는 본문이면 그 버튼은 나오지 않아요.\n" +
-							"💡 교회 홈페이지의 공개 주보를 받아와서 인터넷이 연결돼 있을 때만 새로 불러와요. 열어 본 최근 주보는 저장돼 있어 인터넷이 없어도 볼 수 있어요.",
-					images = listOf(
-						GuideImage("guide_mypage_profile_church", "내 정보의 교회"),
-						GuideImage("guide_mypage_church_menu", "마이페이지의 교회 주보 칸"),
-						GuideImage("guide_mypage_church_bulletin", "교회 주보 화면"),
-						GuideImage("guide_mypage_church_date_list", "주보 날짜 선택"),
-						GuideImage("guide_mypage_church_actions", "설교 추가 · 암송에 추가 · 주보 보러 가기"),
-						GuideImage("guide_mypage_church_action_sermon", "\"설교 추가\"로 채워진 설교 노트")
-					)
-				),
 				GuideItem(
 					"내 정보",
 					"마이페이지 위쪽의 프로필 카드를 눌러 내 정보와 활동 기록을 봐요.\n" +
@@ -818,6 +775,49 @@ object UserGuideContent {
 						GuideImage("guide_mypage_gratitude_search", "감사 노트 검색"),
 						GuideImage("guide_mypage_gratitude_draft", "감사 노트 이어 쓰기")
 					)
+				),
+				GuideItem(
+					"알림(공지사항)",
+					"마이페이지 상단바의 종 아이콘을 누르면 새 버전 소식, 오류 안내, 사용 팁 같은 알림을 볼 수 있어요.\n" +
+					"## 새 알림 확인\n" +
+							"・ 빨간 점: 안 읽은 알림이 있으면 종 아이콘과 하단바 마이페이지 아이콘에 빨간 점이 떠요. 다 읽으면 사라져요.\n" +
+							"・ 종류별로 보기: 목록 위쪽 칩으로 전체 · 안 읽음 · 업데이트 · 오류(성경 본문 오류와 기능 오류) · 안내 · 사용 팁별로 걸러 볼 수 있어요. 안 읽음 칩에는 안 읽은 개수가 붙어요.\n" +
+					"## 정리하기\n" +
+							"・ 읽음 · 삭제: \"모두 읽음\"으로 한 번에 읽음 처리하고, 알림을 길게 누르거나 관리(목록과 연필 모양) 버튼을 누르면 여러 개를 골라 읽음 처리 · 삭제할 수 있어요(삭제는 이 기기에서만). 다 했으면 같은 자리의 \"완료\"를 눌러요.\n" +
+					"## 알림 읽기\n" +
+							"・ 알림 상세: 본문의 링크는 눌러서 열 수 있고, 사진은 누르면 크게 볼 수 있어요. 맨 아래 \"이전 알림 · 다음 알림\"으로 위 · 아래 알림으로 바로 넘어가요(걸러 보던 중이면 그 안에서).\n" +
+							"・ 오류 안내: 문의하기 안내가 있는 알림에는 아래에 \"문의하기\" 버튼이 있어서 바로 이메일이나 오픈채팅으로 문의할 수 있어요.\n" +
+							"・ 본문 오류 표시: 성경 본문 오류 안내가 있는 장을 열면 상단바 위치 표시 옆에 노란 경고(⚠) 아이콘이 떠요. 누르면 그 안내가 열리고, 오류를 고친 버전으로 업데이트하면 사라져요(번역본이 적힌 안내는 그 번역본을 볼 때만 떠요).\n" +
+							"・ 업데이트 알림: 업데이트 방법 안내와 \"새 버전 받기\" 버튼이 있어요(언제 눌러도 가장 최신 버전을 받아요). 나중에 덧붙인 내용은 아래 \"추가 안내\"에 보여요.\n" +
+							"💡 앱을 켤 때마다(켜 둔 채 잠깐 나갔다 오면 5분에 한 번), 그리고 하루 한 번 새 알림을 확인해요. 아래로 당기면 바로 새로 불러와요. 인터넷이 연결돼 있을 때만 받아와요.",
+					images = listOf(
+						GuideImage("guide_mypage_notice_dot_bottom", "하단바 빨간 점"),
+						GuideImage("guide_mypage_notice_dot_top", "상단바 빨간 점"),
+						GuideImage("guide_mypage_notice_list", "알림 목록"),
+						GuideImage("guide_mypage_notice_detail", "알림 상세"),
+						GuideImage("guide_mypage_notice_list_read", "알림 목록 읽음 처리"),
+						GuideImage("guide_mypage_notice_list_read_all", "알림 목록 모두 읽음 처리"),
+						GuideImage("guide_mypage_notice_list_manage", "알림 목록 관리")
+					)
+				),
+				GuideItem(
+					"교회 주보",
+					"내 정보에 교회를 \"꿈꾸는좋은교회\"로 등록하면 마이페이지에 \"교회 주보\" 칸이 생겨요.\n" +
+							"・ 바로 보기: \"교회 주보\"를 누르면 가장 최근 주보가 바로 열려요. 예배 순서와 토라&토브(나의 묵상 포함)만 가져와 보여줘요.\n" +
+							"・ 다른 주보: 화면 위쪽(상단바 아래)의 < > 로 이전 · 다음 주보로 가고, 날짜를 누르면 날짜 목록에서 골라요(목록 아래 \"더 보기\"로 지난 주보를 더 불러와요).\n" +
+							"・ 홈페이지에서 보기: 맨 아래 \"주보 보러 가기\"를 누르면 교회 홈페이지(towbchurch.com)의 그날 주보가 열려요. 좋은 소식 · 봉사위원 등은 거기서 봐요.\n" +
+							"・ 이동: 밑줄 그어진 글자를 누르면 이동해요. 찬송 줄의 \"114장\"은 그 찬송으로, 성경봉독과 나의 묵상 · 토라&토브의 본문은 그 성경 본문으로 열려요. 본문을 읽지 못하는 줄은 밑줄 없이 글자만 보여요.\n" +
+							"・ 설교 추가: 맨 아래 왼쪽의 \"설교 추가\"를 누르면 날짜, 제목(말씀 제목), 설교자, 본문(성경봉독)을 채운 새 설교노트 화면이 열려요. 주일이면 \"주일 낮예배\" 카테고리도 골라져 있어요. 설교자가 설교자 목록에 없으면 새로 만들어요. 저장하기 전에 고칠 수 있어요.\n" +
+							"・ 암송에 추가: 맨 아래 오른쪽의 \"암송에 추가\"를 누르고 그룹을 고르면 \"토라&토브\"의 본문이 암송 구절로 들어가요(나의 묵상은 본문 보기만 있어요). 설교 제목이 없거나 암송할 수 없는 본문이면 그 버튼은 나오지 않아요.\n" +
+							"💡 교회 홈페이지의 공개 주보를 받아와서 인터넷이 연결돼 있을 때만 새로 불러와요. 열어 본 최근 주보는 저장돼 있어 인터넷이 없어도 볼 수 있어요.",
+					images = listOf(
+						GuideImage("guide_mypage_profile_church", "내 정보의 교회"),
+						GuideImage("guide_mypage_church_menu", "마이페이지의 교회 주보 칸"),
+						GuideImage("guide_mypage_church_bulletin", "교회 주보 화면"),
+						GuideImage("guide_mypage_church_date_list", "주보 날짜 선택"),
+						GuideImage("guide_mypage_church_actions", "설교 추가 · 암송에 추가 · 주보 보러 가기"),
+						GuideImage("guide_mypage_church_action_sermon", "\"설교 추가\"로 채워진 설교 노트")
+					)
 				)
 			)
 		),
@@ -832,7 +832,7 @@ object UserGuideContent {
 							"・ 자동스크롤 속도는 1(가장 느림)~10(가장 빠름) 중에서 고르고, 기본은 5예요.",
 					images = listOf(
 						GuideImage("guide_settings_open", "마이페이지 상단바 설정"),
-						GuideImage("guide_settings", "글자 크기 · 자동스크롤 속도 줄"),
+						GuideImage("guide_settings_font_rows", "글자 크기 · 자동스크롤 속도 줄"),
 						GuideImage("guide_settings_font_size", "글자를 키운 성경 화면")
 					)
 				),
@@ -843,7 +843,7 @@ object UserGuideContent {
 							"・ 화면 켜짐 유지: 성경을 읽는 동안 화면이 꺼지지 않아요.\n" +
 							"💡 스위치를 직접 안 눌러도 줄 아무 곳이나 누르면 켜고 꺼져요.",
 					images = listOf(
-						GuideImage("guide_settings", "화면 · 읽기 설정"),
+						GuideImage("guide_settings_screen_rows", "화면 · 읽기 설정"),
 						GuideImage("guide_settings_dark_mode", "다크모드 켜기"),
 						GuideImage("guide_settings_dark_mode_view", "다크모드 성경 화면")
 					)
@@ -853,7 +853,7 @@ object UserGuideContent {
 					"켜두면 성경 탭 오른쪽에 지금 읽는 위치를 알려주는 가는 스크롤바가 나타나고, 끄면 안 보여요.\n" +
 							"💡 기본은 켜짐이에요.",
 					images = listOf(
-						GuideImage("guide_settings", "화면 · 읽기 설정"),
+						GuideImage("guide_settings_scrollbar_row", "화면 · 읽기 설정"),
 						GuideImage("guide_settings_scrollbar", "성경 탭 스크롤바")
 					)
 				),
@@ -872,7 +872,7 @@ object UserGuideContent {
 							"・ 복사 시 함께보기 포함: 대역본(함께보기) 내용도 같이 복사할지 정해요.\n" +
 							"・ 복사 형식: 복사한 글 앞에 구절 참조를 어떤 형식(묵상용 / 짧게 / 길게)으로 붙일지 골라요.",
 					images = listOf(
-						GuideImage("guide_settings", "복사 설정 줄"),
+						GuideImage("guide_settings_copy_rows", "복사 설정 줄"),
 						GuideImage("guide_settings_copy_format_list", "복사 형식 목록")
 					)
 				),
@@ -947,7 +947,7 @@ object UserGuideContent {
 							"2. 저장할 위치를 골라요.\n" +
 							"・ 북마크 · 하이라이트 · 스크랩 · 메모 · 설교노트 · 적용 · 감사 노트 · 기도제목 · 암송구절 · 내 정보 · 성경읽기표 · 올해의 말씀 등이 사진 파일까지 함께 저장돼요.",
 					images = listOf(
-						GuideImage("guide_settings_export_import", "데이터 내보내기"),
+						GuideImage("guide_settings_export_row", "데이터 내보내기"),
 						GuideImage("guide_settings_export_folder", "저장할 위치 선택")
 					)
 				),
@@ -960,7 +960,7 @@ object UserGuideContent {
 							"💡 불러오기는 지금 데이터를 전부 지우고 백업 내용으로 \"교체\"해요.\n" +
 							"💡 업데이트 전에는 내보내기로, 업데이트 후에는 불러오기로 데이터를 지키는 걸 추천해요.",
 					images = listOf(
-						GuideImage("guide_settings_export_import", "데이터 불러오기"),
+						GuideImage("guide_settings_import_row", "데이터 불러오기"),
 						GuideImage("guide_settings_import_folder", "불러올 백업 파일 선택"),
 						GuideImage("guide_settings_import_confirm", "불러오기 확인 창")
 					)
