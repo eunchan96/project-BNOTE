@@ -402,7 +402,10 @@ object UserGuideContent {
 							"・ 이미 넣은 구절 박스를 다시 누르면 그 구절을 다시 고르는 창이 열려요(성경 탭에서 장/절 고르는 것처럼요).\n" +
 							"・ 지우려면 그 창 안의 \"삭제\" 버튼을 누르면 돼요.\n" +
 							"・ 창 위쪽의 \"여러 구절 선택하기\"를 켜면 이어지는 여러 절을, \"다음 장까지 선택하기\"를 켜면 다음 장까지 이어서 고를 수 있어요.",
-					images = listOf(GuideImage("guide_sermon_bible_ref", "본문(성경 구절) 선택"))
+					images = listOf(
+						GuideImage("guide_sermon_bible_ref", "본문(성경 구절) 선택"),
+						GuideImage("guide_sermon_bible_added", "본문을 넣은 화면")
+					)
 				),
 				GuideItem(
 					"메모에 굵게 · 밑줄 · 색 넣기",
