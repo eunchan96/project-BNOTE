@@ -15,5 +15,20 @@
     <style name="Widget.BNOTE.TimePicker" parent="android:Widget.Material.TimePicker">
         <item name="android:headerBackground">@color/brown_primary</item>
         <item name="android:numbersSelectorColor">@color/brown_primary</item>
+        <!-- 지정하지 않으면 밝은 화면에서 시각 글자가 검정, 시계판이 진회색으로 나와 직접 정한다. -->
+        <item name="android:headerTimeTextAppearance">@style/TextAppearance.BNOTE.TimePickerTime</item>
+        <item name="android:headerAmPmTextAppearance">@style/TextAppearance.BNOTE.TimePickerAmPm</item>
+        <item name="android:numbersBackgroundColor">@color/time_picker_dial</item>
+        <item name="android:numbersTextColor">@color/time_picker_number</item>
+    </style>
+
+    <style name="TextAppearance.BNOTE.TimePickerTime" parent="android:TextAppearance.Material">
+        <item name="android:textSize">56sp</item>
+        <item name="android:textColor">@color/time_picker_header_text</item>
+    </style>
+
+    <style name="TextAppearance.BNOTE.TimePickerAmPm" parent="android:TextAppearance.Material">
+        <item name="android:textSize">16sp</item>
+        <item name="android:textColor">@color/time_picker_header_text</item>
     </style>
 </resources>
