@@ -58,10 +58,10 @@ object WidgetViews {
 	private const val MAX_TEXT_SP = 18f
 	private const val TEXT_STEP_SP = 0.5f
 
-	// 레이아웃(widget_content)의 안쪽 여백(가로 14dp, 세로 12dp), 그리고 런처가 그리는 실제 크기와
+	// 레이아웃(widget_content)의 안쪽 여백(가로 16dp, 세로 14dp), 그리고 런처가 그리는 실제 크기와
 	// 어긋날 수 있어서 남겨두는 여유
-	private const val CONTENT_PADDING_H_DP = 14
-	private const val CONTENT_PADDING_V_DP = 12
+	private const val CONTENT_PADDING_H_DP = 16
+	private const val CONTENT_PADDING_V_DP = 14
 	private const val SAFETY_WIDTH_DP = 4
 	private const val SAFETY_HEIGHT_DP = 2
 
@@ -102,6 +102,7 @@ object WidgetViews {
 		views.setTextColor(R.id.widget_text, ContextCompat.getColor(context, theme.primaryTextRes))
 		// 맨 위 구절 위치는 강조색으로 — 본문과 구분되면서, 예전 제목 줄이 하던 "어디 구절인지" 역할을 한다.
 		views.setTextColor(R.id.widget_label, accent)
+		views.setInt(R.id.widget_chip, "setBackgroundResource", theme.pillRes)
 		views.setTextColor(
 			R.id.widget_message,
 			ContextCompat.getColor(context, theme.secondaryTextRes)
@@ -114,13 +115,13 @@ object WidgetViews {
 		views.setTextViewText(R.id.widget_message, message)
 		views.setViewVisibility(R.id.widget_message, View.VISIBLE)
 		views.setViewVisibility(R.id.widget_text, View.GONE)
-		views.setViewVisibility(R.id.widget_label, View.GONE)
+		views.setViewVisibility(R.id.widget_chip, View.GONE)
 	}
 
 	fun showBody(views: RemoteViews) {
 		views.setViewVisibility(R.id.widget_message, View.GONE)
 		views.setViewVisibility(R.id.widget_text, View.VISIBLE)
-		views.setViewVisibility(R.id.widget_label, View.VISIBLE)
+		views.setViewVisibility(R.id.widget_chip, View.VISIBLE)
 	}
 
 	/** 데이터를 못 읽었을 때 쓰는 화면. 어느 위젯이든 같은 레이아웃 id를 가지므로 하나로 충분하다. */

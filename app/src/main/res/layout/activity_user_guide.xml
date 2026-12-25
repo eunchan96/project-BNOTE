@@ -11,6 +11,8 @@
 
     <EditText
         android:id="@+id/edit_guide_search"
+        android:drawableStart="@drawable/ic_search_field"
+        android:drawablePadding="8dp"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_margin="16dp"

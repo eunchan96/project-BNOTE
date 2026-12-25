@@ -118,21 +118,15 @@ class BibleMenuDialogFragment(
 
 		view.findViewById<Switch>(R.id.switch_reading_plan).apply {
 			isChecked = isReadingPlanEnabled
+			// 토글은 눌러도 메뉴를 닫지 않는다(여러 개를 이어서 바꿀 수 있게).
 			setOnCheckedChangeListener { _, checked ->
-				dismiss()
-				// dismiss()가 시트를 닫는 처리와 같은 프레임에서 상단바를 바로 갱신하면 가끔
-				// 반영이 안 된 채로 남아서(다른 화면에 갔다 와야만 그제야 적용됨) 한 프레임
-				// 미뤄서 호출한다 — 시트가 확실히 다 닫힌 뒤에 상단바 아이콘이 갱신되게 한다.
-				requireActivity().window.decorView.post {
-					onReadingPlanToggled?.invoke(checked)
-				}
+				onReadingPlanToggled?.invoke(checked)
 			}
 		}
 		view.findViewById<Switch>(R.id.switch_auto_scroll).apply {
 			isChecked = isAutoScrollEnabled
 			setOnCheckedChangeListener { _, checked ->
 				onAutoScrollToggled?.invoke(checked)
-				dismiss()
 			}
 		}
 		view.findViewById<Switch>(R.id.switch_dnd).apply {
@@ -154,14 +148,11 @@ class BibleMenuDialogFragment(
 		}
 	}
 
-	/** 방해금지 권한이 없으면(설정 화면으로 보냈으면) 스위치를 원래 상태로 되돌리고, 있으면 그대로 두고
-	 * 메뉴를 닫는다. */
+	/** 방해금지 권한이 없으면(설정 화면으로 보냈으면) 스위치를 원래 상태로 되돌리고, 있으면 그대로 둔다. */
 	private fun setDndCheckedListener(switch: Switch) {
 		switch.setOnCheckedChangeListener { _, checked ->
 			val applied = onDndToggleRequested?.invoke(checked) ?: false
-			if (applied) {
-				dismiss()
-			} else {
+			if (!applied) {
 				switch.setOnCheckedChangeListener(null)
 				switch.isChecked = !checked
 				setDndCheckedListener(switch)

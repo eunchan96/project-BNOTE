@@ -72,6 +72,11 @@ class WordMemoEditorBottomSheet : FixedBottomSheetDialogFragment() {
 	private val groups = mutableListOf<Group>()
 	private var isSaving = false
 
+	override fun hasUnsavedChanges(): Boolean = boxes.any {
+		val text = it.editText.text.toString().trim()
+		text != (it.existing?.text ?: "").trim() || (it.checkbox.isChecked && text.isNotEmpty())
+	}
+
 	override fun onCreateView(
 		inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?
 	): View {
@@ -99,7 +104,9 @@ class WordMemoEditorBottomSheet : FixedBottomSheetDialogFragment() {
 			val safeStart = startOffset.coerceIn(0, verseText.length)
 			val safeEnd = endOffset.coerceIn(safeStart, verseText.length)
 			wordText = verseText.substring(safeStart, safeEnd)
-			view.findViewById<TextView>(R.id.text_selected_word).text = wordText
+			view.findViewById<TextView>(R.id.text_sheet_title).text = "‘${wordText.trim()}’ 메모"
+			view.findViewById<TextView>(R.id.text_word_reference).text =
+				"${BibleBooks.nameOf(bookId)} $chapter:$verse"
 
 			// 이 절(+같은 함께보기 단)의 단어 메모를 전부 가져와서, 지금 선택한 범위와 겹치는
 			// 것만 골라낸다. PWA의 겹침 판정과 동일: !(end <= m.startOffset || start >= m.endOffset)

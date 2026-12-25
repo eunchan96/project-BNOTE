@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 위젯 설정의 테마 고르기 칸. 고른 칸만 갈색 테두리. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_selected="true">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/input_background" />
+            <corners android:radius="16dp" />
+            <stroke android:width="2dp" android:color="@color/brown_text" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/input_background" />
+            <corners android:radius="16dp" />
+        </shape>
+    </item>
+</selector>

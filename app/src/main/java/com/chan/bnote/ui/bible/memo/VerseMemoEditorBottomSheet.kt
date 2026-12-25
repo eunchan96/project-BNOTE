@@ -45,6 +45,9 @@ class VerseMemoEditorBottomSheet : FixedBottomSheetDialogFragment() {
 	private val boxes = mutableListOf<Box>()
 	private var isSaving = false
 
+	override fun hasUnsavedChanges(): Boolean =
+		boxes.any { it.editText.text.toString().trim() != (it.existing?.text ?: "").trim() }
+
 	override fun onCreateView(
 		inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?
 	): View {

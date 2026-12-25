@@ -503,7 +503,20 @@ class SettingsActivity : AppCompatActivity() {
 	}
 
 	private fun showTimePicker(hour: Int, minute: Int, onSet: (Int, Int) -> Unit) {
-		TimePickerDialog(this, { _, h, m -> onSet(h, m) }, hour, minute, false).show()
+		val dialog = TimePickerDialog(
+			this, R.style.ThemeOverlay_BNOTE_TimePickerDialog,
+			{ _, h, m -> onSet(h, m) }, hour, minute, false
+		)
+		dialog.show()
+		// 버튼 글자색은 테마만으로는 앱 색(Material3)이 우선해서 직접 입힌다.
+		val buttonColor = ContextCompat.getColor(this, R.color.brown_text)
+		dialog.getButton(TimePickerDialog.BUTTON_POSITIVE)?.setTextColor(buttonColor)
+		dialog.getButton(TimePickerDialog.BUTTON_NEGATIVE)?.setTextColor(buttonColor)
+		// 기본 폭은 화면에 거의 꽉 차서 조금 좁힌다(가로 화면은 좌우 배치라 그대로 둔다).
+		if (resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_PORTRAIT) {
+			val width = (320 * resources.displayMetrics.density).toInt()
+			dialog.window?.setLayout(width, android.view.WindowManager.LayoutParams.WRAP_CONTENT)
+		}
 	}
 
 	private fun updateDailyVerseTimeLabel() {

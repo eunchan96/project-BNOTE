@@ -55,7 +55,8 @@ object UserGuideContent {
 							"💡 개역개정에서는 예수님의 말씀이 붉은 글씨로 보여요(주성경에서만 보이고, 함께보기에서는 보통 글씨로 나와요). 붉은 글씨가 싫으면 설정에서 \"예수님 말씀 붉은 글씨\"를 끄면 돼요.",
 					images = listOf(
 						GuideImage("guide_bible_translation_main", "주성경 탭"),
-						GuideImage("guide_bible_translation_secondary", "함께보기 탭")
+						GuideImage("guide_bible_translation_secondary", "함께보기 탭"),
+						GuideImage("guide_bible_translation_secondary_view", "함께보기로 읽는 화면")
 					)
 				),
 				GuideItem(
@@ -74,32 +75,46 @@ object UserGuideContent {
 					)
 				),
 				GuideItem(
-					"북마크 목록 보기",
-					"상단바의 책갈피 아이콘을 누르면 지금까지 북마크해둔 구절을 모아서 볼 수 있어요.\n" +
-							"・ 지우려면 상단바의 관리(목록과 연필 모양) 버튼을 누른 뒤 삭제 버튼을 누르고, 확인 창에서 \"삭제\"를 누르면 돼요.",
-					images = listOf(
-						GuideImage("guide_bible_bookmark", "북마크 목록")
-					)
-				),
-				GuideItem(
-					"구절 선택하기",
+					"구절 선택 · 복사하기",
 					"구절을 탭해서 선택하면 화면 아래에 툴바가 나타나요.\n" +
 							"1. 본문 글자나 절 번호를 탭하면 그 구절이 선택돼요.\n" +
 							"2. 다른 절을 또 탭하면 선택이 추가돼서 여러 절을 한 번에 고를 수 있어요.\n" +
+							"3. 툴바의 \"복사\"를 누르면 구절 위치와 본문이 복사돼서 메모장 · 카카오톡 등에 붙여넣을 수 있어요.\n" +
 							"・ 선택된 절을 다시 탭하면 선택이 풀려요.\n" +
-							"・ 툴바의 X를 누르면 선택이 전부 취소돼요.",
+							"・ 툴바의 X를 누르면 선택이 전부 취소돼요.\n" +
+							"💡 여러 절을 고르면 툴바에는 여러 절에 쓸 수 있는 버튼만 보여요(북마크 · 메모는 한 절만).",
 					images = listOf(
-						GuideImage("guide_bible_select_verse", "구절 선택")
+						GuideImage("guide_bible_copy_select", "절 선택 후 복사"),
+						GuideImage("guide_bible_select_verses", "여러 구절 선택"),
+						GuideImage("guide_bible_paste", "복사해서 붙여넣기")
+					)
+				),
+				GuideItem(
+					"북마크",
+					"자주 보고 싶은 구절을 북마크해 두고 목록에서 다시 찾아요.\n" +
+							"## 추가하기\n" +
+							"1. 절을 하나만 선택하고 툴바의 \"북마크\"를 눌러요.\n" +
+							"2. 확인 창에서 \"추가\"를 눌러요(이미 북마크한 절이면 해제할지 물어봐요).\n" +
+							"## 목록 보기\n" +
+							"1. 상단바의 책갈피 아이콘을 누르면 북마크한 구절이 모여 있어요.\n" +
+							"・ 지우려면 상단바의 관리(목록과 연필 모양) 버튼을 누른 뒤 삭제 버튼을 누르고, 확인 창에서 \"삭제\"를 누르면 돼요.",
+					images = listOf(
+						GuideImage("guide_bible_bookmark_select", "절 선택 후 북마크"),
+						GuideImage("guide_bible_bookmark_confirm", "북마크 추가"),
+						GuideImage("guide_bible_bookmark_icon", "상단바 책갈피 아이콘"),
+						GuideImage("guide_bible_bookmark", "북마크 목록")
 					)
 				),
 				GuideItem(
 					"형광펜(하이라이트) 칠하기 · 지우기",
 					"선택한 구절에 형광펜을 칠하거나 지울 수 있어요.\n" +
-							"1. 구절을 선택한 뒤 아래 툴바의 형광펜 아이콘을 눌러요.\n" +
+							"1. 구절을 선택한 뒤 아래 툴바의 \"하이라이트\"를 눌러요.\n" +
 							"2. 색상 목록에서 원하는 색을 누르면 선택한 절 전체가 그 색으로 칠해져요.\n" +
-							"・ 지우려면 칠한 구절을 다시 선택하고 형광펜 아이콘을 누른 다음, 색상 목록의 \"해제\"를 누르면 돼요.",
+							"・ 지우려면 칠한 구절을 다시 선택하고 \"하이라이트\"를 누른 다음, 색상 목록의 \"해제\"를 누르면 돼요.",
 					images = listOf(
-						GuideImage("guide_bible_highlight_apply", "칠하기"),
+						GuideImage("guide_bible_highlight_select", "절 선택 후 하이라이트"),
+						GuideImage("guide_bible_highlight_toolbar", "색 고르기"),
+						GuideImage("guide_bible_highlight_apply", "칠한 상태"),
 						GuideImage("guide_bible_highlight_remove", "지우기")
 					)
 				),
@@ -110,56 +125,64 @@ object UserGuideContent {
 							"2. 선택한 글자 위에 뜨는 작은 메뉴에서 \"하이라이트\"나 \"메모\"를 골라요.\n" +
 							"💡 절을 탭해서 선택하는 것과는 별개의 방식이에요.",
 					images = listOf(
-						GuideImage("guide_bible_word_highlight_menu", "단어 선택 후 메뉴")
-					)
-				),
-				GuideItem(
-					"북마크 · 스크랩 남기기",
-					"선택한 구절을 북마크하거나 스크랩 그룹에 모아둘 수 있어요.\n" +
-							"・ 스크랩: 절을 선택하고 툴바의 스크랩 아이콘을 누른 뒤, 넣을 그룹을 골라요(여러 절도 한 번에 돼요).\n" +
-							"・ 북마크: 절을 하나만 선택했을 때 툴바에 나타나요. 누르면 \"창세기 1장 1절을 북마크에 추가할까요?\"처럼 한 번 확인한 뒤 추가돼요(이미 북마크된 절이면 해제할지 물어봐요).\n" +
-							"💡 스크랩 그룹은 메뉴(≡) > 스크랩 화면에서 새로 만들거나 관리할 수 있어요.",
-					images = listOf(
-						GuideImage("guide_bible_scrap_group_picker", "스크랩 그룹 고르기")
-					)
-				),
-				GuideItem(
-					"암송 구절로 추가하기",
-					"선택한 구절을 암송 그룹에 바로 넣을 수 있어요.\n" +
-							"1. 절을 선택한 뒤 아래 툴바의 \"암송\"을 눌러요.\n" +
-							"2. 넣을 암송 그룹을 골라요. 그 자리에서 새 그룹도 만들 수 있어요.\n" +
-							"3. 고른 구절이 그 그룹에 추가되고, 바로 그 구절의 상세(메모) 화면으로 이동해요.\n" +
-							"💡 여러 절을 선택했으면 하나로 이어진 구간으로 추가돼요.",
-					images = listOf(
-						GuideImage("guide_bible_memorize_group_picker", "암송 그룹 고르기")
+						GuideImage("guide_bible_word_highlight_menu", "단어 선택 후 메뉴"),
+						GuideImage("guide_bible_word_highlight", "단어 하이라이트")
 					)
 				),
 				GuideItem(
 					"구절 메모 남기기",
 					"절 하나에 메모를 여러 개 남길 수 있어요.\n" +
 					"## 메모 쓰기\n" +
-							"1. 절을 하나만 선택하면 툴바에 메모 아이콘이 나타나요.\n" +
-							"2. 메모 아이콘을 누르면 아래에서 그 구절의 메모 시트가 올라와요.\n" +
-							"3. 내용을 쓰고 시트 맨 아래 \"저장\"을 누르면 바뀐 메모가 한꺼번에 저장돼요.\n" +
+							"1. 절을 하나만 선택하면 툴바에 \"메모\"가 나타나요.\n" +
+							"2. \"메모\"를 누르면 아래에서 그 구절의 메모 시트가 올라와요.\n" +
+							"3. 내용을 쓰고 시트 맨 아래 \"저장하기\"를 누르면 바뀐 메모가 한꺼번에 저장돼요.\n" +
 					"## 더 쓰고 지우기\n" +
 							"・ 오른쪽 위 \"+\"를 누르면 같은 구절에 메모를 하나 더 쓸 수 있는 빈 박스가 생겨요.\n" +
 							"・ 메모 박스 아래쪽의 휴지통 아이콘을 누르면 확인 후 그 메모만 지워져요.\n" +
-							"💡 여러 절을 선택하면 메모 아이콘이 안 보여요. 절을 하나만 선택하거나, 단어만 부분 선택해서 메모를 남기면 돼요.",
+							"💡 쓰던 중에 시트 바깥이나 뒤로가기를 누르면 바로 닫지 않고 닫을지 물어봐요.\n" +
+							"💡 여러 절을 선택하면 \"메모\"가 안 보여요. 절을 하나만 선택하거나, 단어만 부분 선택해서 메모를 남기면 돼요.",
 					images = listOf(
+						GuideImage("guide_bible_memo_select", "절 선택 후 메모"),
 						GuideImage("guide_bible_verse_memo_sheet", "메모 쓰기"),
-						GuideImage("guide_bible_verse_memo_list", "메모 여러 개 · 삭제")
+						GuideImage("guide_bible_verse_memos_sheet", "메모 여러 개 · 삭제"),
+						GuideImage("guide_bible_verse_memo", "저장한 뒤")
 					)
 				),
 				GuideItem(
 					"단어 메모 남기기 · 다른 구절에도 한 번에 추가하기",
 					"특정 단어에 메모를 남기고, 같은 단어가 나오는 다른 구절에도 한 번에 넣을 수 있어요.\n" +
-							"1. 본문에서 단어를 드래그해서 선택하면 그 단어에만 메모를 남길 수 있어요.\n" +
-							"2. 다른 구절에도 넣으려면 메모 박스의 \"다른 구절에도 추가\"를 체크한 채로 \"저장\"을 눌러요.\n" +
+							"1. 본문에서 단어를 드래그해서 선택하고 \"메모\"를 누르면 그 단어에만 메모를 남길 수 있어요. 창 제목에 고른 단어와 절이 나오고, 저장하면 본문의 그 단어에 밑줄이 생겨요.\n" +
+							"2. 다른 구절에도 넣으려면 메모 박스의 \"다른 구절에도 추가\"를 체크한 채로 \"저장하기\"를 눌러요.\n" +
 							"3. 몇 개 구절에 추가될지 확인 창이 뜨고, \"추가\"를 누르면 그 구절들에도 같은 메모가 생겨요.\n" +
 							"💡 원래 구절의 메모는 그대로 남고, 복사된 메모 뒤에는 \"(from 창 1:1)\"처럼 어디서 왔는지가 자동으로 붙어요.",
 					images = listOf(
+						GuideImage("guide_bible_word_memo_menu", "단어 선택 후 메뉴"),
 						GuideImage("guide_bible_word_memo_sheet", "단어 메모 쓰기"),
-						GuideImage("guide_bible_word_memo_propagate", "다른 구절에도 추가")
+						GuideImage("guide_bible_word_memo_propagate", "다른 구절에도 추가"),
+						GuideImage("guide_bible_word_memo", "저장한 뒤")
+					)
+				),
+				GuideItem(
+					"스크랩",
+					"마음에 남는 구절을 그룹별로 모아 둬요.\n" +
+							"1. 절을 선택하고 툴바의 \"스크랩\"을 눌러요(여러 절도 한 번에 돼요).\n" +
+							"2. 넣을 그룹을 골라요.\n" +
+							"💡 스크랩 그룹은 메뉴(≡) > 스크랩 화면에서 새로 만들거나 관리할 수 있어요.",
+					images = listOf(
+						GuideImage("guide_bible_scrap_select", "절 선택 후 스크랩"),
+						GuideImage("guide_bible_scrap_group_picker", "스크랩 그룹 고르기")
+					)
+				),
+				GuideItem(
+					"암송 구절로 추가하기",
+					"선택한 구절을 암송 그룹에 바로 넣을 수 있어요.\n" +
+							"1. 절을 선택한 뒤 아래 툴바의 \"암송\"을 눌러요(안 보이면 툴바를 옆으로 밀어요).\n" +
+							"2. 넣을 암송 그룹을 골라요. 그 자리에서 새 그룹도 만들 수 있어요.\n" +
+							"3. 고른 구절이 그 그룹에 추가되고, 바로 그 구절의 상세(메모) 화면으로 이동해요.\n" +
+							"💡 여러 절을 선택했으면 하나로 이어진 구간으로 추가돼요.",
+					images = listOf(
+						GuideImage("guide_bible_memorize_select", "절 선택 후 암송"),
+						GuideImage("guide_bible_memorize_group_picker", "암송 그룹 고르기")
 					)
 				),
 				GuideItem(
@@ -210,7 +233,9 @@ object UserGuideContent {
 							"💡 스크롤 속도는 설정 화면에서 1~10단계로 바꿀 수 있어요(기본 5, 숫자가 클수록 빨라요).",
 					images = listOf(
 						GuideImage("guide_bible_auto_scroll_toggle", "자동스크롤 켜기"),
-						GuideImage("guide_bible_auto_scroll_play", "상단 재생 아이콘")
+						GuideImage("guide_bible_auto_scroll_play", "상단 재생 아이콘"),
+						GuideImage("guide_bible_auto_acroll_play_setting", "설정에서 플로팅 버튼으로"),
+						GuideImage("guide_bible_auto_scroll_play_bottom", "하단 재생 버튼")
 					)
 				),
 				GuideItem(
@@ -221,7 +246,8 @@ object UserGuideContent {
 							"3. 한 번 허용해두면 다음부턴 앱 안에서 스위치만으로 바로 켜고 끌 수 있어요.",
 					images = listOf(
 						GuideImage("guide_bible_dnd_mode_toggle", "방해금지 모드 켜기"),
-						GuideImage("guide_bible_dnd_mode_permission", "방해금지 권한 허용")
+						GuideImage("guide_bible_dnd_mode_permission", "방해금지 권한 목록"),
+						GuideImage("guide_bible_dnd_mode_permission_2", "BNOTE 허용하기")
 					)
 				)
 			)
@@ -236,7 +262,9 @@ object UserGuideContent {
 							"1. 성경 탭 상단바 오른쪽의 메뉴 아이콘(≡)을 누르면 오른쪽에서 메뉴 패널이 열려요.\n" +
 							"2. 찬송, 부록, 성경 배경지식 중 원하는 곳을 눌러요.\n" +
 							"💡 같은 메뉴의 스크랩 · 하이라이트 · 메모 목록, 성경읽기표 · 자동스크롤 켜고 끄기는 \"성경 읽기\" 항목들에서 설명하고 있어요.",
-					images = listOf(GuideImage("guide_hymn_menu_panel", "메뉴 패널"))
+					images = listOf(
+						GuideImage("guide_bible_menu_panel", "메뉴 패널")
+					)
 				),
 				GuideItem(
 					"찬송 찾아보기",
@@ -254,7 +282,7 @@ object UserGuideContent {
 					"찬송 상세 화면",
 					"찬송을 열면 악보와 반주 영상을 함께 볼 수 있어요.\n" +
 							"・ 악보 이미지가 나오고, 유튜브 반주 영상이 있으면 재생 카드로 나와요.\n" +
-							"・ 곡 반주와 MR(반주만) 영상을 따로 볼 수 있어요.",
+							"・ 영상이 \"노래\"와 \"MR\"(반주만)으로 나뉘어 있어 골라서 볼 수 있어요.",
 					images = listOf(GuideImage("guide_hymn_detail", "찬송 상세 화면"))
 				),
 				GuideItem(
@@ -262,11 +290,14 @@ object UserGuideContent {
 					"메뉴의 \"부록\"을 눌러 주기도문 · 사도신경 · 십계명 · 교독문을 펼쳐요.\n" +
 							"・ \"부록\"을 누르면 그 아래로 네 항목이 펼쳐지고, 오른쪽의 > 표시가 아래쪽으로 돌아요.\n" +
 							"・ 다시 누르면 접혀요.",
-					images = listOf(GuideImage("guide_hymn_menu_panel", "메뉴 패널"))
+					images = listOf(
+						GuideImage("guide_appendix_menu_panel", "부록을 펼친 메뉴")
+					)
 				),
 				GuideItem(
 					"주기도문 · 사도신경",
-					"부록 목록에서 항목을 누르면 전체 본문이 나오는 화면으로 이동해요.",
+					"부록 목록에서 항목을 누르면 전체 본문이 나오는 화면으로 이동해요.\n" +
+							"・ 위쪽 탭으로 번역을 골라요. 주기도문은 새번역 · 개역개정 · 개정 전, 사도신경은 새번역 · 구번역이에요.",
 					images = listOf(
 						GuideImage("guide_lords_prayer", "주기도문"),
 						GuideImage("guide_apostles_creed", "사도신경")
@@ -300,7 +331,10 @@ object UserGuideContent {
 					"성경 속 인물과 지명을 이름으로 찾아봐요.\n" +
 							"1. 목록 화면 위의 검색창에 이름을 입력하면 바로 걸러져요.\n" +
 							"2. 항목을 열면 설명과 함께, 관련된 성경 구절로 바로 이동하는 버튼이 있어요.",
-					images = listOf(GuideImage("guide_knowledge_people_place", "인물사전 · 지명사전"))
+					images = listOf(
+						GuideImage("guide_knowledge_people", "인물사전"),
+						GuideImage("guide_knowledge_place", "지명사전")
+					)
 				),
 				GuideItem(
 					"족보 · 연대표",
@@ -313,7 +347,7 @@ object UserGuideContent {
 					)
 				),
 				GuideItem(
-					"당시 문화 · 성경의 단위들 · 비유와 이적 · 상황에 따라 찾는 말씀",
+					"당시 문화 · 성경의 단위들 · 비유와 이적 · 상황별 말씀",
 					"성경 시대의 생활상과 예수님의 이야기, 상황별 말씀을 항목별로 볼 수 있어요.\n" +
 							"・ 당시 문화: 성경 시대의 생활상을 항목별로 볼 수 있어요.\n" +
 							"・ 성경의 단위들: 거리·길이 / 무게 / 부피 / 화폐 / 시간 중 카테고리를 먼저 고른 뒤 목록을 봐요.\n" +
@@ -321,8 +355,8 @@ object UserGuideContent {
 							"・ 상황에 따라 찾는 말씀: 위로가 필요할 때, 감사할 때처럼 상황에 맞는 구절을 모아뒀어요.\n" +
 							"💡 단위 중 구약과 신약에서 크기가 달라지거나 더 세분화된 갈래가 있는 것(부피의 액체 · 마른 곡물, 화폐의 은화 · 동전 등)은 소제목으로 나눠서 보여줘요.",
 					images = listOf(
-						GuideImage("guide_knowledge_situational", "상황별 말씀"),
-						GuideImage("guide_knowledge_units", "성경의 단위들")
+						GuideImage("guide_knowledge_units", "성경의 단위들"),
+						GuideImage("guide_knowledge_situational", "상황별 말씀")
 					)
 				)
 			)
@@ -346,7 +380,9 @@ object UserGuideContent {
 							"💡 작성 중 뒤로가기를 누르면, 저장 안 된 내용이 있을 때만 나갈지 · 계속 쓸지 물어봐요.",
 					images = listOf(
 						GuideImage("guide_sermon_add_button", "+ 버튼"),
-						GuideImage("guide_sermon_add_form", "작성 화면")
+						GuideImage("guide_sermon_add_form", "작성 화면"),
+						GuideImage("guide_sermon_not_save", "저장하지 않고 뒤로가기"),
+						GuideImage("guide_sermon_draft", "설교 노트 이어 쓰기")
 					)
 				),
 				GuideItem(
@@ -364,19 +400,23 @@ object UserGuideContent {
 							"3. \"+\"를 누르면 구절을 더 추가할 수 있어요.\n" +
 					"## 고치고 지우기\n" +
 							"・ 이미 넣은 구절 박스를 다시 누르면 그 구절을 다시 고르는 창이 열려요(성경 탭에서 장/절 고르는 것처럼요).\n" +
-							"・ 지우려면 그 창 안의 \"삭제\" 버튼을 누르면 돼요.",
-					images = listOf(GuideImage("guide_sermon_bible_ref", "본문(성경 구절) 선택"))
+							"・ 지우려면 그 창 안의 \"삭제\" 버튼을 누르면 돼요.\n" +
+							"・ 창 위쪽의 \"여러 구절 선택하기\"를 켜면 이어지는 여러 절을, \"다음 장까지 선택하기\"를 켜면 다음 장까지 이어서 고를 수 있어요.",
+					images = listOf(
+						GuideImage("guide_sermon_bible_ref", "본문(성경 구절) 선택"),
+						GuideImage("guide_sermon_bible_added", "본문을 넣은 화면")
+					)
 				),
 				GuideItem(
 					"메모에 굵게 · 밑줄 · 색 넣기",
 					"메모의 글자를 골라 굵게 · 밑줄 · 색을 넣을 수 있어요.\n" +
 							"1. 메모 칸에서 원하는 글자를 손가락으로 드래그해 선택해요.\n" +
-							"2. 키보드 바로 위 편집 바 오른쪽의 \"굵게\", \"밑줄\", \"색\" 버튼을 눌러요. \"색\"을 누르면 몇 가지 색 중에서 고르는 작은 창이 떠요.\n" +
+							"2. 키보드 바로 위 편집 바 오른쪽의 \"굵게\", \"밑줄\", \"색\" 버튼을 눌러요. \"색\"을 누르면 12가지 색을 이름과 함께 보고 고를 수 있어요.\n" +
 							"・ 드래그했을 때 뜨는 메뉴(복사 · 붙여넣기 등)에도 \"굵게\" · \"밑줄\"이 있어서 그 자리에서 바로 누를 수 있어요.\n" +
 							"💡 편집 바의 서식 버튼은 메모 칸에 커서가 있을 때만 보여요.\n" +
 							"💡 블루투스 · 물리 키보드에서는 Ctrl+B(굵게) · Ctrl+U(밑줄)로도 바로 적용할 수 있어요.",
 					images = listOf(
-						GuideImage("guide_sermon_keyboard_bar", "편집 도구"),
+						GuideImage("guide_sermon_keyboard_format", "편집 도구"),
 						GuideImage("guide_sermon_keyboard_bar_collapsed", "편집 도구 접기"),
 						GuideImage("guide_sermon_memo_format", "메모 서식 적용")
 					)
@@ -390,7 +430,7 @@ object UserGuideContent {
 							"💡 블루투스 · 물리 키보드에서는 Ctrl+Z(실행 취소) · Ctrl+Shift+Z(다시 실행)로도 할 수 있어요.\n" +
 							"💡 글자 입력 · 삭제만 되돌려지고, 굵게 · 밑줄 · 색 같은 서식 변경은 되돌려지지 않아요.",
 					images = listOf(
-						GuideImage("guide_sermon_keyboard_bar", "실행 취소 · 다시 실행"),
+						GuideImage("guide_sermon_keyboard_undo", "실행 취소 · 다시 실행"),
 						GuideImage("guide_sermon_keyboard_bar_collapsed", "편집 도구 접기")
 					)
 				),
@@ -398,23 +438,29 @@ object UserGuideContent {
 					"사진 첨부하기",
 					"설교에 사진을 최대 5장까지 붙일 수 있어요.\n" +
 					"## 붙이기\n" +
-							"1. \"사진 추가\" 버튼을 누르고 갤러리에서 고르거나 카메라로 바로 찍어요.\n" +
+							"1. \"사진 추가\" 버튼을 누르고 \"갤러리에서 선택\"(여러 장 한 번에)이나 \"카메라로 촬영\"을 골라요.\n" +
 							"2. 붙인 사진은 오른쪽 X 버튼으로 뺄 수 있어요(잘못 누르지 않게 한 번 확인한 뒤 빠져요).\n" +
 					"## 크게 보기\n" +
 							"・ 설교 상세 화면에서 사진을 누르면 전체화면으로 크게 볼 수 있어요. 두 손가락으로 확대 · 축소하고, 여러 장이면 좌우로 넘겨요.\n" +
 							"・ 전체화면에서 사진을 한 번 탭하면 뒤로가기 버튼과 \"2 / 5\" 같은 순서 표시가 숨고, 다시 탭하면 나타나요.",
-					images = listOf(GuideImage("guide_sermon_photo_link", "사진 첨부"))
+					images = listOf(
+						GuideImage("guide_sermon_photo_add", "사진 추가"),
+						GuideImage("guide_sermon_photo", "붙인 사진")
+					)
 				),
 				GuideItem(
 					"링크 추가하기",
 					"설교에 유튜브 등 링크를 여러 개 넣을 수 있어요.\n" +
 					"## 넣기\n" +
-							"1. \"사진 추가\" 버튼 옆의 \"링크 추가\"를 누르면 넣어 둔 링크 목록 창이 떠요(아직 없으면 바로 주소를 붙여넣는 창).\n" +
-							"2. 맨 아래 \"새 링크 추가\"로 여러 개를 넣고, 목록의 링크를 누르면 고치거나 삭제할 수 있어요.\n" +
+							"1. \"사진 추가\" 버튼 옆의 \"링크 추가\"를 누르고 주소를 붙여넣은 뒤 \"추가\"를 누르면 창이 닫혀요.\n" +
+							"2. 넣은 링크가 있을 때 \"링크 추가\"를 누르면 목록 창이 떠요. 맨 아래 \"새 링크 추가\"로 더 넣고, 목록의 링크를 누르면 고치거나 삭제할 수 있어요.\n" +
 					"## 저장한 뒤\n" +
 							"・ 버튼 옆 숫자는 넣은 링크 개수예요.\n" +
 							"・ 저장하면 설교 상세 화면 맨 아래에 넣은 순서대로 나오고, 유튜브 링크는 그 영상이 바로 재생되도록 나와요.",
-					images = listOf(GuideImage("guide_sermon_photo_link", "링크 첨부"))
+					images = listOf(
+						GuideImage("guide_sermon_link_add", "새 링크 추가"),
+						GuideImage("guide_sermon_link", "링크 목록")
+					)
 				),
 				GuideItem(
 					"설교 상세 화면 보기",
@@ -460,7 +506,10 @@ object UserGuideContent {
 							"2. 가운데 성경 이름을 누르면 책을 고르는 창이 열려요. 양옆의 ◀ ▶ 버튼이나 장 그리드를 좌우로 밀어서 이전/다음 책으로 넘어갈 수도 있어요.\n" +
 							"3. 장 그리드에서 장을 누르면 그 장의 설교 목록이 아래에 나와요.\n" +
 							"💡 오른쪽 아래 \"+\" 버튼을 누르면 오늘 날짜로 새 설교 기록 작성 화면이 열려요.",
-					images = listOf(GuideImage("guide_sermon_by_book", "성경별 모아보기"))
+					images = listOf(
+						GuideImage("guide_sermon_menu_panel", "설교 메뉴"),
+						GuideImage("guide_sermon_by_book", "성경별 모아보기")
+					)
 				),
 				GuideItem(
 					"카테고리별로 모아보기 · 카테고리 관리",
@@ -473,7 +522,10 @@ object UserGuideContent {
 							"4. ≡ 손잡이를 잡고 위아래로 끌면 순서가 바뀌어요. 다 했으면 완료(체크 모양) 버튼을 눌러요.\n" +
 							"・ 바꾼 순서는 다른 화면의 \"카테고리순\" 정렬에도 그대로 쓰여요. 미분류도 순서를 옮길 수 있어요.\n" +
 							"💡 수정하면 그 카테고리를 쓰는 설교에도 반영되고, 삭제하면 그 카테고리를 쓰던 설교가 모두 미분류로 바뀐다는 안내가 떠요.",
-					images = listOf(GuideImage("guide_sermon_category_manage", "카테고리 관리"))
+					images = listOf(
+						GuideImage("guide_sermon_category", "카테고리 목록"),
+						GuideImage("guide_sermon_category_manage", "카테고리 관리")
+					)
 				),
 				GuideItem(
 					"설교자별로 모아보기 · 설교자 관리",
@@ -482,7 +534,10 @@ object UserGuideContent {
 							"2. 설교자를 누르면 그 설교자의 설교 목록으로 이동해요.\n" +
 							"3. 관리(목록과 연필 모양) 버튼을 누르면 이름 수정 · 삭제 · ≡ 손잡이로 순서 바꾸기를 할 수 있어요(카테고리 관리와 같은 방식).\n" +
 							"💡 설교자 목록은 이름순 정렬 없이 항상 직접 정한 순서로 보여요.",
-					images = listOf(GuideImage("guide_sermon_preacher_manage", "설교자 관리"))
+					images = listOf(
+						GuideImage("guide_sermon_preacher", "설교자 목록"),
+						GuideImage("guide_sermon_preacher_manage", "설교자 관리")
+					)
 				),
 				GuideItem(
 					"검색하기",
@@ -522,7 +577,11 @@ object UserGuideContent {
 							"・ 제목 · 카테고리 · 본문은 안 적어도 저장돼요. 목록에서는 카테고리가 없으면 미분류로, 제목이 없으면 \"OO월 OO일 적용\"으로 나와요.\n" +
 							"・ 쓰던 내용: 화면을 벗어나면(다른 앱 전환, 홈 버튼 등) 초안으로 남아요. 앱이 꺼져도 설교 탭 \"적용노트\"의 \"저장하지 않은 적용이 있어요 · 이어 쓰기\"로 계속 쓸 수 있고, \"저장하기\"를 눌러야 적용 목록에 남아요.\n" +
 							"💡 작성 중 뒤로가기를 누르면 저장 안 된 내용이 있을 때만 나가기/취소를 물어봐요.",
-					images = listOf(GuideImage("guide_application_write", "적용 작성 화면"))
+					images = listOf(
+						GuideImage("guide_application_write", "적용 작성 화면"),
+						GuideImage("guide_application_category_picker", "카테고리 선택"),
+						GuideImage("guide_application_draft", "적용 이어 쓰기")
+					)
 				),
 				GuideItem(
 					"본문 선택 · 장만 선택",
@@ -563,7 +622,7 @@ object UserGuideContent {
 							"・ 연결된 적용의 상세 화면에는 상단바에 \"[설교]\"라고 나오고, 그 아래 \"설교 : 제목\"을 누르면 그 설교 상세 화면으로 이동해요.",
 					images = listOf(
 						GuideImage("guide_application_link_sermon", "적용하러 가기 버튼"),
-						GuideImage("guide_application_linked_sermon", "설교와 연결된 적용 상세 화면")
+						GuideImage("guide_application_linked_sermon", "설교와 연결된 적용 화면")
 					)
 				),
 				GuideItem(
@@ -583,7 +642,10 @@ object UserGuideContent {
 							"2. 설교 카테고리 관리와 같은 방식으로 추가 · 수정 · 삭제하고, ≡ 손잡이로 순서를 바꿔요.\n" +
 							"・ 카테고리를 누르면 그 카테고리의 적용 목록으로 이동해요.\n" +
 							"💡 기본으로 통독(보라) · 설교(초록) · 교제(주황) 세 카테고리가 있어요.",
-					images = listOf(GuideImage("guide_application_category_manage", "적용 카테고리 관리"))
+					images = listOf(
+						GuideImage("guide_application_category", "적용 카테고리"),
+						GuideImage("guide_application_category_manage", "적용 카테고리 관리")
+					)
 				)
 			)
 		),
@@ -591,6 +653,132 @@ object UserGuideContent {
 			id = "mypage",
 			name = "마이페이지",
 			items = listOf(
+				GuideItem(
+					"내 정보",
+					"마이페이지 위쪽의 프로필 카드를 눌러 내 정보와 활동 기록을 봐요.\n" +
+							"・ 통독 현황: 성경을 얼마나 읽었는지 막대로 보여요.\n" +
+							"・ 프로필: 사진, 이름, 교회, 부서, 직분을 등록 · 수정할 수 있어요. 사진 영역을 누르면 \"갤러리에서 선택\"과 (사진이 있으면) \"기본 이미지로 변경\" 중에서 골라요.\n" +
+							"・ 활동 기록: 북마크 · 스크랩 · 구절 메모 · 단어 메모 · 하이라이트 · 설교노트 · 적용 · 감사 노트 · 암송 구절 · 기도제목 개수를 카드로 보고, 누르면 그 목록으로 이동해요.\n" +
+							"・ 활동 캘린더: 설교(초록) · 적용(보라) · 감사 노트(노랑) · 기도제목(갈색)이 있었던 날짜가 색깔 점으로 보여요. 날짜를 누르면 그날 쓴 것들이 목록으로 떠서 바로 들어갈 수 있어요.\n" +
+							"💡 캘린더 위의 \"오늘\" 버튼으로 이번 달 오늘 날짜로 바로 돌아와요.",
+					images = listOf(
+						GuideImage("guide_mypage_profile", "내 정보 화면"),
+						GuideImage("guide_mypage_activity_calendar", "활동 캘린더"),
+						GuideImage("guide_mypage_activity_calendar_list", "활동 캘린더 날짜 선택")
+					)
+				),
+				GuideItem(
+					"최근 활동",
+					"마이페이지 위쪽에서 최근에 본 것과 자주 쓰는 화면으로 바로 갈 수 있어요.\n" +
+							"・ 최근 활동 칩: 최근에 본 성경 장, 최근에 쓴 설교노트 · 구절 메모 · 단어 메모가 연한 갈색 칩으로 나열돼요.\n" +
+							"・ 장을 누르면 그 성경 장으로, 설교노트를 누르면 그 설교 상세 화면으로, 메모를 누르면 그 구절로 이동해서 편집 시트가 자동으로 열려요.\n" +
+							"・ 그 아래 아이콘 버튼으로 성경읽기표 · 약속의 말씀 · 기도제목 · 암송 구절 · 감사 노트 화면으로 이동해요.",
+					images = listOf(GuideImage("guide_mypage_recent_activity", "최근 활동 칩"))
+				),
+				GuideItem(
+					"성경읽기표",
+					"책별로 읽은 장을 체크하고, 읽기 목표를 정해서 진행률을 봐요.\n" +
+					"## 체크와 목표\n" +
+							"1. 책을 누르면 장을 하나씩 체크하는 창이 열려요. 장을 누르면 읽음 체크가 되고, 길게 누르면 그 장으로 이동해요. 창 위쪽의 \"전체 읽음\" · \"초기화\"로 그 책 전체를 한 번에 처리할 수도 있어요.\n" +
+							"2. 상단바의 \"목표\"를 누르고 시작일 · 종료일과 읽을 책을 골라요(\"전체\" · \"구약\" · \"신약\" · \"모두 해제\"로 한 번에 고를 수도 있어요).\n" +
+							"3. 저장하면 위쪽의 진행률과 \"다 읽으려면 하루 몇 장씩\"이 고른 책과 종료일 기준으로 바뀌어요.\n" +
+					"## 알아두면 좋아요\n" +
+							"・ 예를 들어 예레미야까지만 읽고 신약으로 넘어가려면, 예레미야애가~말라기만 끄면 돼요.\n" +
+							"・ 고르지 않은 책은 흐리게 보이지만 눌러서 체크하는 건 그대로 할 수 있어요.\n" +
+							"・ 상단바의 \"초기화\"를 누르면 확인 후 전체 기록을 지울 수 있어요.\n" +
+							"💡 목표를 정하지 않으면 66권 전체 · 올해 1월 1일~12월 31일이 기준이에요. 목표 화면의 \"기본값\"으로 언제든 되돌릴 수 있고, 읽기 목표도 데이터 내보내기/불러오기에 함께 저장돼요.",
+					images = listOf(
+						GuideImage("guide_mypage_reading_plan", "성경읽기표"),
+						GuideImage("guide_mypage_reading_plan_book", "책별 체크"),
+						GuideImage("guide_mypage_reading_goal", "읽기 목표")
+					)
+				),
+				GuideItem(
+					"올해 약속의 말씀",
+					"연도별로 그 해의 말씀과 짧은 다짐을 등록해요.\n" +
+							"1. \"약속의 말씀\"에서 오른쪽 위 \"+\"를 누르고 연도를 골라요.\n" +
+							"2. \"성경 구절 추가\"로 말씀을 넣고(여러 개도 돼요), 다짐이나 메모를 적은 뒤 \"저장하기\"를 눌러요.\n" +
+							"・ 목록에서 그 해를 누르면 말씀을 크게 볼 수 있고, 위쪽 버튼으로 수정 · 삭제해요.\n" +
+							"💡 \"암송하러 가기\"를 누르면 그 구절이 암송 구절(기본 그룹)에도 추가되고 암송 구절 화면으로 이동해요(등록 화면에서는 저장까지 함께 돼요).",
+					images = listOf(
+						GuideImage("guide_mypage_verse_of_year_list", "약속의 말씀 목록"),
+						GuideImage("guide_mypage_verse_of_year_add", "약속의 말씀 추가"),
+						GuideImage("guide_mypage_verse_of_year_detail", "약속의 말씀 보기")
+					)
+				),
+				GuideItem(
+					"기도제목 노트",
+					"기도제목을 적고, 응답받으면 체크해요.\n" +
+							"1. 화면 위쪽 오른쪽의 \"+\" 버튼을 눌러 새 기도제목을 적어요.\n" +
+							"2. 응답받은 기도제목은 체크박스를 눌러 표시해요.\n" +
+							"・ 응답된 항목은 취소선과 함께 아래로 정리돼요.\n" +
+							"・ 고치거나 지우려면 상단바의 관리(목록과 연필 모양) 버튼을 눌러 연필 · 휴지통 아이콘을 써요.",
+					images = listOf(
+						GuideImage("guide_mypage_prayer_note_add", "기도제목 추가"),
+						GuideImage("guide_mypage_prayer_note", "기도제목 노트"),
+						GuideImage("guide_mypage_prayer_note_manage", "기도제목 관리")
+					)
+				),
+				GuideItem(
+					"암송 구절 그룹 관리",
+					"암송 구절을 그룹으로 나눠 관리해요.\n" +
+							"・ 암송 구절 화면에서는 먼저 그룹 목록이 보이고, 그룹을 누르면 그 안의 구절들이 보여요.\n" +
+							"・ 상단의 관리(목록과 연필 모양) 버튼을 누르면 각 그룹에 수정 · 삭제 아이콘이 나타나고, 추가(+) 버튼으로 새 그룹을 만들 수 있어요.",
+					images = listOf(
+						GuideImage("guide_mypage_memorize_groups", "그룹 목록"),
+						GuideImage("guide_mypage_memorize_groups_manage", "그룹 관리")
+					)
+				),
+				GuideItem(
+					"암송 구절 추가 · 상세",
+					"그룹에 구절을 넣고, 구절마다 상세 화면에서 고치거나 연습해요.\n" +
+							"1. 그룹 상세 화면에서 추가(+) 버튼을 누르고 성경 구절을 골라요.\n" +
+							"2. 목록에서 구절을 누르면 그 구절의 상세 화면이 열려요.\n" +
+							"・ 상단바의 수정 버튼으로 구절이나 그룹을 바꾸고, 삭제 버튼으로 지울 수 있어요(삭제는 확인 후).\n" +
+							"・ 하단의 \"암송하기\" 버튼을 누르면 그 구절의 암송 연습 화면으로 바로 이동해요.\n" +
+							"💡 암송 연습은 \"암송 연습\" 항목에서 자세히 설명하고 있어요.",
+					images = listOf(
+						GuideImage("guide_mypage_memorize_add", "암송 구절 추가"),
+						GuideImage("guide_mypage_memorize_list", "암송 구절 목록"),
+						GuideImage("guide_mypage_memorize_detail", "암송 구절 상세")
+					)
+				),
+				GuideItem(
+					"암송 연습",
+					"암송 구절을 섞어서 하나씩 외웠는지 확인해요.\n" +
+							"1. 그룹 목록 화면의 \"연습\"은 전체 그룹의 구절을, 그룹 상세 화면의 \"연습\"은 그 그룹의 구절만 섞어서 시작해요.\n" +
+							"2. \"탭해서 정답 보기\"로 구절을 확인해요. \"힌트 보기\"를 누르면 앞에서부터 한 단어씩 늘려가며 보여줘요.\n" +
+							"3. 다 외웠으면 \"외웠어요\", 아니면 \"다시 볼래요\"를 눌러 다음 구절로 넘어가요.\n" +
+							"4. 다 끝나면 \"다시 연습하기\"로 전체를 다시 돌거나, \"다시 볼래요\"를 누른 구절이 있으면 \"틀린 것 다시 보기\"로 그 구절들만 다시 연습해요.\n" +
+							"💡 홈 화면 위젯으로도 암송 구절을 볼 수 있어요(설정의 \"홈 화면 위젯\" 항목 참고).",
+					images = listOf(
+						GuideImage("guide_mypage_memorize_practice", "암송 연습"),
+						GuideImage("guide_mypage_memorize_practice_hint", "힌트 보기"),
+						GuideImage("guide_mypage_memorize_practice_answer", "정답 확인"),
+						GuideImage("guide_mypage_memorize_practice_finish", "연습 완료")
+					)
+				),
+				GuideItem(
+					"감사 노트",
+					"날짜별로 감사한 일을 하나씩 적어요.\n" +
+					"## 작성 순서\n" +
+							"1. 마이페이지의 \"감사 노트\"를 누르면 캘린더가 열려요. 날짜를 고르면 그날 쓴 감사 노트가 아래에 보이고, 누르면 수정 화면으로 이동해요. 지우려면 노트를 길게 눌러요.\n" +
+							"2. \"+\"를 누르면 감사한 일을 적는 칸이 기본 5개 나와요. 키보드의 \"다음\" 버튼을 누르면 다음 칸으로 바로 넘어가요.\n" +
+							"3. \"항목 추가\"로 칸을 더 늘릴 수 있고, 비워둔 칸은 저장할 때 그냥 무시돼요.\n" +
+					"## 순서와 날짜\n" +
+							"・ 순서 변경: \"순서 변경\"을 누르면 체크 아이콘이 ≡ 손잡이로 바뀌어요. 위아래로 끌어 순서를 바꾸고 \"완료\"를 누른 뒤, \"저장하기\"를 눌러야 저장돼요(바꾸는 동안엔 글자 수정과 항목 추가가 잠겨요).\n" +
+							"・ 날짜 이동: 달력 부분을 좌우로 밀면 이전 · 다음 달로, 아래 목록 부분을 밀면 하루씩 이전 · 다음 날짜로 넘어가요. \"오늘\" 버튼으로 오늘 날짜로 바로 돌아와요.\n" +
+							"・ 검색: 위쪽 돋보기를 누르고 단어를 적으면 그 단어가 들어간 감사 항목만 날짜와 함께 최신순으로 나오고, 찾은 단어는 굵게 보여요. 누르면 그 노트가 열리고, 최근 검색어는 다시 눌러 바로 찾을 수 있어요.\n" +
+							"・ 쓰던 내용: 화면을 벗어나면(다른 앱 전환, 홈 버튼 등) 초안으로 남아요. 앱이 꺼져도 감사 노트 화면 위쪽 \"저장하지 않은 감사 노트가 있어요 · 이어 쓰기\"로 계속 쓸 수 있고, \"저장하기\"를 눌러야 노트에 남아요.\n" +
+							"💡 적용 상세 화면 맨 아래 \"감사 노트도 작성하기\"로 같은 날짜의 감사 노트를 쓸 수 있어요. 이미 있으면 \"감사 노트 보러 가기\"로 바뀌어서 그 노트가 열려요.",
+					images = listOf(
+						GuideImage("guide_mypage_gratitude_view", "감사 노트 보기"),
+						GuideImage("guide_mypage_gratitude_write", "감사 노트 쓰기"),
+						GuideImage("guide_mypage_gratitude_reorder", "감사 노트 순서 변경"),
+						GuideImage("guide_mypage_gratitude_search", "감사 노트 검색"),
+						GuideImage("guide_mypage_gratitude_draft", "감사 노트 이어 쓰기")
+					)
+				),
 				GuideItem(
 					"알림(공지사항)",
 					"마이페이지 상단바의 종 아이콘을 누르면 새 버전 소식, 오류 안내, 사용 팁 같은 알림을 볼 수 있어요.\n" +
@@ -624,116 +812,14 @@ object UserGuideContent {
 							"・ 이동: 밑줄 그어진 글자를 누르면 이동해요. 찬송 줄의 \"114장\"은 그 찬송으로, 성경봉독과 나의 묵상 · 토라&토브의 본문은 그 성경 본문으로 열려요. 본문을 읽지 못하는 줄은 밑줄 없이 글자만 보여요.\n" +
 							"・ 설교 추가: 맨 아래 왼쪽의 \"설교 추가\"를 누르면 날짜, 제목(말씀 제목), 설교자, 본문(성경봉독)을 채운 새 설교노트 화면이 열려요. 주일이면 \"주일 낮예배\" 카테고리도 골라져 있어요. 설교자가 설교자 목록에 없으면 새로 만들어요. 저장하기 전에 고칠 수 있어요.\n" +
 							"・ 암송에 추가: 맨 아래 오른쪽의 \"암송에 추가\"를 누르고 그룹을 고르면 \"토라&토브\"의 본문이 암송 구절로 들어가요(나의 묵상은 본문 보기만 있어요). 설교 제목이 없거나 암송할 수 없는 본문이면 그 버튼은 나오지 않아요.\n" +
-							"💡 교회 홈페이지의 공개 주보를 받아와서 인터넷이 연결돼 있을 때만 새로 불러와요. 열어 본 최근 주보는 저장돼 있어 인터넷이 없어도 볼 수 있어요."
-				),
-				GuideItem(
-					"내 정보",
-					"마이페이지 위쪽의 프로필 카드를 눌러 내 정보와 활동 기록을 봐요.\n" +
-							"・ 프로필: 사진, 이름, 교회, 부서, 직분을 등록 · 수정할 수 있어요. 사진 영역을 누르면 \"갤러리에서 선택\"과 (사진이 있으면) \"기본 이미지로 변경\" 중에서 골라요.\n" +
-							"・ 활동 기록: 북마크 · 스크랩 · 구절 메모 · 단어 메모 · 하이라이트 · 설교노트 · 적용 · 감사 노트 · 암송 구절 · 기도제목 개수를 카드로 보고, 누르면 그 목록으로 이동해요.\n" +
-							"・ 활동 캘린더: 설교(초록) · 적용(보라) · 감사 노트(노랑) · 기도제목(갈색)이 있었던 날짜가 색깔 점으로 보여요. 날짜를 누르면 그날 쓴 것들이 목록으로 떠서 바로 들어갈 수 있어요.\n" +
-							"💡 캘린더 위의 \"오늘\" 버튼으로 이번 달 오늘 날짜로 바로 돌아와요.",
+							"💡 교회 홈페이지의 공개 주보를 받아와서 인터넷이 연결돼 있을 때만 새로 불러와요. 열어 본 최근 주보는 저장돼 있어 인터넷이 없어도 볼 수 있어요.",
 					images = listOf(
-						GuideImage("guide_mypage_profile", "내 정보 화면"),
-						GuideImage("guide_mypage_activity_calendar", "활동 캘린더"),
-						GuideImage("guide_mypage_activity_calendar_list", "활동 캘린더 날짜 선택")
-					)
-				),
-				GuideItem(
-					"최근 활동",
-					"마이페이지 위쪽에서 최근에 본 것과 자주 쓰는 화면으로 바로 갈 수 있어요.\n" +
-							"・ 최근 활동 칩: 최근에 본 성경 장, 최근에 쓴 설교노트 · 구절 메모 · 단어 메모가 연한 갈색 칩으로 나열돼요.\n" +
-							"・ 장을 누르면 그 성경 장으로, 설교노트를 누르면 그 설교 상세 화면으로, 메모를 누르면 그 구절로 이동해서 편집 시트가 자동으로 열려요.\n" +
-							"・ 그 아래 아이콘 버튼으로 성경읽기표 · 약속의 말씀 · 기도제목 · 암송 구절 · 감사 노트 화면으로 이동해요.",
-					images = listOf(GuideImage("guide_mypage_recent_activity", "최근 활동 칩"))
-				),
-				GuideItem(
-					"성경읽기표",
-					"책별로 읽은 장을 체크하고, 읽기 목표를 정해서 진행률을 봐요.\n" +
-					"## 체크와 목표\n" +
-							"1. 책을 누르면 장을 하나씩 체크하는 창이 열려요. 창 위쪽의 \"전체 읽음\" · \"초기화\"로 그 책 전체를 한 번에 처리할 수도 있어요.\n" +
-							"2. 상단바의 \"목표\"를 누르고 시작일 · 종료일과 읽을 책을 골라요(\"전체\" · \"구약\" · \"신약\" · \"모두 해제\"로 한 번에 고를 수도 있어요).\n" +
-							"3. 저장하면 위쪽의 진행률과 \"다 읽으려면 하루 몇 장씩\"이 고른 책과 종료일 기준으로 바뀌어요.\n" +
-					"## 알아두면 좋아요\n" +
-							"・ 예를 들어 예레미야까지만 읽고 신약으로 넘어가려면, 예레미야애가~말라기만 끄면 돼요.\n" +
-							"・ 고르지 않은 책은 흐리게 보이지만 눌러서 체크하는 건 그대로 할 수 있어요.\n" +
-							"・ 상단바의 \"초기화\"를 누르면 확인 후 전체 기록을 지울 수 있어요.\n" +
-							"💡 목표를 정하지 않으면 66권 전체 · 올해 1월 1일~12월 31일이 기준이에요. 목표 화면의 \"기본값\"으로 언제든 되돌릴 수 있고, 읽기 목표도 데이터 내보내기/불러오기에 함께 저장돼요.",
-					images = listOf(
-						GuideImage("guide_mypage_reading_plan", "성경읽기표"),
-						GuideImage("guide_mypage_reading_plan_book", "책별 체크"),
-						GuideImage("guide_mypage_reading_goal", "읽기 목표")
-					)
-				),
-				GuideItem(
-					"올해 약속의 말씀",
-					"연도별로 그 해의 말씀과 짧은 메모를 등록해요.\n" +
-							"💡 등록/수정 화면에서 저장 버튼 왼쪽의 \"암송하러 가기\"를 누르면, 저장과 함께 그 구절이 암송 구절(기본 그룹)에도 추가되고 암송 구절 화면으로 이동해요.",
-					images = listOf(GuideImage("guide_mypage_verse_of_year", "약속의 말씀"))
-				),
-				GuideItem(
-					"기도제목 노트",
-					"기도제목을 적고, 응답받으면 체크해요.\n" +
-							"1. 화면 위쪽 오른쪽의 \"+\" 버튼을 눌러 새 기도제목을 적어요.\n" +
-							"2. 응답받은 기도제목은 체크박스를 눌러 표시해요.\n" +
-							"・ 응답된 항목은 취소선과 함께 아래로 정리돼요.",
-					images = listOf(GuideImage("guide_mypage_prayer_note", "기도제목 노트"))
-				),
-				GuideItem(
-					"암송 구절 그룹 관리",
-					"암송 구절을 그룹으로 나눠 관리해요.\n" +
-							"・ 암송 구절 화면에서는 먼저 그룹 목록이 보이고, 그룹을 누르면 그 안의 구절들이 보여요.\n" +
-							"・ 상단의 관리(목록과 연필 모양) 버튼을 누르면 각 그룹에 수정 · 삭제 아이콘이 나타나고, 추가(+) 버튼으로 새 그룹을 만들 수 있어요.",
-					images = listOf(
-						GuideImage("guide_mypage_memorize_groups", "그룹 목록"),
-						GuideImage("guide_mypage_memorize_groups_manage", "그룹 관리")
-					)
-				),
-				GuideItem(
-					"암송 구절 추가 · 상세",
-					"그룹에 구절을 넣고, 구절마다 상세 화면에서 고치거나 연습해요.\n" +
-							"1. 그룹 상세 화면에서 추가(+) 버튼을 누르고 성경 구절을 골라요.\n" +
-							"2. 목록에서 구절을 누르면 그 구절의 상세 화면이 열려요.\n" +
-							"・ 상단바의 수정 버튼으로 구절이나 그룹을 바꾸고, 삭제 버튼으로 지울 수 있어요(삭제는 확인 후).\n" +
-							"・ 하단의 \"암송하기\" 버튼을 누르면 그 구절의 암송 연습 화면으로 바로 이동해요.\n" +
-							"💡 암송 연습은 \"암송 연습\" 항목에서 자세히 설명하고 있어요.",
-					images = listOf(
-						GuideImage("guide_mypage_memorize_add", "암송 구절 추가"),
-						GuideImage("guide_mypage_memorize_detail", "암송 구절 상세")
-					)
-				),
-				GuideItem(
-					"암송 연습",
-					"암송 구절을 섞어서 하나씩 외웠는지 확인해요.\n" +
-							"1. 그룹 목록 화면의 \"연습\"은 전체 그룹의 구절을, 그룹 상세 화면의 \"연습\"은 그 그룹의 구절만 섞어서 시작해요.\n" +
-							"2. \"탭해서 정답 보기\"로 구절을 확인해요. \"힌트 보기\"를 누르면 앞에서부터 한 단어씩 늘려가며 보여줘요.\n" +
-							"3. 다 외웠으면 \"외웠어요\", 아니면 \"다시 볼래요\"를 눌러 다음 구절로 넘어가요.\n" +
-							"4. 다 끝나면 \"다시 연습하기\"로 전체를 다시 돌거나, \"다시 볼래요\"를 누른 구절이 있으면 \"틀린 것 다시 보기\"로 그 구절들만 다시 연습해요.\n" +
-							"💡 홈 화면 위젯으로도 암송 구절을 볼 수 있어요(설정의 \"홈 화면 위젯\" 항목 참고).",
-					images = listOf(
-						GuideImage("guide_mypage_memorize_practice", "암송 연습"),
-						GuideImage("guide_mypage_memorize_practice_hint", "힌트 보기"),
-						GuideImage("guide_mypage_memorize_practice_answer", "정답 확인"),
-						GuideImage("guide_mypage_memorize_practice_finish", "연습 완료")
-					)
-				),
-				GuideItem(
-					"감사 노트",
-					"날짜별로 감사한 일을 하나씩 적어요.\n" +
-					"## 작성 순서\n" +
-							"1. 마이페이지의 \"감사 노트\"를 누르면 캘린더가 열려요. 날짜를 고르면 그날 쓴 감사 노트가 아래에 보이고, 누르면 수정 화면으로 이동해요.\n" +
-							"2. \"+\"를 누르면 감사한 일을 적는 칸이 기본 5개 나와요. 키보드의 \"다음\" 버튼을 누르면 다음 칸으로 바로 넘어가요.\n" +
-							"3. \"항목 추가\"로 칸을 더 늘릴 수 있고, 비워둔 칸은 저장할 때 그냥 무시돼요.\n" +
-					"## 순서와 날짜\n" +
-							"・ 순서 변경: \"순서 변경\"을 누르면 체크 아이콘이 ≡ 손잡이로 바뀌어요. 위아래로 끌어 순서를 바꾸고 \"완료\"를 누른 뒤, \"저장하기\"를 눌러야 저장돼요(바꾸는 동안엔 글자 수정과 항목 추가가 잠겨요).\n" +
-							"・ 날짜 이동: 달력 부분을 좌우로 밀면 이전 · 다음 달로, 아래 목록 부분을 밀면 하루씩 이전 · 다음 날짜로 넘어가요. \"오늘\" 버튼으로 오늘 날짜로 바로 돌아와요.\n" +
-							"・ 검색: 위쪽 돋보기를 누르고 단어를 적으면 그 단어가 들어간 감사 항목만 날짜와 함께 최신순으로 나오고, 찾은 단어는 굵게 보여요. 누르면 그 노트가 열리고, 최근 검색어는 다시 눌러 바로 찾을 수 있어요.\n" +
-							"・ 쓰던 내용: 화면을 벗어나면(다른 앱 전환, 홈 버튼 등) 초안으로 남아요. 앱이 꺼져도 감사 노트 화면 위쪽 \"저장하지 않은 감사 노트가 있어요 · 이어 쓰기\"로 계속 쓸 수 있고, \"저장하기\"를 눌러야 노트에 남아요.\n" +
-							"💡 적용 상세 화면 맨 아래 \"감사 노트도 작성하기\"로 같은 날짜의 감사 노트를 쓸 수 있어요. 이미 있으면 \"감사 노트 보러 가기\"로 바뀌어서 그 노트가 열려요.",
-					images = listOf(
-						GuideImage("guide_mypage_gratitude_view", "감사 노트 보기"),
-						GuideImage("guide_mypage_gratitude_write", "감사 노트 쓰기"),
-						GuideImage("guide_mypage_gratitude_reorder", "감사 노트 순서 변경")
+						GuideImage("guide_mypage_profile_church", "내 정보의 교회"),
+						GuideImage("guide_mypage_church_menu", "마이페이지의 교회 주보 칸"),
+						GuideImage("guide_mypage_church_bulletin", "교회 주보 화면"),
+						GuideImage("guide_mypage_church_date_list", "주보 날짜 선택"),
+						GuideImage("guide_mypage_church_actions", "설교 추가 · 암송에 추가 · 주보 보러 가기"),
+						GuideImage("guide_mypage_church_action_sermon", "\"설교 추가\"로 채워진 설교 노트")
 					)
 				)
 			)
@@ -744,10 +830,14 @@ object UserGuideContent {
 			items = listOf(
 				GuideItem(
 					"글자 크기 · 자동스크롤 속도",
-					"설정 맨 위 \"성경 읽기\" 구역의 +/- 버튼으로 글자 크기와 자동스크롤 속도를 조절해요.\n" +
+					"설정은 마이페이지 오른쪽 위 톱니바퀴로 열어요. 맨 위 \"성경 읽기\" 구역의 +/- 버튼으로 글자 크기와 자동스크롤 속도를 조절해요.\n" +
 							"・ 글자 크기는 성경 본문뿐 아니라 스크랩 · 북마크 같은 구절 목록과 알림 · 설교노트 상세 · 사용 가이드 글에도 함께 적용돼요(성경 본문보다 조금 작게 보여요).\n" +
 							"・ 자동스크롤 속도는 1(가장 느림)~10(가장 빠름) 중에서 고르고, 기본은 5예요.",
-					images = listOf(GuideImage("guide_settings", "글자 크기 · 자동스크롤 속도 줄"))
+					images = listOf(
+						GuideImage("guide_settings_open", "마이페이지 상단바 설정"),
+						GuideImage("guide_settings_font_rows", "글자 크기 · 자동스크롤 속도 줄"),
+						GuideImage("guide_settings_font_size", "글자를 키운 성경 화면")
+					)
 				),
 				GuideItem(
 					"다크모드 · 화면 켜짐 유지",
@@ -756,21 +846,28 @@ object UserGuideContent {
 							"・ 화면 켜짐 유지: 성경을 읽는 동안 화면이 꺼지지 않아요.\n" +
 							"💡 스위치를 직접 안 눌러도 줄 아무 곳이나 누르면 켜고 꺼져요.",
 					images = listOf(
-						GuideImage("guide_settings", "화면 · 읽기 설정"),
-						GuideImage("guide_settings_dark_mode", "다크모드")
+						GuideImage("guide_settings_screen_rows", "화면 · 읽기 설정"),
+						GuideImage("guide_settings_dark_mode", "다크모드 켜기"),
+						GuideImage("guide_settings_dark_mode_view", "다크모드 성경 화면")
 					)
 				),
 				GuideItem(
 					"성경 탭 스크롤바 표시",
 					"켜두면 성경 탭 오른쪽에 지금 읽는 위치를 알려주는 가는 스크롤바가 나타나고, 끄면 안 보여요.\n" +
 							"💡 기본은 켜짐이에요.",
-					images = listOf(GuideImage("guide_settings", "화면 · 읽기 설정"))
+					images = listOf(
+						GuideImage("guide_settings_scrollbar_row", "화면 · 읽기 설정"),
+						GuideImage("guide_settings_scrollbar", "성경 탭 스크롤바")
+					)
 				),
 				GuideItem(
 					"예수님 말씀 붉은 글씨",
 					"켜두면 개역개정 본문에서 예수님의 말씀이 붉은 글씨로 보이고, 끄면 다른 글자와 같은 색으로 나와요.\n" +
 							"・ 형광펜을 칠한 곳에서도 붉은 글씨가 보여요.\n" +
-							"💡 기본은 켜짐이에요."
+							"💡 기본은 켜짐이에요.",
+					images = listOf(
+						GuideImage("guide_settings_red_letter", "붉은 글씨로 보이는 예수님 말씀")
+					)
 				),
 				GuideItem(
 					"복사 시 함께보기 포함 · 구절 표기 방식",
@@ -778,19 +875,19 @@ object UserGuideContent {
 							"・ 복사 시 함께보기 포함: 대역본(함께보기) 내용도 같이 복사할지 정해요.\n" +
 							"・ 복사 형식: 복사한 글 앞에 구절 참조를 어떤 형식(묵상용 / 짧게 / 길게)으로 붙일지 골라요.",
 					images = listOf(
-						GuideImage("guide_settings", "복사 설정 줄"),
+						GuideImage("guide_settings_copy_rows", "복사 설정 줄"),
 						GuideImage("guide_settings_copy_format_list", "복사 형식 목록")
 					)
 				),
 				GuideItem(
 					"복사 형식 관리",
 					"구절 복사 형식을 직접 만들어 여러 개 저장해두고 바꿔가며 써요.\n" +
-							"1. 형식을 누르면 바로 적용되고, 위쪽 칸에 그 형식의 예시가 보여요. 다 골랐으면 \"완료\"를 눌러요.\n" +
+							"1. 형식을 누르면 위쪽 칸에 그 형식의 예시가 보여요. \"완료\"를 눌러야 적용되고, 그냥 닫으면 쓰던 형식 그대로예요.\n" +
 							"2. 오른쪽 위 \"+ 새 형식\"으로 직접 만들 수 있어요.\n" +
 							"・ 오른쪽 연필 아이콘을 누르면 이름과 세부 옵션(구분 방식, 본문 길이, 절 번호 표시 등)을 바꿀 수 있고, 거기서 \"삭제\"로 지울 수도 있어요.",
 					images = listOf(
-						GuideImage("guide_settings_copy_format_list_detail", "복사 형식 목록"),
-						GuideImage("guide_settings_copy_format_edit", "수정 화면")
+						GuideImage("guide_settings_copy_format_select", "복사 형식 선택"),
+						GuideImage("guide_settings_copy_format_edit", "복사 형식 수정")
 					)
 				),
 				GuideItem(
@@ -802,8 +899,8 @@ object UserGuideContent {
 							"・ 성경 전체 무작위가 아니라, 위로 · 격려가 되는 잘 알려진 구절 위주로 추려둔 목록에서 보내요.\n" +
 							"💡 구절은 날짜로 정해져서 같은 날에는 모든 사용자가 같은 구절을 받고(알림 시각과는 상관없어요), 홈 화면 \"오늘의 말씀\" 위젯에도 같은 구절이 나와요.",
 					images = listOf(
-						GuideImage("guide_settings_daily_notification", "매일 말씀 알림 토글"),
-						GuideImage("guide_settings_daily_notification_permission", "알림 권한 허용"),
+						GuideImage("guide_settings_daily_notification", "알림 켜기 · 알림 권한 허용"),
+						GuideImage("guide_settings_daily_notification_permission", "알람 권한 허용"),
 						GuideImage("guide_settings_daily_notification_time", "알림 시각 설정")
 					)
 				),
@@ -853,7 +950,7 @@ object UserGuideContent {
 							"2. 저장할 위치를 골라요.\n" +
 							"・ 북마크 · 하이라이트 · 스크랩 · 메모 · 설교노트 · 적용 · 감사 노트 · 기도제목 · 암송구절 · 내 정보 · 성경읽기표 · 올해의 말씀 등이 사진 파일까지 함께 저장돼요.",
 					images = listOf(
-						GuideImage("guide_settings_export", "데이터 내보내기"),
+						GuideImage("guide_settings_export_row", "데이터 내보내기"),
 						GuideImage("guide_settings_export_folder", "저장할 위치 선택")
 					)
 				),
@@ -866,8 +963,9 @@ object UserGuideContent {
 							"💡 불러오기는 지금 데이터를 전부 지우고 백업 내용으로 \"교체\"해요.\n" +
 							"💡 업데이트 전에는 내보내기로, 업데이트 후에는 불러오기로 데이터를 지키는 걸 추천해요.",
 					images = listOf(
-						GuideImage("guide_settings_export", "데이터 불러오기"),
-						GuideImage("guide_settings_import_folder", "불러올 백업 파일 선택")
+						GuideImage("guide_settings_import_row", "데이터 불러오기"),
+						GuideImage("guide_settings_import_folder", "불러올 백업 파일 선택"),
+						GuideImage("guide_settings_import_confirm", "불러오기 확인 창")
 					)
 				),
 				GuideItem(
@@ -880,7 +978,8 @@ object UserGuideContent {
 							"💡 \"예\"를 누르든 \"아니요\"를 누르든, 다음 확인은 그때부터 다시 고른 주기만큼 지나야 떠요.",
 					images = listOf(
 						GuideImage("guide_settings_auto_export_folder", "저장할 위치 선택"),
-						GuideImage("guide_settings_auto_export", "자동 내보내기 설정")
+						GuideImage("guide_settings_auto_export", "자동 내보내기 설정"),
+						GuideImage("guide_settings_auto_export_prompt", "주기가 지나면 뜨는 확인 창")
 					)
 				),
 				GuideItem(
@@ -896,6 +995,7 @@ object UserGuideContent {
 							"💡 새 버전 소식이나 공지는 마이페이지의 알림(종 아이콘)에서 볼 수 있어요.",
 					images = listOf(
 						GuideImage("guide_settings_app_info", "앱 정보 화면"),
+						GuideImage("guide_settings_new_version", "새 버전 안내 창"),
 						GuideImage("guide_settings_contact", "문의하기")
 					)
 				)

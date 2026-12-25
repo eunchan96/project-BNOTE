@@ -31,6 +31,7 @@ import com.chan.bnote.data.bible.BibleBooks
 import com.chan.bnote.data.sermon.Sermon
 import com.chan.bnote.data.draft.DraftStore
 import com.chan.bnote.ui.application.ApplicationDetailActivity
+import com.chan.bnote.ui.common.RefBoxRow
 import com.chan.bnote.ui.common.KeyboardBar
 import com.chan.bnote.ui.common.KeyboardFormatHandler
 import com.chan.bnote.ui.common.UnsavedChangesDialog
@@ -428,40 +429,19 @@ class AddApplicationActivity : AppCompatActivity() {
 
 	// ---- 본문(성경 구절) ----
 
+	/** 화면 폭이 바뀌어도 이 화면은 다시 만들어지지 않으므로(configChanges), 본문 박스를 새 폭에 맞게 다시 그린다. */
+	override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
+		super.onConfigurationChanged(newConfig)
+		if (::flexboxRefs.isInitialized) renderBibleRefBoxes()
+	}
+
 	private fun renderBibleRefBoxes() {
-		flexboxRefs.removeAllViews()
-
-		if (bibleRefs.isEmpty()) {
-			flexboxRefs.addView(buildRefBox("본문 선택", fullWidth = true) {
-				openBibleRangePicker(
-					existing = null
-				)
-			})
-			return
-		}
-
-		for (ref in bibleRefs) {
-			flexboxRefs.addView(
-				buildRefBox(
-					ref.toDisplayLabel(),
-					fullWidth = false
-				) { openBibleRangePicker(existing = ref) }
-			)
-		}
-		val addButton = buildAddSquareButton { openBibleRangePicker(existing = null) }
-		flexboxRefs.addView(addButton)
-
-		flexboxRefs.post {
-			val refBox = flexboxRefs.getChildAt(0)
-			val height = refBox?.height ?: 0
-			if (height > 0) {
-				val lp =
-					addButton.layoutParams as com.google.android.flexbox.FlexboxLayout.LayoutParams
-				lp.height = height
-				lp.width = height
-				addButton.layoutParams = lp
-			}
-		}
+		RefBoxRow.render(
+			flexboxRefs,
+			bibleRefs.map { it.toDisplayLabel() },
+			onRefClick = { openBibleRangePicker(existing = bibleRefs[it]) },
+			onAddClick = { openBibleRangePicker(existing = null) }
+		)
 	}
 
 	private fun openBibleRangePicker(existing: ApplicationBibleRef?) {
@@ -482,48 +462,6 @@ class AddApplicationActivity : AppCompatActivity() {
 			renderBibleRefBoxes()
 		}
 		rangePicker.show(supportFragmentManager, "application_bible_range_picker")
-	}
-
-	private fun buildRefBox(text: String, fullWidth: Boolean, onClick: () -> Unit): View {
-		return TextView(this).apply {
-			this.text = text
-			textSize = 15f
-			gravity = Gravity.START or Gravity.CENTER_VERTICAL
-			maxLines = 1
-			ellipsize = android.text.TextUtils.TruncateAt.END
-			setPadding(dp(12), dp(8), dp(12), dp(8))
-			setTextColor(ContextCompat.getColor(this@AddApplicationActivity, R.color.text_primary))
-			background =
-				ContextCompat.getDrawable(this@AddApplicationActivity, R.drawable.bg_book_button)
-			isClickable = true
-			isFocusable = true
-			layoutParams = com.google.android.flexbox.FlexboxLayout.LayoutParams(
-				if (fullWidth) ViewGroup.LayoutParams.MATCH_PARENT else 0,
-				ViewGroup.LayoutParams.WRAP_CONTENT
-			).apply {
-				flexGrow = 1f
-				marginEnd = dp(4)
-				bottomMargin = dp(4)
-			}
-			setOnClickListener { onClick() }
-		}
-	}
-
-	private fun buildAddSquareButton(onClick: () -> Unit): View {
-		return TextView(this).apply {
-			text = "+"
-			textSize = 18f
-			gravity = Gravity.CENTER
-			setTextColor(ContextCompat.getColor(this@AddApplicationActivity, R.color.brown_text))
-			background =
-				ContextCompat.getDrawable(this@AddApplicationActivity, R.drawable.bg_book_button)
-			isClickable = true
-			isFocusable = true
-			layoutParams = com.google.android.flexbox.FlexboxLayout.LayoutParams(
-				ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
-			).apply { bottomMargin = dp(4) }
-			setOnClickListener { onClick() }
-		}
 	}
 
 	// ---- 묵상하기: 말씀 추가(본문 텍스트 삽입) ----

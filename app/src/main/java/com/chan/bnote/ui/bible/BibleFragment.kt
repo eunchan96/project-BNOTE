@@ -906,6 +906,21 @@ class BibleFragment : Fragment(), TopBarActionHandler {
 		refreshOnReturnToTab()
 	}
 
+	/**
+	 * 장을 넘길 때만 기록하면, 한 장을 띄워 둔 채 다른 탭에 다녀오거나 앱을 다시 열어 읽는 경우가
+	 * 마이페이지 "최근 활동"에서 뒤로 밀린다. 성경 화면으로 돌아올 때도 지금 장을 다시 기록한다.
+	 */
+	private fun recordRecentChapter() {
+		// 다른 탭을 보는 중에도 onResume은 불리므로, 성경 탭이 실제로 보일 때만 남긴다.
+		if (isHidden) return
+		val bookId = currentBookId
+		val chapter = currentChapter
+		lifecycleScope.launch {
+			val db = BibleDatabase.getInstance(requireContext().applicationContext)
+			db.recentChapterViewDao().upsert(RecentChapterView(bookId = bookId, chapter = chapter))
+		}
+	}
+
 	/** 탭 전환이나 설정 화면 등 다른 곳에서 돌아왔을 때, 그 사이에 바뀌었을 수 있는 것들을 다시 확인한다:
 	 * 글자 크기, 성경읽기표 표시 방식/상태, 그리고 그 사이에 이 장에 설교노트가 추가/삭제됐을 수도 있으니
 	 * 설교 아이콘 표시 여부까지. */
@@ -913,6 +928,7 @@ class BibleFragment : Fragment(), TopBarActionHandler {
 		// 앱 정보에서 음성 폴더를 고르거나 해제하고 돌아왔을 수 있다(본문 로딩 여부와 무관하게 확인).
 		audioController?.refreshAvailability()
 		if (!::adapter.isInitialized) return
+		recordRecentChapter()
 		val newFontSize = AppSettings.getFontSize(requireContext())
 		if (newFontSize != currentFontSize) {
 			currentFontSize = newFontSize

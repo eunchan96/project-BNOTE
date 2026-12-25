@@ -5,8 +5,5 @@
         android:angle="270"
         android:startColor="@color/widget_light_bg_top"
         android:endColor="@color/widget_light_bg_bottom" />
-    <corners android:radius="20dp" />
-    <stroke
-        android:width="1dp"
-        android:color="@color/widget_light_border" />
+    <corners android:radius="24dp" />
 </shape>
