@@ -75,35 +75,44 @@ object UserGuideContent {
 					)
 				),
 				GuideItem(
-					"북마크 목록 보기",
-					"상단바의 책갈피 아이콘을 누르면 지금까지 북마크해둔 구절을 모아서 볼 수 있어요.\n" +
-							"・ 지우려면 상단바의 관리(목록과 연필 모양) 버튼을 누른 뒤 삭제 버튼을 누르고, 확인 창에서 \"삭제\"를 누르면 돼요.",
-					images = listOf(
-						GuideImage("guide_bible_bookmark", "북마크 목록")
-					)
-				),
-				GuideItem(
-					"구절 선택하기",
+					"구절 선택 · 복사하기",
 					"구절을 탭해서 선택하면 화면 아래에 툴바가 나타나요.\n" +
 							"1. 본문 글자나 절 번호를 탭하면 그 구절이 선택돼요.\n" +
 							"2. 다른 절을 또 탭하면 선택이 추가돼서 여러 절을 한 번에 고를 수 있어요.\n" +
+							"3. 툴바의 \"복사\"를 누르면 구절 위치와 본문이 복사돼서 메모장 · 카카오톡 등에 붙여넣을 수 있어요.\n" +
 							"・ 선택된 절을 다시 탭하면 선택이 풀려요.\n" +
 							"・ 툴바의 X를 누르면 선택이 전부 취소돼요.\n" +
-							"・ 툴바의 \"복사\"를 누르면 구절 위치와 본문이 복사돼서 메모장 · 카카오톡 등에 붙여넣을 수 있어요.\n" +
 							"💡 여러 절을 고르면 툴바에는 여러 절에 쓸 수 있는 버튼만 보여요(북마크 · 메모는 한 절만).",
 					images = listOf(
-						GuideImage("guide_bible_select_verse", "구절 선택"),
+						GuideImage("guide_bible_copy_select", "절 선택 후 복사"),
 						GuideImage("guide_bible_select_verses", "여러 구절 선택"),
 						GuideImage("guide_bible_paste", "복사해서 붙여넣기")
 					)
 				),
 				GuideItem(
+					"북마크",
+					"자주 보고 싶은 구절을 북마크해 두고 목록에서 다시 찾아요.\n" +
+							"## 추가하기\n" +
+							"1. 절을 하나만 선택하고 툴바의 \"북마크\"를 눌러요.\n" +
+							"2. 확인 창에서 \"추가\"를 눌러요(이미 북마크한 절이면 해제할지 물어봐요).\n" +
+							"## 목록 보기\n" +
+							"1. 상단바의 책갈피 아이콘을 누르면 북마크한 구절이 모여 있어요.\n" +
+							"・ 지우려면 상단바의 관리(목록과 연필 모양) 버튼을 누른 뒤 삭제 버튼을 누르고, 확인 창에서 \"삭제\"를 누르면 돼요.",
+					images = listOf(
+						GuideImage("guide_bible_bookmark_select", "절 선택 후 북마크"),
+						GuideImage("guide_bible_bookmark_confirm", "북마크 추가"),
+						GuideImage("guide_bible_bookmark_icon", "상단바 책갈피 아이콘"),
+						GuideImage("guide_bible_bookmark", "북마크 목록")
+					)
+				),
+				GuideItem(
 					"형광펜(하이라이트) 칠하기 · 지우기",
 					"선택한 구절에 형광펜을 칠하거나 지울 수 있어요.\n" +
-							"1. 구절을 선택한 뒤 아래 툴바의 형광펜 아이콘을 눌러요.\n" +
+							"1. 구절을 선택한 뒤 아래 툴바의 \"하이라이트\"를 눌러요.\n" +
 							"2. 색상 목록에서 원하는 색을 누르면 선택한 절 전체가 그 색으로 칠해져요.\n" +
-							"・ 지우려면 칠한 구절을 다시 선택하고 형광펜 아이콘을 누른 다음, 색상 목록의 \"해제\"를 누르면 돼요.",
+							"・ 지우려면 칠한 구절을 다시 선택하고 \"하이라이트\"를 누른 다음, 색상 목록의 \"해제\"를 누르면 돼요.",
 					images = listOf(
+						GuideImage("guide_bible_highlight_select", "절 선택 후 하이라이트"),
 						GuideImage("guide_bible_highlight_toolbar", "색 고르기"),
 						GuideImage("guide_bible_highlight_apply", "칠한 상태"),
 						GuideImage("guide_bible_highlight_remove", "지우기")
@@ -121,41 +130,19 @@ object UserGuideContent {
 					)
 				),
 				GuideItem(
-					"북마크 · 스크랩 남기기",
-					"선택한 구절을 북마크하거나 스크랩 그룹에 모아둘 수 있어요.\n" +
-							"・ 스크랩: 절을 선택하고 툴바의 스크랩 아이콘을 누른 뒤, 넣을 그룹을 골라요(여러 절도 한 번에 돼요).\n" +
-							"・ 북마크: 절을 하나만 선택했을 때 툴바에 나타나요. 누르면 \"창세기 1장 1절을 북마크에 추가할까요?\"처럼 한 번 확인한 뒤 추가돼요(이미 북마크된 절이면 해제할지 물어봐요).\n" +
-							"💡 스크랩 그룹은 메뉴(≡) > 스크랩 화면에서 새로 만들거나 관리할 수 있어요.",
-					images = listOf(
-						GuideImage("guide_bible_bookmark_confirm", "북마크 추가 확인"),
-						GuideImage("guide_bible_scrap_group_picker", "스크랩 그룹 고르기")
-					)
-				),
-				GuideItem(
-					"암송 구절로 추가하기",
-					"선택한 구절을 암송 그룹에 바로 넣을 수 있어요.\n" +
-							"1. 절을 선택한 뒤 아래 툴바의 \"암송\"을 눌러요.\n" +
-							"2. 넣을 암송 그룹을 골라요. 그 자리에서 새 그룹도 만들 수 있어요.\n" +
-							"3. 고른 구절이 그 그룹에 추가되고, 바로 그 구절의 상세(메모) 화면으로 이동해요.\n" +
-							"💡 여러 절을 선택했으면 하나로 이어진 구간으로 추가돼요.",
-					images = listOf(
-						GuideImage("guide_bible_select_verse_2", "툴바의 암송"),
-						GuideImage("guide_bible_memorize_group_picker", "암송 그룹 고르기")
-					)
-				),
-				GuideItem(
 					"구절 메모 남기기",
 					"절 하나에 메모를 여러 개 남길 수 있어요.\n" +
 					"## 메모 쓰기\n" +
-							"1. 절을 하나만 선택하면 툴바에 메모 아이콘이 나타나요.\n" +
-							"2. 메모 아이콘을 누르면 아래에서 그 구절의 메모 시트가 올라와요.\n" +
+							"1. 절을 하나만 선택하면 툴바에 \"메모\"가 나타나요.\n" +
+							"2. \"메모\"를 누르면 아래에서 그 구절의 메모 시트가 올라와요.\n" +
 							"3. 내용을 쓰고 시트 맨 아래 \"저장하기\"를 누르면 바뀐 메모가 한꺼번에 저장돼요.\n" +
 					"## 더 쓰고 지우기\n" +
 							"・ 오른쪽 위 \"+\"를 누르면 같은 구절에 메모를 하나 더 쓸 수 있는 빈 박스가 생겨요.\n" +
 							"・ 메모 박스 아래쪽의 휴지통 아이콘을 누르면 확인 후 그 메모만 지워져요.\n" +
 							"💡 쓰던 중에 시트 바깥이나 뒤로가기를 누르면 바로 닫지 않고 닫을지 물어봐요.\n" +
-							"💡 여러 절을 선택하면 메모 아이콘이 안 보여요. 절을 하나만 선택하거나, 단어만 부분 선택해서 메모를 남기면 돼요.",
+							"💡 여러 절을 선택하면 \"메모\"가 안 보여요. 절을 하나만 선택하거나, 단어만 부분 선택해서 메모를 남기면 돼요.",
 					images = listOf(
+						GuideImage("guide_bible_memo_select", "절 선택 후 메모"),
 						GuideImage("guide_bible_verse_memo_sheet", "메모 쓰기"),
 						GuideImage("guide_bible_verse_memos_sheet", "메모 여러 개 · 삭제"),
 						GuideImage("guide_bible_verse_memo", "저장한 뒤")
@@ -173,6 +160,29 @@ object UserGuideContent {
 						GuideImage("guide_bible_word_memo_sheet", "단어 메모 쓰기"),
 						GuideImage("guide_bible_word_memo_propagate", "다른 구절에도 추가"),
 						GuideImage("guide_bible_word_memo", "저장한 뒤")
+					)
+				),
+				GuideItem(
+					"스크랩",
+					"마음에 남는 구절을 그룹별로 모아 둬요.\n" +
+							"1. 절을 선택하고 툴바의 \"스크랩\"을 눌러요(여러 절도 한 번에 돼요).\n" +
+							"2. 넣을 그룹을 골라요.\n" +
+							"💡 스크랩 그룹은 메뉴(≡) > 스크랩 화면에서 새로 만들거나 관리할 수 있어요.",
+					images = listOf(
+						GuideImage("guide_bible_scrap_select", "절 선택 후 스크랩"),
+						GuideImage("guide_bible_scrap_group_picker", "스크랩 그룹 고르기")
+					)
+				),
+				GuideItem(
+					"암송 구절로 추가하기",
+					"선택한 구절을 암송 그룹에 바로 넣을 수 있어요.\n" +
+							"1. 절을 선택한 뒤 아래 툴바의 \"암송\"을 눌러요(안 보이면 툴바를 옆으로 밀어요).\n" +
+							"2. 넣을 암송 그룹을 골라요. 그 자리에서 새 그룹도 만들 수 있어요.\n" +
+							"3. 고른 구절이 그 그룹에 추가되고, 바로 그 구절의 상세(메모) 화면으로 이동해요.\n" +
+							"💡 여러 절을 선택했으면 하나로 이어진 구간으로 추가돼요.",
+					images = listOf(
+						GuideImage("guide_bible_memorize_select", "절 선택 후 암송"),
+						GuideImage("guide_bible_memorize_group_picker", "암송 그룹 고르기")
 					)
 				),
 				GuideItem(
@@ -313,7 +323,7 @@ object UserGuideContent {
 					"성경 배경지식 열기",
 					"부록 목록 바로 아래의 \"성경 배경지식\"을 누르면 8개 항목이 있는 화면이 열려요.\n" +
 							"・ 인물사전 · 지명사전(지도) · 족보 · 연대표\n" +
-							"・ 당시 문화 · 성경의 단위들 · 예수님의 비유와 이적 · 상황에 따라 찾는 말씀",
+							"・ 당시 문화 · 성경의 단위들 · 예수님의 비유와 이적 · 상황별 말씀",
 					images = listOf(GuideImage("guide_knowledge_menu_panel", "성경 배경지식 메뉴"))
 				),
 				GuideItem(
@@ -337,16 +347,16 @@ object UserGuideContent {
 					)
 				),
 				GuideItem(
-					"당시 문화 · 성경의 단위들 · 비유와 이적 · 상황에 따라 찾는 말씀",
-					"성경 시대의 생활상과 예수님의 이야기, 상황별 말씀을 항목별로 볼 수 있어요.\n" +
+					"당시 문화 · 성경의 단위들 · 비유와 이적 · 상황별 말씀",
+					"성경 시대의 생활상과 예수님의 이야기, 상황에 맞는 구절을 항목별로 볼 수 있어요.\n" +
 							"・ 당시 문화: 성경 시대의 생활상을 항목별로 볼 수 있어요.\n" +
 							"・ 성경의 단위들: 거리·길이 / 무게 / 부피 / 화폐 / 시간 중 카테고리를 먼저 고른 뒤 목록을 봐요.\n" +
 							"・ 비유와 이적: 예수님의 비유 · 기적 이야기를 항목별로 볼 수 있어요.\n" +
-							"・ 상황에 따라 찾는 말씀: 위로가 필요할 때, 감사할 때처럼 상황에 맞는 구절을 모아뒀어요.\n" +
+							"・ 상황별 말씀: 위로가 필요할 때, 감사할 때처럼 상황에 맞는 구절을 모아뒀어요.\n" +
 							"💡 단위 중 구약과 신약에서 크기가 달라지거나 더 세분화된 갈래가 있는 것(부피의 액체 · 마른 곡물, 화폐의 은화 · 동전 등)은 소제목으로 나눠서 보여줘요.",
 					images = listOf(
-						GuideImage("guide_knowledge_situational", "상황별 말씀"),
-						GuideImage("guide_knowledge_units", "성경의 단위들")
+						GuideImage("guide_knowledge_units", "성경의 단위들"),
+						GuideImage("guide_knowledge_situational", "상황별 말씀")
 					)
 				)
 			)
