@@ -44,7 +44,9 @@ class WidgetConfigActivity : AppCompatActivity() {
 	private var groups: List<MemorizationGroup> = emptyList()
 	private var groupsLoaded = false
 
-	private lateinit var radioTheme: RadioGroup
+	private var theme = WidgetTheme.LIGHT
+	private lateinit var optionLight: View
+	private lateinit var optionDark: View
 	private lateinit var radioGroups: RadioGroup
 	private lateinit var seekTransparency: SeekBar
 	private lateinit var textTransparencyValue: TextView
@@ -86,16 +88,14 @@ class WidgetConfigActivity : AppCompatActivity() {
 
 		setupPreviewSize()
 
-		radioTheme = findViewById(R.id.radio_theme)
 		radioGroups = findViewById(R.id.radio_groups)
-		radioTheme.check(
-			if (WidgetSettings.getTheme(this, appWidgetId) == WidgetTheme.DARK) {
-				R.id.radio_theme_dark
-			} else {
-				R.id.radio_theme_light
-			}
-		)
-		radioTheme.setOnCheckedChangeListener { _, _ -> refreshPreview() }
+		optionLight = findViewById(R.id.option_theme_light)
+		optionDark = findViewById(R.id.option_theme_dark)
+		theme = savedInstanceState?.getString(STATE_THEME)?.let { WidgetTheme.fromCode(it) }
+			?: WidgetSettings.getTheme(this, appWidgetId)
+		optionLight.setOnClickListener { selectTheme(WidgetTheme.LIGHT) }
+		optionDark.setOnClickListener { selectTheme(WidgetTheme.DARK) }
+		showSelectedTheme()
 
 		seekTransparency = findViewById(R.id.seek_transparency)
 		textTransparencyValue = findViewById(R.id.text_transparency_value)
@@ -121,6 +121,22 @@ class WidgetConfigActivity : AppCompatActivity() {
 		findViewById<TextView>(R.id.btn_widget_config_done).setOnClickListener { saveAndFinish() }
 
 		refreshPreview()
+	}
+
+	override fun onSaveInstanceState(outState: Bundle) {
+		super.onSaveInstanceState(outState)
+		outState.putString(STATE_THEME, theme.code)
+	}
+
+	private fun selectTheme(selected: WidgetTheme) {
+		theme = selected
+		showSelectedTheme()
+		refreshPreview()
+	}
+
+	private fun showSelectedTheme() {
+		optionLight.isSelected = theme == WidgetTheme.LIGHT
+		optionDark.isSelected = theme == WidgetTheme.DARK
 	}
 
 	/**
@@ -195,11 +211,7 @@ class WidgetConfigActivity : AppCompatActivity() {
 	}
 
 	private fun currentStyle() = WidgetStyle(
-		theme = if (radioTheme.checkedRadioButtonId == R.id.radio_theme_dark) {
-			WidgetTheme.DARK
-		} else {
-			WidgetTheme.LIGHT
-		},
+		theme = theme,
 		transparencyPercent = seekTransparency.progress * TRANSPARENCY_STEP
 	)
 
@@ -239,7 +251,7 @@ class WidgetConfigActivity : AppCompatActivity() {
 
 		val options = listOf<MemorizationGroup?>(null) + groups
 		for (group in options) {
-			// 위젯 테마 라디오 버튼과 똑같은 모양(높이·글자)이 되도록 같은 레이아웃으로 만든다.
+			// 설정 화면의 목록 줄과 같은 모양으로 만든다.
 			val button = layoutInflater.inflate(R.layout.item_widget_radio, radioGroups, false)
 					as RadioButton
 			button.id = View.generateViewId()
@@ -280,6 +292,7 @@ class WidgetConfigActivity : AppCompatActivity() {
 
 	private companion object {
 		const val TAG = "WidgetConfig"
+		const val STATE_THEME = "widget_theme"
 		const val ALL_GROUPS = -1L
 
 		// 투명도 슬라이더는 10% 단위(0~10칸)로 움직인다.

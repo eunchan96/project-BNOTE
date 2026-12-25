@@ -1,8 +1,16 @@
-<?xml version="1.0" encoding="utf-8"?><!-- 위젯 설정 화면의 라디오 버튼 한 줄. 암송 그룹처럼 코드로 만들어 붙이는 버튼도 이 레이아웃을 써서,
-     XML로 적어둔 "위젯 테마" 버튼과 높이·글자가 똑같이 나오게 한다. -->
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 위젯 설정의 암송 그룹 한 줄. 이름은 왼쪽, 선택 표시는 오른쪽. -->
 <RadioButton xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:minHeight="48dp"
+    android:minHeight="52dp"
+    android:paddingStart="16dp"
+    android:paddingEnd="16dp"
+    android:paddingTop="8dp"
+    android:paddingBottom="8dp"
+    android:button="@null"
+    android:drawableEnd="@drawable/radio_widget"
+    android:drawablePadding="12dp"
+    android:background="@drawable/bg_row_pressed"
     android:textSize="16sp"
     android:textColor="@color/text_primary" />
