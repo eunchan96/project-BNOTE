@@ -503,7 +503,10 @@ class SettingsActivity : AppCompatActivity() {
 	}
 
 	private fun showTimePicker(hour: Int, minute: Int, onSet: (Int, Int) -> Unit) {
-		TimePickerDialog(this, { _, h, m -> onSet(h, m) }, hour, minute, false).show()
+		TimePickerDialog(
+			this, R.style.ThemeOverlay_BNOTE_TimePickerDialog,
+			{ _, h, m -> onSet(h, m) }, hour, minute, false
+		).show()
 	}
 
 	private fun updateDailyVerseTimeLabel() {
