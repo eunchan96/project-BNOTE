@@ -154,6 +154,7 @@
 
                     <TextView
                         android:id="@+id/btn_pick_preacher"
+                        android:nextFocusDown="@id/edit_memo"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
@@ -170,6 +171,8 @@
 
                     <TextView
                         android:id="@+id/btn_pick_category"
+                        android:nextFocusDown="@id/edit_memo"
+                        android:nextFocusForward="@id/edit_memo"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
@@ -198,6 +201,9 @@
 
                 <EditText
                     android:id="@+id/edit_memo"
+                    android:nextFocusUp="@id/btn_pick_preacher"
+                    android:nextFocusDown="@id/btn_add_photo"
+                    android:nextFocusForward="@id/btn_add_photo"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:minHeight="500dp"
@@ -222,6 +228,7 @@
                 <!-- 버튼 글자는 갈색, 개수(0/5)는 짙은 회색 — 코드(AddSermonActivity.addButtonLabel)에서 색을 나눠 넣는다 -->
                 <TextView
                     android:id="@+id/btn_add_photo"
+                    android:nextFocusUp="@id/edit_memo"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
@@ -238,6 +245,7 @@
                 <!-- 누르면 링크 목록 창이 뜬다. 거기서 링크를 넣고 · 고치고 · 지운다 -->
                 <TextView
                     android:id="@+id/btn_add_link"
+                    android:nextFocusUp="@id/edit_memo"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"

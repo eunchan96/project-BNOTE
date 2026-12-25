@@ -105,4 +105,9 @@
         <item name="android:showText">false</item>
         <item name="android:splitTrack">false</item>
     </style>
+
+    <style name="Animation.BNOTE.SortPopup" parent="">
+        <item name="android:windowEnterAnimation">@anim/popup_sort_enter</item>
+        <item name="android:windowExitAnimation">@anim/popup_sort_exit</item>
+    </style>
 </resources>

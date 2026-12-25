@@ -37,7 +37,7 @@ object SortButtonHelper {
 
 		val container = LinearLayout(context).apply {
 			orientation = LinearLayout.VERTICAL
-			ListRows.rippleBackground(context)
+			background = ContextCompat.getDrawable(context, R.drawable.bg_popup_sort_menu)
 			minimumWidth = dp(context, 110)
 		}
 
@@ -50,6 +50,7 @@ object SortButtonHelper {
 			isOutsideTouchable = true
 			isFocusable = true
 			elevation = 8f
+			animationStyle = R.style.Animation_BNOTE_SortPopup
 		}
 
 		target.getSortOptions().forEach { (code, label) ->

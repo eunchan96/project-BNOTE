@@ -92,7 +92,7 @@ class UserGuideItemDetailActivity : AppCompatActivity() {
 
 	/** 예전 형식(문단 하나): 옅은 카드 안에 글자 크기 · 줄간격을 넉넉히 줘서 보여준다. */
 	private fun renderParagraph(container: LinearLayout, description: String) {
-		container.addView(TextView(this).apply {
+		container.addView(GuideText.GuideTextView(this).apply {
 			text = GuideText.rich(this@UserGuideItemDetailActivity, description)
 			textSize = bodyTextSp
 			setTextColor(color(R.color.text_primary))
@@ -114,7 +114,7 @@ class UserGuideItemDetailActivity : AppCompatActivity() {
 		if (lines.isEmpty()) return
 
 		// 한 줄 요약
-		container.addView(TextView(this).apply {
+		container.addView(GuideText.GuideTextView(this).apply {
 			text = GuideText.rich(this@UserGuideItemDetailActivity, lines.first())
 			textSize = bodyTextSp + 1f
 			setTypeface(typeface, Typeface.BOLD)
@@ -147,7 +147,7 @@ class UserGuideItemDetailActivity : AppCompatActivity() {
 		container.addView(box)
 	}
 
-	private fun bodyView(textSp: Float): TextView = TextView(this).apply {
+	private fun bodyView(textSp: Float): TextView = GuideText.GuideTextView(this).apply {
 		textSize = textSp
 		setTextColor(color(R.color.text_primary))
 		setLineSpacing(0f, 1.4f)

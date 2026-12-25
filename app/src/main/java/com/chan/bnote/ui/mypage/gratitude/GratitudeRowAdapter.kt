@@ -13,6 +13,7 @@ data class GratitudeRowData(val note: GratitudeNote, val previewText: CharSequen
 
 class GratitudeRowAdapter(
 	private val rows: List<GratitudeRowData>,
+	private val onLongClick: ((GratitudeNote) -> Unit)? = null,
 	private val onClick: (GratitudeNote) -> Unit
 ) : RecyclerView.Adapter<GratitudeRowAdapter.ViewHolder>() {
 
@@ -32,6 +33,12 @@ class GratitudeRowAdapter(
 		holder.date.text = DateUtils.formatDate(row.note.date)
 		holder.preview.text = row.previewText
 		holder.itemView.setOnClickListener { onClick(row.note) }
+		if (onLongClick != null) {
+			holder.itemView.setOnLongClickListener {
+				onLongClick.invoke(row.note)
+				true
+			}
+		}
 	}
 
 	override fun getItemCount() = rows.size

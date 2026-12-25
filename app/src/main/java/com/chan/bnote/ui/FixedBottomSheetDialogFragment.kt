@@ -1,7 +1,11 @@
 package com.chan.bnote.ui
 
+import android.app.Dialog
+import android.os.Bundle
 import android.view.View
+import com.chan.bnote.ui.common.UnsavedChangesDialog
 import com.google.android.material.bottomsheet.BottomSheetBehavior
+import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 
 /**
@@ -23,6 +27,26 @@ abstract class FixedBottomSheetDialogFragment : BottomSheetDialogFragment() {
 	 * 내용만큼만 차지한다.
 	 */
 	protected open val maxHeightRatio: Float? = null
+
+	/**
+	 * 글을 쓰는 시트에서 덮어쓴다. 저장 안 한 내용이 있으면 true — 그러면 바깥을 누르거나 뒤로가기를
+	 * 해도 바로 닫지 않고 확인 창을 먼저 띄운다. 저장 후 dismiss()는 묻지 않는다.
+	 */
+	protected open fun hasUnsavedChanges(): Boolean = false
+
+	override fun onCreateDialog(savedInstanceState: Bundle?): Dialog =
+		object : BottomSheetDialog(requireContext(), theme) {
+			// 바깥 탭 · 뒤로가기는 모두 cancel()로 들어온다.
+			override fun cancel() {
+				if (!hasUnsavedChanges()) {
+					super.cancel()
+					return
+				}
+				// 뒤로가기 제스처로 시트가 이미 내려갔으면 다시 올려 둔다.
+				behavior.state = BottomSheetBehavior.STATE_EXPANDED
+				UnsavedChangesDialog.show(context) { dismiss() }
+			}
+		}
 
 	override fun onStart() {
 		super.onStart()

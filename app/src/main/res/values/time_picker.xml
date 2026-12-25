@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 설정의 알림 시각 선택 창. 모양은 안드로이드 기본 시계 그대로이고 색만 앱의 갈색에 맞춘다.
+         밝은 · 어두운 바탕은 부모 테마가 다르므로 values-night에 Base만 따로 둔다. -->
+    <style name="Base.BNOTE.TimePickerDialog" parent="android:Theme.Material.Light.Dialog.Alert" />
+
+    <style name="ThemeOverlay.BNOTE.TimePickerDialog" parent="Base.BNOTE.TimePickerDialog">
+        <item name="android:colorPrimary">@color/brown_primary</item>
+        <item name="android:colorAccent">@color/brown_text</item>
+        <item name="android:colorControlActivated">@color/brown_text</item>
+        <item name="android:colorBackground">@color/surface_elevated</item>
+        <item name="android:timePickerStyle">@style/Widget.BNOTE.TimePicker</item>
+    </style>
+
+    <style name="Widget.BNOTE.TimePicker" parent="android:Widget.Material.TimePicker">
+        <item name="android:headerBackground">@color/brown_primary</item>
+        <item name="android:numbersSelectorColor">@color/brown_primary</item>
+        <!-- 지정하지 않으면 밝은 화면에서 시각 글자가 검정, 시계판이 진회색으로 나와 직접 정한다. -->
+        <item name="android:headerTimeTextAppearance">@style/TextAppearance.BNOTE.TimePickerTime</item>
+        <item name="android:headerAmPmTextAppearance">@style/TextAppearance.BNOTE.TimePickerAmPm</item>
+        <item name="android:numbersBackgroundColor">@color/time_picker_dial</item>
+        <item name="android:numbersTextColor">@color/time_picker_number</item>
+    </style>
+
+    <style name="TextAppearance.BNOTE.TimePickerTime" parent="android:TextAppearance.Material">
+        <item name="android:textSize">56sp</item>
+        <item name="android:textColor">@color/time_picker_header_text</item>
+    </style>
+
+    <style name="TextAppearance.BNOTE.TimePickerAmPm" parent="android:TextAppearance.Material">
+        <item name="android:textSize">16sp</item>
+        <item name="android:textColor">@color/time_picker_header_text</item>
+    </style>
+</resources>

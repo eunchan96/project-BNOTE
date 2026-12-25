@@ -26,165 +26,228 @@
 
     <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="match_parent">
+        android:layout_height="0dp"
+        android:layout_weight="1">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="16dp">
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="16dp">
 
             <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="위젯 테마"
-                android:textSize="14sp"
-                android:textStyle="bold"
-                android:textColor="@color/brown_text" />
+                style="@style/SettingsSectionHeader"
+                android:paddingStart="4dp"
+                android:paddingTop="20dp"
+                android:text="위젯 테마" />
 
-            <RadioGroup
-                android:id="@+id/radio_theme"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:orientation="vertical">
-
-                <RadioButton
-                    android:id="@+id/radio_theme_light"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:minHeight="48dp"
-                    android:text="라이트"
-                    android:textSize="16sp"
-                    android:textColor="@color/text_primary" />
-
-                <RadioButton
-                    android:id="@+id/radio_theme_dark"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:minHeight="48dp"
-                    android:text="다크"
-                    android:textSize="16sp"
-                    android:textColor="@color/text_primary" />
-            </RadioGroup>
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:text="앱의 다크모드 설정과는 별개로, 이 위젯에만 적용돼요."
-                android:textSize="13sp"
-                android:textColor="@color/text_secondary" />
-
-            <!-- 배경 투명도: 10% 단위로 움직인다. 글자는 그대로고 배경 그림에만 적용된다. -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
                 android:orientation="horizontal"
-                android:gravity="center_vertical">
+                android:baselineAligned="false">
 
-                <TextView
+                <LinearLayout
+                    android:id="@+id/option_theme_light"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="배경 투명도"
-                    android:textSize="14sp"
-                    android:textStyle="bold"
-                    android:textColor="@color/brown_text" />
+                    android:layout_marginEnd="6dp"
+                    android:orientation="vertical"
+                    android:gravity="center_horizontal"
+                    android:padding="12dp"
+                    android:background="@drawable/bg_widget_option"
+                    android:contentDescription="라이트 테마"
+                    android:clickable="true"
+                    android:focusable="true">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="64dp"
+                        android:orientation="vertical"
+                        android:gravity="center_vertical"
+                        android:paddingStart="12dp"
+                        android:paddingEnd="12dp"
+                        android:background="@drawable/bg_widget_light">
+
+                        <View
+                            android:layout_width="40dp"
+                            android:layout_height="10dp"
+                            android:background="@drawable/bg_widget_pill_light" />
+
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="5dp"
+                            android:layout_marginTop="10dp"
+                            android:background="@color/widget_light_text_primary" />
+
+                        <View
+                            android:layout_width="56dp"
+                            android:layout_height="5dp"
+                            android:layout_marginTop="6dp"
+                            android:background="@color/widget_light_text_primary" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:duplicateParentState="true"
+                        android:text="라이트"
+                        android:textSize="15sp"
+                        android:textColor="@color/text_primary" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/option_theme_dark"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginStart="6dp"
+                    android:orientation="vertical"
+                    android:gravity="center_horizontal"
+                    android:padding="12dp"
+                    android:background="@drawable/bg_widget_option"
+                    android:contentDescription="다크 테마"
+                    android:clickable="true"
+                    android:focusable="true">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="64dp"
+                        android:orientation="vertical"
+                        android:gravity="center_vertical"
+                        android:paddingStart="12dp"
+                        android:paddingEnd="12dp"
+                        android:background="@drawable/bg_widget_dark">
+
+                        <View
+                            android:layout_width="40dp"
+                            android:layout_height="10dp"
+                            android:background="@drawable/bg_widget_pill_dark" />
+
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="5dp"
+                            android:layout_marginTop="10dp"
+                            android:background="@color/widget_dark_text_primary" />
+
+                        <View
+                            android:layout_width="56dp"
+                            android:layout_height="5dp"
+                            android:layout_marginTop="6dp"
+                            android:background="@color/widget_dark_text_primary" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:duplicateParentState="true"
+                        android:text="다크"
+                        android:textSize="15sp"
+                        android:textColor="@color/text_primary" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <TextView
+                style="@style/SettingsSectionHeader"
+                android:paddingStart="4dp"
+                android:paddingTop="20dp"
+                android:text="배경 투명도" />
+
+            <!-- 10% 단위로 움직인다. 글자는 그대로고 배경 그림에만 적용된다. -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp"
+                android:background="@drawable/bg_settings_card">
 
                 <TextView
                     android:id="@+id/text_transparency_value"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:textSize="14sp"
-                    android:textColor="@color/text_primary" />
-            </LinearLayout>
+                    android:layout_gravity="end"
+                    android:textSize="15sp"
+                    android:textStyle="bold"
+                    android:textColor="@color/brown_text" />
 
-            <SeekBar
-                android:id="@+id/seek_transparency"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:max="10" />
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal">
+                <SeekBar
+                    android:id="@+id/seek_transparency"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="40dp"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="12dp"
+                    android:progressDrawable="@drawable/seek_widget_track"
+                    android:thumb="@drawable/seek_widget_thumb"
+                    android:splitTrack="false"
+                    android:max="10" />
 
                 <TextView
-                    android:layout_width="0dp"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="불투명"
-                    android:textSize="13sp"
-                    android:textColor="@color/text_secondary" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="투명"
+                    android:layout_marginTop="4dp"
+                    android:text="높이면 배경만 투명해지고 글자는 그대로예요."
                     android:textSize="13sp"
                     android:textColor="@color/text_secondary" />
             </LinearLayout>
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:text="높일수록 배경이 투명해져요. 글자 색은 위젯 테마를 따라서, 너무 투명하면 배경화면에 묻혀 안 보일 수 있어요."
-                android:textSize="13sp"
-                android:textColor="@color/text_secondary" />
 
             <!-- 암송 구절 위젯일 때만 보인다 -->
             <LinearLayout
                 android:id="@+id/container_group_section"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
                 android:orientation="vertical"
                 android:visibility="gone">
 
                 <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="암송 그룹"
-                    android:textSize="14sp"
-                    android:textStyle="bold"
-                    android:textColor="@color/brown_text" />
+                    style="@style/SettingsSectionHeader"
+                    android:paddingStart="4dp"
+                    android:paddingTop="20dp"
+                    android:text="암송 그룹" />
 
                 <RadioGroup
                     android:id="@+id/radio_groups"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:orientation="vertical" />
+                    android:orientation="vertical"
+                    android:paddingTop="4dp"
+                    android:paddingBottom="4dp"
+                    android:background="@drawable/bg_settings_card"
+                    android:clipToOutline="true" />
 
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
+                    android:layout_marginTop="8dp"
+                    android:paddingStart="4dp"
                     android:text="고른 그룹의 구절이 날마다 하나씩 바뀌어 보여요."
                     android:textSize="13sp"
                     android:textColor="@color/text_secondary" />
             </LinearLayout>
-
-            <TextView
-                android:id="@+id/btn_widget_config_done"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="32dp"
-                android:padding="14dp"
-                android:gravity="center"
-                android:text="완료"
-                android:textSize="16sp"
-                android:textStyle="bold"
-                android:textColor="@color/white"
-                android:background="@drawable/bg_save_button"
-                android:clickable="true"
-                android:focusable="true" />
         </LinearLayout>
     </ScrollView>
+
+    <TextView
+        android:id="@+id/btn_widget_config_done"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp"
+        android:layout_marginTop="8dp"
+        android:layout_marginBottom="12dp"
+        android:padding="14dp"
+        android:gravity="center"
+        android:text="완료"
+        android:textSize="16sp"
+        android:textStyle="bold"
+        android:textColor="@color/white"
+        android:background="@drawable/bg_save_button"
+        android:clickable="true"
+        android:focusable="true" />
 
 </LinearLayout>

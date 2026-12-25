@@ -6,14 +6,13 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
 import com.chan.bnote.R
+import com.chan.bnote.ui.common.CardRows
 import com.chan.bnote.data.knowledge.TopicalVerseGroup
 import com.chan.bnote.data.knowledge.TopicalVerseRepository
-import com.chan.bnote.ui.common.ListRows
 import kotlinx.coroutines.launch
 
 class TopicListActivity : AppCompatActivity() {
@@ -41,39 +40,11 @@ class TopicListActivity : AppCompatActivity() {
 	private fun renderList(topics: List<TopicalVerseGroup>) {
 		val container = findViewById<LinearLayout>(R.id.container_list)
 		container.removeAllViews()
+		val card = CardRows.addCard(container, topDp = 16)
 		for (topic in topics) {
-			val row = TextView(this).apply {
-				text = topic.title
-				textSize = 15f
-				setTextColor(ContextCompat.getColor(this@TopicListActivity, R.color.text_primary))
-				setPadding(dp(16), dp(16), dp(16), dp(16))
-				background = ListRows.rippleBackground(this@TopicListActivity)
-				isClickable = true
-				isFocusable = true
-				setOnClickListener {
-					startActivity(
-						TopicDetailActivity.createIntent(
-							this@TopicListActivity,
-							topic.id
-						)
-					)
-				}
+			CardRows.addRow(card, topic.title) {
+				startActivity(TopicDetailActivity.createIntent(this, topic.id))
 			}
-			container.addView(row)
-
-			val divider = android.view.View(this).apply {
-				layoutParams =
-					LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(1))
-				setBackgroundColor(
-					ContextCompat.getColor(
-						this@TopicListActivity,
-						R.color.divider_light
-					)
-				)
-			}
-			container.addView(divider)
 		}
 	}
-
-	private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 }

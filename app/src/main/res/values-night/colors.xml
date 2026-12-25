@@ -51,4 +51,5 @@
     <color name="chip_soft_bg">#332A26</color>
     <color name="chip_soft_text">#D7C2B6</color>
     <color name="calendar_selected_bg">#59795548</color>
+    <color name="time_picker_dial">#3A3331</color>
 </resources>
