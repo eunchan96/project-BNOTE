@@ -1,12 +1,10 @@
 package com.chan.bnote.ui.mypage.gratitude
 
-import android.app.Activity
 import android.os.Bundle
 import android.view.View
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -54,34 +52,6 @@ class GratitudeActivity : AppCompatActivity() {
 	/** 처음 불러오는 동안만 스켈레톤을 쓴다(날짜를 바꿀 때마다 목록을 비우면 오히려 깜빡인다). */
 	private var listLoadedOnce = false
 
-	private val addLauncher = registerForActivityResult(
-		ActivityResultContracts.StartActivityForResult()
-	) { result ->
-		if (result.resultCode == Activity.RESULT_OK) {
-			loadCalendarGrid()
-			loadNotesForSelectedDate()
-		}
-	}
-
-	private val editLauncher = registerForActivityResult(
-		ActivityResultContracts.StartActivityForResult()
-	) { result ->
-		if (result.resultCode == Activity.RESULT_OK) {
-			loadCalendarGrid()
-			loadNotesForSelectedDate()
-		}
-	}
-
-	/** 검색 화면에서 노트를 고치거나 지우고 돌아오면 달력 점과 목록을 다시 불러온다. */
-	private val searchLauncher = registerForActivityResult(
-		ActivityResultContracts.StartActivityForResult()
-	) { result ->
-		if (result.resultCode == Activity.RESULT_OK) {
-			loadCalendarGrid()
-			loadNotesForSelectedDate()
-		}
-	}
-
 	private var currentYear: Int
 	private var currentMonth0: Int
 	private var selectedDate: Long
@@ -93,9 +63,15 @@ class GratitudeActivity : AppCompatActivity() {
 		selectedDate = DateUtils.normalizeToDayStart(cal.timeInMillis)
 	}
 
+	/**
+	 * 돌아올 때마다 달력 점과 목록도 다시 불러온다. "이어 쓰기"로 연 작성 화면은 결과를 돌려주지 않아서,
+	 * 여기서 안 부르면 저장한 노트가 다른 달에 다녀올 때까지 안 보였다. 처음 열 때도 여기서 불러온다.
+	 */
 	override fun onResume() {
 		super.onResume()
 		refreshDraftNotice()
+		loadCalendarGrid()
+		loadNotesForSelectedDate()
 	}
 
 	/** 저장하지 않고 나간 감사 노트(초안)를 "이어 쓰기 · 지우기" 줄로 알려 준다. */
@@ -120,7 +96,7 @@ class GratitudeActivity : AppCompatActivity() {
 
 		findViewById<ImageView>(R.id.btn_top_bar_back).setOnClickListener { finish() }
 		findViewById<ImageView>(R.id.btn_gratitude_search).setOnClickListener {
-			searchLauncher.launch(
+			startActivity(
 				android.content.Intent(this, GratitudeSearchActivity::class.java)
 			)
 		}
@@ -170,16 +146,13 @@ class GratitudeActivity : AppCompatActivity() {
 		}
 
 		findViewById<TextView>(R.id.fab_add_gratitude).setOnClickListener {
-			addLauncher.launch(
+			startActivity(
 				AddGratitudeActivity.createIntent(
 					this,
 					initialDateMillis = selectedDate
 				)
 			)
 		}
-
-		loadCalendarGrid()
-		loadNotesForSelectedDate()
 	}
 
 	/** 보고 있는 달을 [delta]만큼 옮긴다(선택한 날짜는 그대로). */
@@ -364,7 +337,7 @@ class GratitudeActivity : AppCompatActivity() {
 			val db = BibleDatabase.getInstance(applicationContext)
 			val rows = GratitudeRowBuilder.build(applicationContext, db, notes)
 			recyclerView.adapter = GratitudeRowAdapter(rows, onLongClick = ::confirmDelete) { note ->
-				editLauncher.launch(
+				startActivity(
 					AddGratitudeActivity.editIntent(
 						this@GratitudeActivity,
 						note.id
