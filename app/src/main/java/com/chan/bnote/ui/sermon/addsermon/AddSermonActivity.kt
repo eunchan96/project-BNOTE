@@ -587,10 +587,23 @@ class AddSermonActivity : AppCompatActivity() {
 				setSelection(text.length)
 			}
 		val box = DialogStyle.wrapInDialogContainer(this, input)
+		// 안내 글을 setMessage로 넣으면 글 영역의 최소 높이(48dp) 때문에 입력칸과의 사이가 크게 벌어져,
+		// 입력칸과 한 덩어리로 넣는다.
+		val dp = resources.displayMetrics.density
+		box.setPadding(box.paddingLeft, (10 * dp).toInt(), box.paddingRight, box.paddingBottom)
+		val content = android.widget.LinearLayout(this).apply {
+			orientation = android.widget.LinearLayout.VERTICAL
+			addView(android.widget.TextView(this@AddSermonActivity).apply {
+				text = "유튜브 링크는 설교 상세 화면에서 바로 재생돼요."
+				textSize = 14f
+				setTextColor(getColor(R.color.text_secondary))
+				setPadding(box.paddingLeft, (12 * dp).toInt(), box.paddingRight, 0)
+			})
+			addView(box)
+		}
 		val builder = MaterialAlertDialogBuilder(this, R.style.ThemeOverlay_BNOTE_Dialog)
 			.setTitle(if (index == null) "새 링크 추가" else "링크 수정")
-			.setMessage("유튜브 링크는 설교 상세 화면에서 바로 재생돼요.")
-			.setView(box)
+			.setView(content)
 			.setPositiveButton(if (index == null) "추가" else "저장", null)
 			.setNegativeButton("취소", null)
 		if (index != null) {
