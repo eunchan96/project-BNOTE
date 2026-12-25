@@ -353,7 +353,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="상황별 말씀"
+                    android:text="상황에 따라 찾는 말씀"
                     android:textSize="16sp"
                     android:textColor="@color/text_primary" />
 
